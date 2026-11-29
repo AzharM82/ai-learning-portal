@@ -537,5 +537,12 @@
     "date": "2026-11-28",
     "summary": "Production RAG is a retrieval system with a generator attached: chunk so each piece answers one idea, retrieve wide with hybrid search, rerank narrow with a cross-encoder, permission-trim before ranking, and ground every claim in cited chunks \u2014 then evaluate retrieval and faithfulness separately so you know which half broke.",
     "skill": "rag-in-production"
+  },
+  {
+    "slug": "2026-11-29-security-automation-remediation-pipelines",
+    "title": "Security automation: remediation pipelines and compliance at scale",
+    "date": "2026-11-29",
+    "summary": "A finding is not fixed until the system that found it re-checks and passes: normalize findings to one schema, enrich and tier by reversibility (auto / approve / never), run idempotent playbooks with least-privilege identities and rollback, verify by re-scan, and emit machine-readable compliance evidence on every run.",
+    "skill": "security-automation-remediation-pipelines"
   }
 ]
