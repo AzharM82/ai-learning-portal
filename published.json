@@ -544,5 +544,12 @@
     "date": "2026-11-29",
     "summary": "A finding is not fixed until the system that found it re-checks and passes: normalize findings to one schema, enrich and tier by reversibility (auto / approve / never), run idempotent playbooks with least-privilege identities and rollback, verify by re-scan, and emit machine-readable compliance evidence on every run.",
     "skill": "security-automation-remediation-pipelines"
+  },
+  {
+    "slug": "2026-11-30-document-intelligence-pipelines",
+    "title": "Document intelligence pipelines: OCR, layout, and extraction at scale",
+    "date": "2026-11-30",
+    "summary": "OCR reads characters; a document pipeline understands pages: classify first, preserve layout and reading order, extract fields and tables against a schema, gate every value on confidence and validation, and route only the uncertain pages to humans \u2014 so invoices, contracts, and forms become trustworthy data at scale.",
+    "skill": "document-intelligence-pipelines"
   }
 ]

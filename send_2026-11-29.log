@@ -1,0 +1,9 @@
+{
+  "id": "1a2257496023e244",
+  "labelIds": [
+    "SENT"
+  ],
+  "threadId": "1a2257496023e244"
+}
+Final sent message (supersedes the original request): {"from":null,"to":["reachazhar@hotmail.com"],"cc":["mazhar@microsoft.com"],"bcc":[],"subject":"Today's AI topic: Security automation: remediation pipelines and compliance at scale","body":"<html><body style=\"font-family:Arial,sans-serif;line-height:1.6;color:#14212b\">\n<h2 style=\"color:#163247\">Today's AI topic: <a href=\"https://azharm82.github.io/ai-learning-portal/topics/2026-11-29-security-automation-remediation-pipelines.html\">Security automation: remediation pipelines and compliance at scale</a></h2>\n<p>Detection is cheap; fixing thousands of findings safely is the engineering problem. This lesson covers the full pipeline — normalize findings to one schema, enrich and tier actions by reversibility (auto / approve / never), run idempotent playbooks with least-privilege identities and rollback, verify closure by re-scan rather than ticket status, and emit compliance evidence continuously in machine-readable form.</p>\n<p>For an AI/software engineer leading security and procurement systems, this is how findings stop being a backlog humans chase and become a measured system with MTTR, reopen rates, and audit-ready evidence by default.</p>\n<p><a href=\"https://azharm82.github.io/ai-learning-portal/topics/2026-11-29-security-automation-remediation-pipelines.html\">Read today's lesson →</a></p>\n<p style=\"color:#53636f\">The next topic arrives tomorrow.</p>\n</body></html>","attachments":[],"user_edited":false}
+Sent. Tell the user who it went to and the subject. Keep Gmail message, thread and draft IDs out of your reply unless the user asked for them.
