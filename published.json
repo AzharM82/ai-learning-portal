@@ -551,5 +551,12 @@
     "date": "2026-11-30",
     "summary": "OCR reads characters; a document pipeline understands pages: classify first, preserve layout and reading order, extract fields and tables against a schema, gate every value on confidence and validation, and route only the uncertain pages to humans \u2014 so invoices, contracts, and forms become trustworthy data at scale.",
     "skill": "document-intelligence-pipelines"
+  },
+  {
+    "slug": "2026-12-01-ai-feedback-loops",
+    "title": "AI feedback loops: production signals, drift, and continuous improvement",
+    "date": "2026-12-01",
+    "summary": "Launch is not learning: capture every production signal \u2014 explicit feedback, implicit behavior, delayed outcomes, and drift \u2014 turn recurring failures into labeled cases, change the smallest layer that explains them, gate the change on a golden set, and ship it canary with rollback, so the system improves on evidence, not anecdotes.",
+    "skill": "ai-feedback-loops"
   }
 ]

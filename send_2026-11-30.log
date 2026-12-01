@@ -1,0 +1,9 @@
+{
+  "id": "1a22a9b3a99cb065",
+  "labelIds": [
+    "SENT"
+  ],
+  "threadId": "1a22a9b3a99cb065"
+}
+Final sent message (supersedes the original request): {"from":null,"to":["reachazhar@hotmail.com"],"cc":["mazhar@microsoft.com"],"bcc":[],"subject":"Today's AI topic: Document intelligence pipelines: OCR, layout, and extraction at scale","body":"<h2 style=\"color:#163247\">Today's AI topic: <a href=\"https://azharm82.github.io/ai-learning-portal/topics/2026-11-30-document-intelligence-pipelines.html\">Document intelligence pipelines: OCR, layout, and extraction at scale</a></h2><p>OCR reads characters; a document pipeline understands pages. This lesson covers the full funnel — classify first, preserve layout and reading order, extract fields and tables against a schema, gate every value on confidence plus business-rule validation, and route only the uncertain fields to human review with the page image and bounding box beside them.</p><p>For an AI/software engineer, this is the ingestion layer that decides whether invoices, contracts, and RAG over scanned documents produce trustworthy data or confident garbage — and how to measure it per field with a golden set.</p><p><a href=\"https://azharm82.github.io/ai-learning-portal/topics/2026-11-30-document-intelligence-pipelines.html\">Read today's lesson</a></p><p style=\"color:#53636f\">The next topic arrives tomorrow.</p>","attachments":[],"user_edited":false}
+Sent. Tell the user who it went to and the subject. Keep Gmail message, thread and draft IDs out of your reply unless the user asked for them.
