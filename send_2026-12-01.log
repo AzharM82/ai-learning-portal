@@ -1,0 +1,9 @@
+{
+  "id": "1a22fc197f3ae4fc",
+  "labelIds": [
+    "SENT"
+  ],
+  "threadId": "1a22fc197f3ae4fc"
+}
+Final sent message (supersedes the original request): {"from":null,"to":["reachazhar@hotmail.com"],"cc":["mazhar@microsoft.com"],"bcc":[],"subject":"Today's AI topic: AI feedback loops: production signals, drift, and continuous improvement","body":"<h2 style=\"color:#163247\">Today's AI topic: <a href=\"https://azharm82.github.io/ai-learning-portal/topics/2026-12-01-ai-feedback-loops.html\">AI feedback loops: production signals, drift, and continuous improvement</a></h2><p>Launch is not learning: a live AI system decays as its users, data, and world move, unless production signals are captured and turned into gated improvements. This lesson covers the four signal families, data vs prediction vs concept drift against a baseline, triaging traces into labeled golden-set cases, and fixing the smallest layer that explains a failure.</p><p>For an AI/software engineer, this is the operating loop that separates systems that quietly get worse from systems that get measurably better — and it guards against the dangerous loop where a model trains on its own echo.</p><p><a href=\"https://azharm82.github.io/ai-learning-portal/topics/2026-12-01-ai-feedback-loops.html\">Read today's lesson</a></p><p style=\"color:#53636f\">The next topic arrives tomorrow.</p>","attachments":[],"user_edited":false}
+Sent. Tell the user who it went to and the subject. Keep Gmail message, thread and draft IDs out of your reply unless the user asked for them.
