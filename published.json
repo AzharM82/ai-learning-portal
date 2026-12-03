@@ -558,5 +558,12 @@
     "date": "2026-12-01",
     "summary": "Launch is not learning: capture every production signal \u2014 explicit feedback, implicit behavior, delayed outcomes, and drift \u2014 turn recurring failures into labeled cases, change the smallest layer that explains them, gate the change on a golden set, and ship it canary with rollback, so the system improves on evidence, not anecdotes.",
     "skill": "ai-feedback-loops"
+  },
+  {
+    "slug": "2026-12-03-mcp-gateways-tool-registries",
+    "title": "MCP gateways and tool registries: governing hundreds of tools",
+    "date": "2026-12-03",
+    "summary": "One server is a config file; hundreds are a governance problem: publish approved servers to a registry with verified namespaces and server.json metadata for discovery, then front them with a gateway that authenticates each caller, filters tools/list per allowlist, rate-limits, requires approval for irreversible tools, and logs every call \u2014 discovery and enforcement as separate layers.",
+    "skill": "mcp-gateways-tool-registries"
   }
 ]
