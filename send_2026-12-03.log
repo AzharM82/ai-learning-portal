@@ -1,0 +1,9 @@
+{
+  "id": "1a23a0d707a294c2",
+  "labelIds": [
+    "SENT"
+  ],
+  "threadId": "1a23a0d707a294c2"
+}
+Final sent message (supersedes the original request): {"from":null,"to":["reachazhar@hotmail.com"],"cc":["mazhar@microsoft.com"],"bcc":[],"subject":"Today's AI topic: MCP gateways and tool registries: governing hundreds of tools","body":"<html><body style=\"font-family:Arial,sans-serif;color:#14212b;line-height:1.5\">\n<h2 style=\"color:#163247\">Today's AI topic: <a href=\"https://azharm82.github.io/ai-learning-portal/topics/2026-12-03-mcp-gateways-tool-registries.html\">MCP gateways and tool registries: governing hundreds of tools</a></h2>\n<p>One MCP server is a config file; hundreds are a governance problem. This lesson separates discovery from enforcement: a registry (server.json, verified namespaces, approved catalog) answers what exists, while a gateway on the live path authenticates each caller, filters tools/list per allowlist, rate-limits, and logs every call. For an AI/software engineer scaling agents beyond a handful of tools, this is the pattern that keeps the tool surface auditable, revocable, and safe.</p>\n<p>The next topic arrives tomorrow.</p>\n</body></html>","attachments":[],"user_edited":false}
+Sent. Tell the user who it went to and the subject. Keep Gmail message, thread and draft IDs out of your reply unless the user asked for them.

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graph-based agent control: LangGraph-style state graphs in production &middot; AI Learning Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root { --ink: #14212b; --muted: #53636f; --paper: #f6f8f7; --white: #ffffff; --line: #cbd5d8; --navy: #163247; --navy-2: #21465e; --teal: #0b8174; --teal-soft: #dff2ee; --orange: #d66332; --orange-soft: #f8e4d8; --gold: #d8a524; --gold-soft: #f7edc8; --blue-soft: #e3eef4; --red: #b3402e; --red-soft: #f9e3de; --green: #1e7a3c; --green-soft: #e2f2e6; --shadow: 0 18px 45px rgba(20, 33, 43, .09); --radius: 18px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: linear-gradient(rgba(20,33,43,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(20,33,43,.035) 1px, transparent 1px), var(--paper); background-size: 28px 28px; font-family: "Source Sans 3", sans-serif; font-size: 17px; line-height: 1.58; }
+    .shell { width: min(960px, calc(100% - 40px)); margin: 0 auto; }
+    .portal-nav{position:sticky;top:0;z-index:50;background:rgba(22,50,71,.97);border-bottom:1px solid rgba(255,255,255,.12)}
+    .portal-nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;flex-wrap:wrap}
+    .portal-brand{color:#fff;text-decoration:none;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px}
+    .portal-brand span{color:var(--gold);font-weight:400}
+    .portal-links{display:flex;gap:18px;flex-wrap:wrap}
+    .portal-links a{color:#dbe7ee;text-decoration:none;font-size:14.5px}
+    .portal-links a:hover{color:#fff;text-decoration:underline}
+    .hero { padding: 56px 0 36px; }
+    .chapter-mark { display:inline-flex;align-items:center;gap:10px;color:var(--navy); font:600 12px/1.2 "IBM Plex Mono",monospace;letter-spacing:.09em;text-transform:uppercase;margin-bottom:18px; }
+    .chapter-mark::before { content:"";width:42px;height:3px;background:var(--orange); }
+    h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.02; letter-spacing:-.03em; margin:0 0 14px; }
+    .lede { color: var(--muted); font-size: clamp(18px,2vw,22px); max-width: 64ch; margin:0 0 8px; }
+    .date-line { font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted); }
+    section.block { margin: 44px 0; }
+    h2 { font-size: 26px; letter-spacing:-.02em; margin:0 0 6px; display:flex;align-items:center;gap:12px; }
+    h2 .num { font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:var(--white); background:var(--navy);border-radius:999px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center; }
+    .sub { color:var(--muted); margin:0 0 18px; max-width: 68ch; }
+    .skill-card { background:var(--navy);color:#eaf2f7;border-radius:var(--radius);padding:22px 24px; font-family:"IBM Plex Mono",monospace;font-size:14.5px;overflow-x:auto;box-shadow:var(--shadow); }
+    .skill-card .k { color:var(--gold); }
+    .idea { font-size:21px;line-height:1.5;border-left:4px solid var(--teal);padding:6px 0 6px 20px;max-width:62ch; }
+    .idea strong { color:var(--navy); }
+    .mechanics { display:grid;gap:14px; }
+    .mech { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px 20px; display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start; }
+    .mech .mnum { font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--teal); background:var(--teal-soft);border-radius:10px;width:44px;height:44px;display:flex;align-items:center;justify-content:center; }
+    .mech h3 { margin:0 0 6px;font-size:18px; }
+    .mech p { margin:0;color:var(--muted);font-size:15.5px; }
+    .mech code, .inline-code { font-family:"IBM Plex Mono",monospace;font-size:.88em;background:var(--blue-soft); padding:2px 7px;border-radius:6px;color:var(--navy); }
+    pre.code { background:#0f2233;color:#e8f1f5;border-radius:14px;padding:20px 22px;overflow-x:auto; font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.6;margin:0; }
+    pre.code .c { color:#8ba3b0; } pre.code .s { color:#ffd479; } pre.code .k { color:#7fd6c2; }
+    .fail { border-left:4px solid var(--orange); }
+    .fail h3 .fix { display:block;margin-top:8px;font-size:15px;font-weight:500;color:var(--green); }
+    .ref-list { display:grid;gap:12px; }
+    .ref { display:flex;gap:14px;align-items:flex-start;background:var(--white);border:1px solid var(--line); border-radius:14px;padding:16px 18px;text-decoration:none;color:inherit; }
+    .ref:hover { border-color:var(--teal); }
+    .ref .badge { flex:none;font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.06em; padding:5px 10px;border-radius:999px;text-transform:uppercase; }
+    .badge.doc { background:var(--blue-soft);color:var(--navy); }
+    .badge.vid { background:var(--orange-soft);color:var(--orange); }
+    .ref h3 { margin:0 0 4px;font-size:17px; }
+    .ref p { margin:0;color:var(--muted);font-size:14.5px; }
+    .prompt-block { background:#0f2233;border-radius:var(--radius);overflow:hidden;margin-bottom:18px;box-shadow:var(--shadow); }
+    .prompt-top { display:flex;justify-content:space-between;align-items:center;gap:12px; padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.12); }
+    .prompt-top strong { color:#fff;font-size:13px;letter-spacing:.06em;font-family:"IBM Plex Mono",monospace; }
+    .copy-btn { border:1px solid #6c8796;background:transparent;color:#fff;border-radius:6px;padding:7px 11px; cursor:pointer;font-weight:700;font-size:14px; }
+    .copy-btn:hover { background:rgba(255,255,255,.1); }
+    .copy-btn:focus-visible { outline:2px solid var(--gold);outline-offset:2px; }
+    .prompt-text { color:#e8f1f5;font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.65; padding:18px;white-space:pre-wrap;margin:0; }
+    .sr-only { position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0); }
+    .quiz-q { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px; }
+    .quiz-q .qq { font-weight:700;margin:0 0 12px;font-size:18px; }
+    .qopts { display:grid;gap:8px; }
+    .qopt { text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:10px; padding:12px 14px;cursor:pointer;font-size:15.5px;color:var(--ink); }
+    .qopt:hover:not(:disabled) { border-color:var(--navy); }
+    .qopt:disabled { cursor:default;opacity:.85; }
+    .qopt.correct { background:var(--green-soft);border-color:var(--green); }
+    .qopt.wrong { background:var(--red-soft);border-color:var(--red); }
+    .qexp { margin:12px 0 0;font-size:15px;color:var(--muted); }
+    .qexp strong.ok { color:var(--green); } .qexp strong.no { color:var(--red); }
+    #quiz-score { display:none;margin-top:8px;background:var(--navy);color:#fff;border-radius:14px; padding:20px 24px;font-size:19px; }
+    #quiz-score strong { color:var(--gold); }
+    .fgrid { display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px; }
+    .fcard { perspective:900px;cursor:pointer;min-height:170px; }
+    .fcard-inner { position:relative;width:100%;height:100%;min-height:170px;transform-style:preserve-3d;transition:transform .45s; }
+    .fcard.flipped .fcard-inner { transform:rotateY(180deg); }
+    .fface { position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden; border-radius:14px;padding:18px;display:flex;align-items:center;justify-content:center;text-align:center; border:1px solid var(--line);background:var(--white);box-shadow:var(--shadow);font-size:15.5px; }
+    .fface.front { font-weight:700;color:var(--navy); }
+    .fface.back { transform:rotateY(180deg);background:var(--teal-soft);color:var(--ink);font-size:14.5px; }
+    .fcard:focus-visible { outline:2px solid var(--teal);outline-offset:3px;border-radius:14px; }
+    .triggers { display:grid;gap:10px; }
+    .trigger { background:var(--gold-soft);border-radius:12px;padding:14px 18px;font-size:16px; }
+    .trigger strong { color:var(--navy); }
+    .back-link { display:inline-block;margin:8px 0 60px;font-weight:600;color:var(--teal);text-decoration:none;font-size:17px; }
+    .back-link:hover { text-decoration:underline; }
+    .fig { background:var(--white);border:1px solid var(--line);border-radius:var(--radius); padding:12px;box-shadow:var(--shadow);overflow-x:auto; }
+    .fig svg { display:block;width:100%;height:auto; }
+    @media (prefers-reduced-motion: reduce) { .fcard-inner{transition:none;} }
+  </style></head><body><nav class="portal-nav"><div class="shell portal-nav-inner"><a class="portal-brand" href="../index.html">AI Engineering <span>&middot; Learning Portal</span></a><div class="portal-links"><a href="../index.html#daily-topics">Daily topics</a><a href="../index.html#loop">Loop</a><a href="../index.html#graph">Graph</a><a href="../index.html#harness">Harness</a></div></div></nav>
+<div class="shell">
+<header class="hero"><div class="chapter-mark">Daily topic &middot; The trio's adjacents</div><h1>Graph-based agent control: LangGraph-style state graphs in production</h1><p class="lede">A while-loop agent hides its control flow in code that vanishes when the process dies. A state graph makes control flow data: typed state, nodes that do work, edges that decide what runs next — checkpointed after every super-step, so a run can pause for a human, survive a crash, and be replayed for debugging.</p><p class="date-line">2026-12-04 &middot; Topic 082</p></header>
+<section class="block"><h2><span class="num">01</span> The skill card</h2><p class="sub">Every topic on this portal is designed like a Codex skill: a name, a trigger, and concrete steps.</p><div class="skill-card"><pre style="margin:0">---
+<span class="k">name:</span> graph-based-agent-control
+<span class="k">description:</span> Reach for this when an agent loop needs branches, loops,
+  parallelism, human pauses, or crash recovery: model it as a
+  StateGraph — typed state with reducers, nodes returning partial
+  updates, conditional edges / Command / Send for routing, compiled
+  with a durable checkpointer keyed by thread_id.
+---</pre></div></section>
+<section class="block"><h2><span class="num">02</span> The one-idea version</h2><p class="idea"><strong>Nodes do the work; edges decide what runs next; state is the only thing that travels between them.</strong> Define the state schema first, write each step as a function that reads state and returns a partial update, and let edges — fixed, conditional, or via <code>Command</code> and <code>Send</code> — own all routing. Because execution advances in discrete super-steps and checkpoints after each one, control flow becomes inspectable, resumable, and testable instead of implicit in a loop.</p></section>
+<section class="block"><h2><span class="num">03</span> The picture: state in the middle, routing on the edges</h2><p class="sub">One shared state, small nodes, explicit routing — including the loop back that makes it an agent.</p><div class="fig"><svg viewBox="0 0 960 340" role="img" aria-label="Diagram: START enters a plan node, then an act node, then a conditional edge routes to tools, to a human interrupt, or to END; tools loop back to act, and a checkpointer saves state after every super-step."><g font-family="Source Sans 3, sans-serif" font-size="14"><text x="20" y="26" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#163247">STATE &#8594; NODE &#8594; EDGE &#8594; NEXT NODE — CHECKPOINT AFTER EVERY SUPER-STEP</text>
+<rect x="20" y="44" width="170" height="92" rx="12" fill="#e3eef4" stroke="#163247" stroke-width="2"/><text x="36" y="72" font-weight="700" fill="#163247">START &#8594; Plan</text><text x="36" y="94" fill="#53636f">Read state, propose step</text><text x="36" y="114" fill="#53636f">Return partial update</text>
+<rect x="220" y="44" width="170" height="92" rx="12" fill="#dff2ee" stroke="#0b8174" stroke-width="2"/><text x="236" y="72" font-weight="700" fill="#163247">Act / model</text><text x="236" y="94" fill="#53636f">Call LLM or code</text><text x="236" y="114" fill="#53636f">Writes messages</text>
+<rect x="420" y="44" width="190" height="92" rx="12" fill="#f7edc8" stroke="#d8a524" stroke-width="2"/><text x="436" y="72" font-weight="700" fill="#163247">Conditional edge</text><text x="436" y="94" fill="#53636f">Reads state, names next</text><text x="436" y="114" fill="#53636f">Tool? Human? Done?</text>
+<rect x="640" y="44" width="140" height="92" rx="12" fill="#f8e4d8" stroke="#d66332" stroke-width="2"/><text x="656" y="72" font-weight="700" fill="#163247">Tools</text><text x="656" y="94" fill="#53636f">Execute, observe</text><text x="656" y="114" fill="#53636f">Loop back to Act</text>
+<rect x="810" y="44" width="130" height="92" rx="12" fill="#ffffff" stroke="#cbd5d8" stroke-width="2"/><text x="826" y="72" font-weight="700" fill="#163247">END</text><text x="826" y="94" fill="#53636f">No next nodes</text><text x="826" y="114" fill="#53636f">Final state out</text>
+<rect x="20" y="168" width="920" height="62" rx="12" fill="#ffffff" stroke="#cbd5d8" stroke-width="2"/><text x="36" y="194" font-weight="700" fill="#163247">Checkpointer + thread_id</text><text x="36" y="216" fill="#53636f">After each super-step the full state is saved under a thread_id — that is what enables memory, interrupts, time travel, and fault-tolerant resume.</text>
+<rect x="20" y="246" width="920" height="62" rx="12" fill="#ffffff" stroke="#cbd5d8" stroke-width="2"/><text x="36" y="272" font-weight="700" fill="#163247">Reducers decide how updates merge</text><text x="36" y="294" fill="#53636f">Default is last-write-wins. Give list channels a reducer (e.g. add_messages / operator.add) so parallel branches append instead of silently overwriting each other.</text>
+</g></svg></div></section>
+<section class="block"><h2><span class="num">04</span> How it works</h2><p class="sub">Six mechanics, in order.</p><div class="mechanics">
+<div class="mech"><div class="mnum">1</div><div><h3>Define state first — schema, channels, reducers</h3><p>Start with a typed schema (in Python, a <code>TypedDict</code> or Pydantic model) naming every channel nodes may read or write. Default channels overwrite (last-write-wins); annotate a channel with a reducer when updates must merge — <code>add_messages</code> for conversation history, <code>operator.add</code> for worker results. Narrow input/output schemas when some channels are internal only. If a value is not in state, it does not survive a pause, a crash, or a handoff.</p></div></div>
+<div class="mech"><div class="mnum">2</div><div><h3>Write nodes as small functions returning partial updates</h3><p>Each node receives the current state (and optionally config such as <code>thread_id</code>) and returns only the keys it changed — never the whole state. Keep a node to one decision-sized unit of work: plan, call the model, run tools, evaluate. A node is a checkpoint and retry boundary, so put a step in its own node when a routing fork, interrupt, or resume point should exist after it; keep trivial deterministic work inside the node that uses it.</p></div></div>
+<div class="mech"><div class="mnum">3</div><div><h3>Put all routing on edges — fixed, conditional, Command, Send</h3><p>Use a normal edge when A always follows B. Use <code>add_conditional_edges</code> with a router function that reads state and returns the next node name (or <code>END</code>) for branches and loops. Return a <code>Command</code> from a node when that same step must update state and choose the next hop (including resume after an interrupt). Return <code>Send</code> objects from a conditional edge for runtime fan-out: one worker invocation per item, in parallel, merged back by reducers — the map-reduce shape.</p></div></div>
+<div class="mech"><div class="mnum">4</div><div><h3>Compile, then run in super-steps</h3><p>Call <code>compile()</code> before invoking: compilation validates the graph (for example, no orphaned nodes) and is where you attach the checkpointer and breakpoints. Execution then advances in Pregel-style super-steps — nodes scheduled in parallel share one super-step, sequential nodes take separate steps, and the run ends when no node is active and no messages remain. Set a recursion / step limit on every loop so a bad router cannot spin forever.</p></div></div>
+<div class="mech"><div class="mnum">5</div><div><h3>Checkpoint every super-step under a thread_id — with a durable saver in production</h3><p>Compile with a checkpointer and invoke with <code>config={"configurable": {"thread_id": ...}}</code>. The checkpointer saves a <code>StateSnapshot</code> after each super-step: that single mechanism gives you conversational memory, fault-tolerant resume from the last successful step (pending writes from successful parallel nodes are kept), and time travel — replay or fork from any earlier checkpoint via <code>get_state_history</code>. Use the in-memory saver only for development; use a durable saver (Postgres / SQLite / MongoDB) in production, and pick a durability mode consciously: <code>exit</code> is fastest but saves only on exit, <code>async</code> and <code>sync</code> persist during the run.</p></div></div>
+<div class="mech"><div class="mnum">6</div><div><h3>Use interrupts for humans, subgraphs for reuse — and make re-execution safe</h3><p>Call <code>interrupt()</code> inside a node (or set breakpoints) to pause indefinitely for approval, edit, or missing information; resume with the same <code>thread_id</code> and a <code>Command(resume=...)</code>. Wrap a reusable unit with its own routing and schema as a subgraph, checkpointed under its own namespace. Critical rule: checkpoints are saved at super-step boundaries, not mid-node — on resume or retry the interrupted node restarts from its beginning, so any side effect before the pause must be idempotent (prepare &#8594; interrupt &#8594; execute, never execute &#8594; interrupt).</p></div></div>
+</div></section>
+<section class="block"><h2><span class="num">05</span> Code sketch</h2><p class="sub">A minimal production-shaped graph in Python: reducer, conditional loop, durable-ready checkpointer.</p><pre class="code"><span class="c"># graph_agent.py — plan -&gt; act -&gt; (tools loop | END), checkpointed</span>
+<span class="k">from</span> typing <span class="k">import</span> Annotated, TypedDict
+<span class="k">from</span> langgraph.graph <span class="k">import</span> StateGraph, START, END
+<span class="k">from</span> langgraph.graph.message <span class="k">import</span> add_messages
+<span class="k">from</span> langgraph.checkpoint.memory <span class="k">import</span> MemorySaver  <span class="c"># swap for PostgresSaver in prod</span>
+
+<span class="k">class</span> State(TypedDict):
+    messages: Annotated[list, add_messages]  <span class="c"># append, don't overwrite</span>
+    steps: int
+
+<span class="k">def</span> act(state: State):
+    reply = model.invoke(state["messages"])  <span class="c"># your LLM call</span>
+    <span class="k">return</span> {"messages": [reply], "steps": state["steps"] + 1}
+
+<span class="k">def</span> route(state: State) -&gt; str:
+    last = state["messages"][-1]
+    <span class="k">if</span> getattr(last, "tool_calls", None) <span class="k">and</span> state["steps"] &lt; 10:
+        <span class="k">return</span> "tools"
+    <span class="k">return</span> END
+
+g = StateGraph(State)
+g.add_node("act", act); g.add_node("tools", tool_node)
+g.add_edge(START, "act")
+g.add_conditional_edges("act", route, {"tools": "tools", END: END})
+g.add_edge("tools", "act")
+app = g.compile(checkpointer=MemorySaver())
+cfg = {"configurable": {"thread_id": "run-42"}}
+out = app.invoke({"messages": [("user", "Ship it?")], "steps": 0}, cfg)</pre></section>
+<section class="block"><h2><span class="num">06</span> Failure modes</h2><p class="sub">Five ways state graphs fail in production — each with a fix.</p><div class="mechanics">
+<div class="mech fail"><div class="mnum">!</div><div><h3>Parallel branches silently overwriting each other<span class="fix">Fix: Give every shared list channel a reducer (add_messages / operator.add) — without one, last-write-wins and one worker's result erases another's.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>A loop with no exit condition in state<span class="fix">Fix: Carry a step/attempt counter in state, check it in the router, and set a recursion limit — a router that only reads the last message can loop forever.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Side effects placed before an interrupt<span class="fix">Fix: Prepare, interrupt, then execute idempotently — on resume the node restarts from its beginning, so a pre-interrupt charge or send will run twice.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>MemorySaver shipped to production<span class="fix">Fix: Use a durable checkpointer (Postgres/SQLite/MongoDB) and a stable thread_id per run — in-memory checkpoints die with the process, taking resume and memory with them.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>One god node and a bloated state<span class="fix">Fix: Split at routing forks and keep state minimal and serializable — checkpoints store the whole state every super-step, so large blobs and non-serializable objects make every step slow or impossible.</span></h3></div></div>
+</div></section>
+<section class="block"><h2><span class="num">07</span> Go deeper</h2><p class="sub">Verified references — every link opened and checked before publishing.</p><div class="ref-list">
+<a class="ref" href="https://docs.langchain.com/oss/javascript/langgraph/graph-api"><span class="badge doc">Doc</span><span><h3>Graph API overview — Docs by LangChain (official)</h3><p>Why this one: the canonical model — state, nodes and edges, channels and reducers, super-steps, Send for fan-out and Command for update-plus-routing.</p></span></a>
+<a class="ref" href="https://docs.langchain.com/oss/javascript/langgraph/checkpointers"><span class="badge doc">Doc</span><span><h3>Checkpointers — Docs by LangChain (official)</h3><p>Why this one: threads, StateSnapshot, pending writes, replay and time travel, durability modes (exit / async / sync), and the production checkpointer libraries.</p></span></a>
+<a class="ref" href="https://docs.langchain.com/oss/javascript/langgraph/functional-api"><span class="badge doc">Doc</span><span><h3>Functional API overview — Docs by LangChain (official)</h3><p>Why this one: the deliberate contrast — when ordinary if/else and tasks beat a graph, and the determinism and idempotency rules that resume imposes either way.</p></span></a>
+<a class="ref" href="https://academy.langchain.com/courses/intro-to-langgraph"><span class="badge doc">Course</span><span><h3>Introduction to LangGraph — LangChain Academy (free)</h3><p>Why this one: the structured path in Python — state schemas and reducers, breakpoints and time travel, parallelization, subgraphs and map-reduce, and long-term memory.</p></span></a>
+<a class="ref" href="https://www.youtube.com/watch?v=SFAe9COBu7I&amp;t=3767s"><span class="badge vid">Video</span><span><h3>Build modern AI Agents &amp; Multi-Agent Workflows in 2 hours — Full Crash Course (YouTube)</h3><p>Why this one: LangGraph built live from 1:14 — fundamentals, a multi-agent research team, subgraphs explained, and a support-desk system with sub-agents, all traced in LangSmith.</p></span></a>
+</div></section>
+<section class="block"><h2><span class="num">08</span> Sample prompts</h2><p class="sub">Copy one into your AI assistant and apply it to your own work.</p><p id="live-status" class="sr-only" role="status"></p>
+<div class="prompt-block"><div class="prompt-top"><strong>DESIGN A STATE GRAPH</strong><button class="copy-btn" data-copy="p1">Copy</button></div><p class="prompt-text" id="p1">Design a LangGraph-style state graph for this workflow: [describe it]. Give me: (1) the state schema — every channel, its type, and its reducer, with a reason for each reducer, (2) the node list — one responsibility per node, and what partial update each returns, (3) every edge — fixed vs conditional, and the exact state fields each router reads, (4) where interrupts go and what happens on resume, and (5) the loop exit conditions and step limit. Flag any step that does not need its own node.</p></div>
+<div class="prompt-block"><div class="prompt-top"><strong>REVIEW MY GRAPH FOR PRODUCTION</strong><button class="copy-btn" data-copy="p2">Copy</button></div><p class="prompt-text" id="p2">Review this graph code for production readiness: [paste code]. Check in order: (1) parallel writes to a channel with no reducer, (2) loops with no counter or recursion limit, (3) side effects before an interrupt or outside an idempotent boundary, (4) an in-memory or missing checkpointer, or a missing thread_id, (5) state fields that are large, non-serializable, or secret. For each finding give the failure it causes in one sentence and the smallest fix, ordered by risk.</p></div>
+<div class="prompt-block"><div class="prompt-top"><strong>CONVERT A LOOP TO A GRAPH</strong><button class="copy-btn" data-copy="p3">Copy</button></div><p class="prompt-text" id="p3">Convert this agent while-loop into an explicit state graph: [paste code]. Map each part explicitly: loop variables become state channels (name the reducer for each), each decide/act step becomes a node returning partial updates, and each if/continue/break becomes a conditional edge, a Command, or a Send fan-out. Then add: a checkpointer with thread_id, one human interrupt at the riskiest step, and a step counter that ends the run. Show the before/after control flow in two short diagrams.</p></div>
+</section>
+<section class="block"><h2><span class="num">09</span> Quiz</h2><p class="sub">Five questions. Click an answer — you get the explanation right away.</p><div id="quiz">
+<div class="quiz-q" data-answer="1"><p class="qq">1. Two parallel worker nodes both write results to the same list channel, and only one result survives. What happened?</p><div class="qopts"><button class="qopt" data-i="0">The checkpointer dropped a write</button><button class="qopt" data-i="1">The channel has no reducer, so updates overwrite (last-write-wins) instead of merging</button><button class="qopt" data-i="2">The workers ran in different threads</button><button class="qopt" data-i="3">Conditional edges cannot fan out</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="2"><p class="qq">2. What does a checkpointer actually save, and when?</p><div class="qopts"><button class="qopt" data-i="0">Only the final answer, at the end</button><button class="qopt" data-i="1">The model weights, after each token</button><button class="qopt" data-i="2">A StateSnapshot of the full graph state after each super-step, organized by thread_id</button><button class="qopt" data-i="3">A video of the run for debugging</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="0"><p class="qq">3. A node charges a card, then calls interrupt() for confirmation. On resume, what goes wrong?</p><div class="qopts"><button class="qopt" data-i="0">The node restarts from its beginning on resume, so the charge runs again — side effects must come after the interrupt, idempotently</button><button class="qopt" data-i="1">Nothing — interrupts are transactional</button><button class="qopt" data-i="2">The checkpointer deletes the thread</button><button class="qopt" data-i="3">The router skips the node forever</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="1"><p class="qq">4. You need one worker invocation per document, but the document count is only known at runtime. Which primitive fits?</p><div class="qopts"><button class="qopt" data-i="0">A normal edge to the worker node</button><button class="qopt" data-i="1">Send objects returned from a conditional edge — one per item, run in parallel, merged by reducers</button><button class="qopt" data-i="2">A bigger state schema</button><button class="qopt" data-i="3">interrupt() called in a loop</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="2"><p class="qq">5. When is the Functional API preferred over the Graph API, per the official docs?</p><div class="qopts"><button class="qopt" data-i="0">For every new agent, always</button><button class="qopt" data-i="1">When you need a visual control flow</button><button class="qopt" data-i="2">When wrapping existing code or another framework with persistence and interrupts, without rewriting it as a graph — new agents should prefer the Graph API</button><button class="qopt" data-i="3">When you need checkpointing at all</button></div><p class="qexp" hidden></p></div>
+</div><div id="quiz-score"></div></section>
+<section class="block"><h2><span class="num">10</span> Flashcards</h2><p class="sub">Click a card (or focus it and press Enter / Space) to flip it.</p><div class="fgrid">
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">State / channel / reducer</div><div class="fface back">State is the shared typed snapshot. Each key is a channel; its reducer decides how node updates merge — overwrite by default, append/merge when a reducer is declared.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Node</div><div class="fface back">A function that reads state and returns a partial update. Nodes do the work, are checkpoint/retry boundaries, and restart from their beginning on resume — so keep them idempotent.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Conditional edge</div><div class="fface back">A router function that reads state after a node runs and returns the next node name, a list of names, END, or Send objects. It is where branches and loops live.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Super-step</div><div class="fface back">One discrete tick of Pregel-style execution: all nodes scheduled for that step run (possibly in parallel), then a checkpoint is saved. Sequential nodes take separate super-steps.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Command vs Send</div><div class="fface back">Command: one step updates state AND chooses the next node (also carries resume values). Send: dynamically invokes a node once per item for runtime fan-out / map-reduce.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Checkpointer + thread_id</div><div class="fface back">The checkpointer saves state after each super-step under a thread_id. Together they enable memory, human-in-the-loop resume, time travel, and fault-tolerant restart. Durable saver in production.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">interrupt()</div><div class="fface back">Pauses the graph indefinitely and surfaces a value to the caller. Resume with the same thread_id and Command(resume=...). The interrupted node re-runs from its start.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Time travel</div><div class="fface back">Because every super-step is checkpointed, you can inspect history with get_state_history, replay from an earlier checkpoint, update state to create a new checkpoint, or fork to explore an alternative path.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Subgraph</div><div class="fface back">A graph used as a node inside a parent graph, with its own routing/schema and checkpoints under its own namespace — the reuse unit when the same workflow appears in several parents.</div></div></div>
+</div></section>
+<section class="block"><h2><span class="num">11</span> Reach for this when&hellip;</h2><div class="triggers"><div class="trigger"><strong>Your agent loop has branches, retries, or a loop-back you keep re-explaining</strong> — draw it as a state graph so routing is explicit, visual, and testable instead of buried in a while loop.</div><div class="trigger"><strong>A run must pause for a human, survive a crash, or be debugged after the fact</strong> — compile with a durable checkpointer and a thread_id, and interrupts, resume, and time travel come from the same mechanism.</div><div class="trigger"><strong>Work fans out to a runtime-known number of workers, or several agents share steps</strong> — use Send for map-reduce fan-out and subgraphs for the shared units, with reducers merging results safely.</div></div></section>
+<a class="back-link" href="../index.html#daily-topics">&larr; Back to all daily topics</a>
+</div><script>
+const status=document.getElementById('live-status');
+document.querySelectorAll('.copy-btn').forEach(b=>{b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.copy);try{await navigator.clipboard.writeText(t.innerText);const o=b.textContent;b.textContent='Copied';status.textContent='Prompt copied.';setTimeout(()=>b.textContent=o,1600);}catch{const r=document.createRange();r.selectNodeContents(t);const s=window.getSelection();s.removeAllRanges();s.addRange(r);status.textContent='Prompt selected.';}});});
+const explanations=[["Checkpoints store successful writes durably — they do not drop parallel results.","Correct. Without a reducer the default is last-write-wins; declare add_messages or operator.add so parallel updates merge.","Threads identify runs, not merge behavior — the reducer on the channel decides merging.","Conditional edges can fan out — including via Send — but fan-out without a reducer still overwrites."],["Final-only saving would make resume and time travel impossible.","Checkpointing is about graph state, not model weights or tokens.","Correct. A StateSnapshot after each super-step, keyed by thread_id, is what powers memory, interrupts, replay, and fault tolerance.","Debugging uses state history and traces, not video."],["Correct. Checkpoints sit at super-step boundaries, so resume re-executes the node from the start — prepare, interrupt, then execute idempotently.","Interrupts pause execution; they do not roll back side effects already performed.","Resume needs the thread — the checkpointer preserves it, it does not delete it.","The node is re-entered on resume, not skipped."],["A normal edge runs the worker once, with the shared state — it cannot spawn one invocation per runtime item.","Correct. Send names a target node plus a per-item input; invocations run in parallel and reducers merge their writes.","Schema size does not create parallel invocations.","Interrupts pause for humans; they are not a fan-out mechanism."],["The docs say the opposite: prefer the Graph API for new agents.","A static visual control flow is a Graph API property the Functional API explicitly lacks.","Correct. Functional API wraps existing code/frameworks with entrypoints and tasks; Graph API is preferred for new builds.","Both APIs support checkpointing — that is not the distinction."]];
+const questions=[...document.querySelectorAll('.quiz-q')];let score=0,answered=0;
+questions.forEach((q,qi)=>{const correct=parseInt(q.dataset.answer,10);const exp=q.querySelector('.qexp');q.querySelectorAll('.qopt').forEach(btn=>{btn.addEventListener('click',()=>{if(q.dataset.done)return;q.dataset.done="1";const chosen=parseInt(btn.dataset.i,10);const ok=chosen===correct;q.querySelectorAll('.qopt').forEach(x=>{x.disabled=true;if(parseInt(x.dataset.i,10)===correct)x.classList.add('correct');});if(!ok)btn.classList.add('wrong');else score++;answered++;exp.hidden=false;exp.innerHTML=ok?"<strong class=\"ok\">Correct.</strong> "+explanations[qi][chosen]:"<strong class=\"no\">Not quite.</strong> "+explanations[qi][chosen];if(answered===questions.length){const box=document.getElementById('quiz-score');box.style.display="block";box.innerHTML="You scored <strong>"+score+" / "+questions.length+"</strong>."+(score===questions.length?" Clean sweep — your control flow is data now.":score>=3?" Solid — re-read the mechanic you missed.":" Worth a re-read of sections 04 and 06 before your next graph ships.");}});});});
+document.querySelectorAll('.fcard').forEach(c=>{const f=()=>c.classList.toggle('flipped');c.addEventListener('click',f);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f();}});});
+</script></body></html>

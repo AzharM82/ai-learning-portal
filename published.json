@@ -565,5 +565,12 @@
     "date": "2026-12-03",
     "summary": "One server is a config file; hundreds are a governance problem: publish approved servers to a registry with verified namespaces and server.json metadata for discovery, then front them with a gateway that authenticates each caller, filters tools/list per allowlist, rate-limits, requires approval for irreversible tools, and logs every call \u2014 discovery and enforcement as separate layers.",
     "skill": "mcp-gateways-tool-registries"
+  },
+  {
+    "slug": "2026-12-04-graph-based-agent-control",
+    "title": "Graph-based agent control: LangGraph-style state graphs in production",
+    "date": "2026-12-04",
+    "summary": "A while-loop hides control flow in code that dies with the process: model the agent as a StateGraph \u2014 typed state with reducers, nodes returning partial updates, conditional edges / Command / Send for routing, compiled with a durable checkpointer keyed by thread_id \u2014 so runs branch, loop, pause for humans, survive crashes, and replay for debugging.",
+    "skill": "graph-based-agent-control"
   }
 ]
