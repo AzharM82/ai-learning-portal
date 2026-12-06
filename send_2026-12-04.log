@@ -1,0 +1,9 @@
+{
+  "id": "1a23f34c858a9a71",
+  "labelIds": [
+    "SENT"
+  ],
+  "threadId": "1a23f34c858a9a71"
+}
+Final sent message (supersedes the original request): {"from":null,"to":["reachazhar@hotmail.com"],"cc":["mazhar@microsoft.com"],"bcc":[],"subject":"Today's AI topic: Graph-based agent control: LangGraph-style state graphs in production","body":"<html><body style=\"font-family:Arial,sans-serif;color:#14212b;line-height:1.5\"><h2 style=\"color:#163247\">Today's AI topic: <a href=\"https://azharm82.github.io/ai-learning-portal/topics/2026-12-04-graph-based-agent-control.html\">Graph-based agent control: LangGraph-style state graphs in production</a></h2><p>A while-loop agent hides its control flow in code that vanishes when the process dies. This lesson models the agent as a state graph instead: typed state with reducers, nodes that return partial updates, and edges — fixed, conditional, Command, and Send — that own all routing, checkpointed after every super-step under a thread_id. For an AI/software engineer, that is the pattern that makes agent runs branch and loop safely, pause for human approval, survive crashes, and replay for debugging.</p><p>The next topic arrives tomorrow.</p></body></html>","attachments":[],"user_edited":false}
+Sent. Tell the user who it went to and the subject. Keep Gmail message, thread and draft IDs out of your reply unless the user asked for them.

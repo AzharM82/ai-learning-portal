@@ -572,5 +572,12 @@
     "date": "2026-12-04",
     "summary": "A while-loop hides control flow in code that dies with the process: model the agent as a StateGraph \u2014 typed state with reducers, nodes returning partial updates, conditional edges / Command / Send for routing, compiled with a durable checkpointer keyed by thread_id \u2014 so runs branch, loop, pause for humans, survive crashes, and replay for debugging.",
     "skill": "graph-based-agent-control"
+  },
+  {
+    "slug": "2026-12-06-regression-harnesses-for-prompts",
+    "title": "Regression harnesses for prompts: golden sets wired into CI",
+    "date": "2026-12-06",
+    "summary": "A prompt edit is a code change with probabilistic output: freeze a golden set from real failures, grade with code first and a calibrated judge second, diff per-case against a baseline, and gate the merge in CI when previously-passing cases break.",
+    "skill": "regression-harnesses-for-prompts"
   }
 ]
