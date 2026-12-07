@@ -579,5 +579,12 @@
     "date": "2026-12-06",
     "summary": "A prompt edit is a code change with probabilistic output: freeze a golden set from real failures, grade with code first and a calibrated judge second, diff per-case against a baseline, and gate the merge in CI when previously-passing cases break.",
     "skill": "regression-harnesses-for-prompts"
+  },
+  {
+    "slug": "2026-12-07-data-governance-privacy-engineering",
+    "title": "Data governance and privacy engineering: lineage, PII, and retention",
+    "date": "2026-12-07",
+    "summary": "If you cannot trace it, you cannot govern it: inventory and own every dataset, classify PII at ingest so the tag travels through lineage, enforce access and masking by classification, and run retention and deletion as code \u2014 a schedule per class, a fan-out over every copy, and evidence when it is done.",
+    "skill": "data-governance-privacy-engineering"
   }
 ]

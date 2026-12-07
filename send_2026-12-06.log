@@ -1,0 +1,9 @@
+{
+  "id": "1a2498155d442f71",
+  "labelIds": [
+    "SENT"
+  ],
+  "threadId": "1a2498155d442f71"
+}
+Final sent message (supersedes the original request): {"from":null,"to":["reachazhar@hotmail.com"],"cc":["mazhar@microsoft.com"],"bcc":[],"subject":"Today's AI topic: Regression harnesses for prompts: golden sets wired into CI","body":"<html><body style=\"font-family:Arial,sans-serif;color:#14212b;line-height:1.5\"><h2 style=\"color:#163247\">Today's AI topic: <a href=\"https://azharm82.github.io/ai-learning-portal/topics/2026-12-06-regression-harnesses-for-prompts.html\">Regression harnesses for prompts: golden sets wired into CI</a></h2><p>A prompt edit is a code change with probabilistic output, and without a harness it regresses silently — a fix for one case quietly breaks five others. This lesson builds the guardrail: a frozen golden set grown from real production failures, code graders before a calibrated LLM judge, per-case diffs against a baseline instead of a single average, and a CI gate that blocks the merge when previously-passing cases break. For an AI/software engineer, this is what turns prompt work from vibe checks into evidence.</p><p>The next topic arrives tomorrow.</p></body></html>","attachments":[],"user_edited":false}
+Sent. Tell the user who it went to and the subject. Keep Gmail message, thread and draft IDs out of your reply unless the user asked for them.
