@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en"><!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real-time and voice AI: streaming UX and latency budgets &middot; AI Learning Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root { --ink: #14212b; --muted: #53636f; --paper: #f6f8f7; --white: #ffffff; --line: #cbd5d8; --navy: #163247; --navy-2: #21465e; --teal: #0b8174; --teal-soft: #dff2ee; --orange: #d66332; --orange-soft: #f8e4d8; --gold: #d8a524; --gold-soft: #f7edc8; --blue-soft: #e3eef4; --red: #b3402e; --red-soft: #f9e3de; --green: #1e7a3c; --green-soft: #e2f2e6; --shadow: 0 18px 45px rgba(20, 33, 43, .09); --radius: 18px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: linear-gradient(rgba(20,33,43,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(20,33,43,.035) 1px, transparent 1px), var(--paper); background-size: 28px 28px; font-family: "Source Sans 3", sans-serif; font-size: 17px; line-height: 1.58; }
+    .shell { width: min(960px, calc(100% - 40px)); margin: 0 auto; }
+    .portal-nav{position:sticky;top:0;z-index:50;background:rgba(22,50,71,.97);border-bottom:1px solid rgba(255,255,255,.12)}
+    .portal-nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;flex-wrap:wrap}
+    .portal-brand{color:#fff;text-decoration:none;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px}
+    .portal-brand span{color:var(--gold);font-weight:400}
+    .portal-links{display:flex;gap:18px;flex-wrap:wrap}
+    .portal-links a{color:#dbe7ee;text-decoration:none;font-size:14.5px}
+    .portal-links a:hover{color:#fff;text-decoration:underline}
+    .hero { padding: 56px 0 36px; }
+    .chapter-mark { display:inline-flex;align-items:center;gap:10px;color:var(--navy); font:600 12px/1.2 "IBM Plex Mono",monospace;letter-spacing:.09em;text-transform:uppercase;margin-bottom:18px; }
+    .chapter-mark::before { content:"";width:42px;height:3px;background:var(--orange); }
+    h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.02; letter-spacing:-.03em; margin:0 0 14px; }
+    .lede { color: var(--muted); font-size: clamp(18px,2vw,22px); max-width: 64ch; margin:0 0 8px; }
+    .date-line { font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted); }
+    section.block { margin: 44px 0; }
+    h2 { font-size: 26px; letter-spacing:-.02em; margin:0 0 6px; display:flex;align-items:center;gap:12px; }
+    h2 .num { font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:var(--white); background:var(--navy);border-radius:999px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center; }
+    .sub { color:var(--muted); margin:0 0 18px; max-width: 68ch; }
+    .skill-card { background:var(--navy);color:#eaf2f7;border-radius:var(--radius);padding:22px 24px; font-family:"IBM Plex Mono",monospace;font-size:14.5px;overflow-x:auto;box-shadow:var(--shadow); }
+    .skill-card .k { color:var(--gold); }
+    .idea { font-size:21px;line-height:1.5;border-left:4px solid var(--teal);padding:6px 0 6px 20px;max-width:62ch; }
+    .idea strong { color:var(--navy); }
+    .mechanics { display:grid;gap:14px; }
+    .mech { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px 20px; display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start; }
+    .mech .mnum { font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--teal); background:var(--teal-soft);border-radius:10px;width:44px;height:44px;display:flex;align-items:center;justify-content:center; }
+    .mech h3 { margin:0 0 6px;font-size:18px; }
+    .mech p { margin:0;color:var(--muted);font-size:15.5px; }
+    .mech code, .inline-code { font-family:"IBM Plex Mono",monospace;font-size:.88em;background:var(--blue-soft); padding:2px 7px;border-radius:6px;color:var(--navy); }
+    pre.code { background:#0f2233;color:#e8f1f5;border-radius:14px;padding:20px 22px;overflow-x:auto; font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.6;margin:0; }
+    pre.code .c { color:#8ba3b0; } pre.code .s { color:#ffd479; } pre.code .k { color:#7fd6c2; }
+    .fail { border-left:4px solid var(--orange); }
+    .fail h3 .fix { display:block;margin-top:8px;font-size:15px;font-weight:500;color:var(--green); }
+    .ref-list { display:grid;gap:12px; }
+    .ref { display:flex;gap:14px;align-items:flex-start;background:var(--white);border:1px solid var(--line); border-radius:14px;padding:16px 18px;text-decoration:none;color:inherit; }
+    .ref:hover { border-color:var(--teal); }
+    .ref .badge { flex:none;font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.06em; padding:5px 10px;border-radius:999px;text-transform:uppercase; }
+    .badge.doc { background:var(--blue-soft);color:var(--navy); }
+    .badge.vid { background:var(--orange-soft);color:var(--orange); }
+    .ref h3 { margin:0 0 4px;font-size:17px; }
+    .ref p { margin:0;color:var(--muted);font-size:14.5px; }
+    .prompt-block { background:#0f2233;border-radius:var(--radius);overflow:hidden;margin-bottom:18px;box-shadow:var(--shadow); }
+    .prompt-top { display:flex;justify-content:space-between;align-items:center;gap:12px; padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.12); }
+    .prompt-top strong { color:#fff;font-size:13px;letter-spacing:.06em;font-family:"IBM Plex Mono",monospace; }
+    .copy-btn { border:1px solid #6c8796;background:transparent;color:#fff;border-radius:6px;padding:7px 11px; cursor:pointer;font-weight:700;font-size:14px; }
+    .copy-btn:hover { background:rgba(255,255,255,.1); }
+    .copy-btn:focus-visible { outline:2px solid var(--gold);outline-offset:2px; }
+    .prompt-text { color:#e8f1f5;font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.65; padding:18px;white-space:pre-wrap;margin:0; }
+    .sr-only { position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0); }
+    .quiz-q { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px; }
+    .quiz-q .qq { font-weight:700;margin:0 0 12px;font-size:18px; }
+    .qopts { display:grid;gap:8px; }
+    .qopt { text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:10px; padding:12px 14px;cursor:pointer;font-size:15.5px;color:var(--ink); }
+    .qopt:hover:not(:disabled) { border-color:var(--navy); }
+    .qopt:disabled { cursor:default;opacity:.85; }
+    .qopt.correct { background:var(--green-soft);border-color:var(--green); }
+    .qopt.wrong { background:var(--red-soft);border-color:var(--red); }
+    .qexp { margin:12px 0 0;font-size:15px;color:var(--muted); }
+    .qexp strong.ok { color:var(--green); } .qexp strong.no { color:var(--red); }
+    #quiz-score { display:none;margin-top:8px;background:var(--navy);color:#fff;border-radius:14px; padding:20px 24px;font-size:19px; }
+    #quiz-score strong { color:var(--gold); }
+    .fgrid { display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px; }
+    .fcard { perspective:900px;cursor:pointer;min-height:170px; }
+    .fcard-inner { position:relative;width:100%;height:100%;min-height:170px;transform-style:preserve-3d;transition:transform .45s; }
+    .fcard.flipped .fcard-inner { transform:rotateY(180deg); }
+    .fface { position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden; border-radius:14px;padding:18px;display:flex;align-items:center;justify-content:center;text-align:center; border:1px solid var(--line);background:var(--white);box-shadow:var(--shadow);font-size:15.5px; }
+    .fface.front { font-weight:700;color:var(--navy); }
+    .fface.back { transform:rotateY(180deg);background:var(--teal-soft);color:var(--ink);font-size:14.5px; }
+    .fcard:focus-visible { outline:2px solid var(--teal);outline-offset:3px;border-radius:14px; }
+    .triggers { display:grid;gap:10px; }
+    .trigger { background:var(--gold-soft);border-radius:12px;padding:14px 18px;font-size:16px; }
+    .trigger strong { color:var(--navy); }
+    .back-link { display:inline-block;margin:8px 0 60px;font-weight:600;color:var(--teal);text-decoration:none;font-size:17px; }
+    .back-link:hover { text-decoration:underline; }
+    .fig { background:var(--white);border:1px solid var(--line);border-radius:var(--radius); padding:12px;box-shadow:var(--shadow);overflow-x:auto; }
+    .fig svg { display:block;width:100%;height:auto; }
+    @media (prefers-reduced-motion: reduce) { .fcard-inner{transition:none;} }
+  </style></head><body><nav class="portal-nav"><div class="shell portal-nav-inner"><a class="portal-brand" href="../index.html">AI Engineering <span>&middot; Learning Portal</span></a><div class="portal-links"><a href="../index.html#daily-topics">Daily topics</a><a href="../index.html#loop">Loop</a><a href="../index.html#graph">Graph</a><a href="../index.html#harness">Harness</a></div></div></nav>
+<div class="shell">
+<header class="hero"><div class="chapter-mark">Daily topic &middot; Real-time &amp; voice AI</div><h1>Real-time and voice AI: streaming UX and latency budgets</h1><p class="lede">Text chat forgives a two-second wait. Voice does not. The turn gap is the product: budget it stage by stage, stream every stage so work overlaps, pick the transport that matches the device, and design the UX for interruption — or users will talk over your agent and hang up.</p><p class="date-line">2026-12-08 &middot; Topic 086</p></header>
+<section class="block"><h2><span class="num">01</span> The skill card</h2><p class="sub">Every topic on this portal is designed like a Codex skill: a name, a trigger, and concrete steps.</p><div class="skill-card"><pre style="margin:0">---
+<span class="k">name:</span> realtime-voice-ai-streaming-latency
+<span class="k">description:</span> Reach for this when a voice or live AI feature feels
+  sluggish despite a fast model: set a turn-gap budget (target
+  p95 first audio under ~800ms), stream ASR/LLM/TTS or use
+  speech-to-speech, choose WebRTC for client media, WebSocket
+  for server control, SIP for telephony, handle barge-in, and
+  instrument every stage at p95/p99 — never by averages.
+---</pre></div></section>
+<section class="block"><h2><span class="num">02</span> The one-idea version</h2><p class="idea"><strong>Perceived latency is not the sum of your stages — if you stream, it is closer to the slowest stage plus the gaps you insert.</strong> Human turn-taking leaves roughly 200–300ms of silence. Every millisecond you spend deciding the user has finished, waiting for a full transcript, a full reply, or a full audio file is a millisecond stolen from that gap. Stream partials in, tokens out, and audio frames immediately — and give each stage an explicit budget you measure.</p></section>
+<section class="block"><h2><span class="num">03</span> The picture: the turn-gap budget</h2><p class="sub">From end of user speech to first agent audio. Sequential adds; streaming overlaps.</p><div class="fig"><svg viewBox="0 0 960 340" role="img" aria-label="Diagram: turn gap budget broken into network, endpointing, ASR final, LLM first token, TTS first audio and jitter buffer, with streaming overlapping stages."><g font-family="Source Sans 3, sans-serif" font-size="14"><text x="20" y="26" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#163247">END OF SPEECH &#8594; FIRST AUDIO: BUDGET IT, THEN OVERLAP IT</text>
+<rect x="20" y="44" width="140" height="92" rx="12" fill="#e3eef4" stroke="#163247" stroke-width="2"/><text x="36" y="72" font-weight="700" fill="#163247">Network</text><text x="36" y="94" fill="#53636f">~50-100ms</text><text x="36" y="114" fill="#53636f">WebRTC / region</text>
+<rect x="180" y="44" width="150" height="92" rx="12" fill="#f8e4d8" stroke="#d66332" stroke-width="2"/><text x="196" y="72" font-weight="700" fill="#163247">Endpointing</text><text x="196" y="94" fill="#53636f">~150-300ms</text><text x="196" y="114" fill="#53636f">VAD + semantic</text>
+<rect x="350" y="44" width="140" height="92" rx="12" fill="#dff2ee" stroke="#0b8174" stroke-width="2"/><text x="366" y="72" font-weight="700" fill="#163247">ASR final</text><text x="366" y="94" fill="#53636f">~50-100ms</text><text x="366" y="114" fill="#53636f">After partials</text>
+<rect x="510" y="44" width="150" height="92" rx="12" fill="#f7edc8" stroke="#d8a524" stroke-width="2"/><text x="526" y="72" font-weight="700" fill="#163247">LLM TTFT</text><text x="526" y="94" fill="#53636f">~200-300ms</text><text x="526" y="114" fill="#53636f">Short prompt helps</text>
+<rect x="680" y="44" width="130" height="92" rx="12" fill="#dff2ee" stroke="#0b8174" stroke-width="2"/><text x="696" y="72" font-weight="700" fill="#163247">TTS first audio</text><text x="696" y="94" fill="#53636f">~75-150ms</text><text x="696" y="114" fill="#53636f">Stream frames</text>
+<rect x="830" y="44" width="110" height="92" rx="12" fill="#ffffff" stroke="#cbd5d8" stroke-width="2"/><text x="846" y="72" font-weight="700" fill="#163247">Jitter</text><text x="846" y="94" fill="#53636f">~20-50ms</text><text x="846" y="114" fill="#53636f">Playback buffer</text>
+<rect x="20" y="168" width="920" height="62" rx="12" fill="#ffffff" stroke="#cbd5d8" stroke-width="2"/><text x="36" y="194" font-weight="700" fill="#163247">Sequential cascade: ~1.5-3s. Streaming / speech-to-speech: aim p95 first audio &lt; 800ms</text><text x="36" y="216" fill="#53636f">Azure lists WebRTC at ~100ms transport latency vs WebSocket ~200ms server-to-server; OpenAI Realtime supports both plus SIP for telephony.</text>
+<rect x="20" y="246" width="920" height="62" rx="12" fill="#ffffff" stroke="#cbd5d8" stroke-width="2"/><text x="36" y="272" font-weight="700" fill="#163247">Streaming UX is part of the budget</text><text x="36" y="294" fill="#53636f">Show listening / thinking / speaking states, play first audio early, allow barge-in, and never block the UI waiting for the complete reply.</text>
+</g></svg></div></section>
+<section class="block"><h2><span class="num">04</span> How it works</h2><p class="sub">Seven mechanics, in order.</p><div class="mechanics">
+<div class="mech"><div class="mnum">1</div><div><h3>Write the budget before you pick a model</h3><p>Define the turn gap: end of user speech to first audible reply. Allocate it explicitly — e.g. network 100ms, endpointing 200ms, ASR finalisation 100ms, LLM time-to-first-token 250ms, TTS time-to-first-audio 150ms, jitter/playback 50ms. Measure each stage at p95/p99 in production; averages hide the turns users remember and abandon.</p></div></div>
+<div class="mech"><div class="mnum">2</div><div><h3>Choose the architecture: cascade vs speech-to-speech</h3><p>A cascade (streaming ASR &#8594; LLM &#8594; streaming TTS) gives you provider choice, transcripts, and debuggability. A speech-to-speech realtime model collapses those hops and usually wins on latency, at the cost of less control over each stage. Pick cascade when you need custom voices, tools, or audit transcripts; pick speech-to-speech when conversational feel is the priority.</p></div></div>
+<div class="mech"><div class="mnum">3</div><div><h3>Match transport to the leg, not the demo</h3><p>Use <code>WebRTC</code> for browser/mobile media — UDP, Opus/SRTP, echo cancellation, jitter buffer and packet-loss recovery, with SDP offer/answer and ICE/STUN/TURN for connectivity (MDN). Use <code>WebSocket</code> for server-to-server control and media relay. Use <code>SIP</code> for telephony. Never ship a real API key to the browser: mint a short-lived ephemeral token server-side for WebRTC sessions.</p></div></div>
+<div class="mech"><div class="mnum">4</div><div><h3>Stream every stage — never wait for completeness</h3><p>Emit ASR partial hypotheses as they arrive, start the LLM on the final transcript (or a confident partial for speculative work you can discard), stream LLM tokens into sentence-chunked TTS, and play the first audio frame immediately. For text streaming UX, render partial markdown safely, show a live cursor/state, and treat stop, drop and reconnect as normal states in a stream state machine.</p></div></div>
+<div class="mech"><div class="mnum">5</div><div><h3>Tune endpointing — it is often the largest slice</h3><p>Voice activity detection alone either cuts users off or waits too long. Combine VAD silence thresholds with semantic endpointing (is the utterance plausibly complete?), tune silence duration and prefix padding per use case, and test with real pauses, filler words and noisy rooms. A 700ms silence threshold spent on every turn dwarfs most model optimisations.</p></div></div>
+<div class="mech"><div class="mnum">6</div><div><h3>Design barge-in as a first-class path</h3><p>When the user speaks over the agent: detect speech locally/fast, stop playback immediately, cancel the in-flight response (<code>response.cancel</code> in realtime event models), truncate the played portion in conversation history so the model does not believe it said words nobody heard, and listen. An agent you cannot interrupt feels broken even if its latency is low.</p></div></div>
+<div class="mech"><div class="mnum">7</div><div><h3>Instrument, region-pin, and degrade gracefully</h3><p>Log per-turn timestamps for capture, endpoint, ASR final, TTFT, TTS first byte and first playback, tagged by region, transport and network type. Pin sessions to the nearest region, keep prompts short (prefill is on the critical path), pre-warm connections, and on budget breach degrade: shorter replies, a smaller/faster model, or a spoken filler that is honest — never silent dead air.</p></div></div>
+</div></section>
+<section class="block"><h2><span class="num">05</span> Code sketch</h2><p class="sub">A latency-budget tracker for a streaming voice turn, in Python.</p><pre class="code"><span class="c"># budget.py — measure a voice turn against its budget, stage by stage</span>
+<span class="k">import</span> time
+BUDGET_MS = {<span class="s">"endpoint"</span>: 200, <span class="s">"asr_final"</span>: 100, <span class="s">"llm_ttft"</span>: 250,
+             <span class="s">"tts_first_audio"</span>: 150, <span class="s">"network_jitter"</span>: 100}  <span class="c"># total 800</span>
+
+<span class="k">class</span> Turn:
+    <span class="k">def</span> __init__(self): self.t0 = time.perf_counter(); self.marks = {}
+    <span class="k">def</span> mark(self, stage): self.marks[stage] = (time.perf_counter() - self.t0) * 1000
+    <span class="k">def</span> report(self):
+        prev, rows = 0.0, []
+        <span class="k">for</span> stage, budget <span class="k">in</span> BUDGET_MS.items():
+            <span class="k">if</span> stage <span class="k">not in</span> self.marks: <span class="k">continue</span>
+            took = self.marks[stage] - prev; prev = self.marks[stage]
+            rows.append((stage, round(took), budget, took &lt;= budget))
+        total = round(prev)
+        <span class="k">return</span> {<span class="s">"total_ms"</span>: total, <span class="s">"within_budget"</span>: total &lt;= sum(BUDGET_MS.values()),
+                <span class="s">"stages"</span>: rows}  <span class="c"># log this per turn; alert on p95, not the mean</span>
+
+<span class="c"># usage: turn.mark("endpoint"); turn.mark("asr_final"); ... on first audio played</span>
+print(Turn().report())</pre></section>
+<section class="block"><h2><span class="num">06</span> Failure modes</h2><p class="sub">Six ways real-time voice fails — each with a fix.</p><div class="mechanics">
+<div class="mech fail"><div class="mnum">!</div><div><h3>Waiting for the full transcript, reply, or audio file<span class="fix">Fix: Stream partials, tokens and audio frames; play first audio while the rest is still generating.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Endpointing tuned by feel — cuts off or drags on every turn<span class="fix">Fix: Measure end-of-turn delay separately, combine VAD with semantic endpointing, and tune thresholds on real recordings.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>No barge-in — user talks, agent keeps speaking<span class="fix">Fix: Stop playback on speech_started, cancel the response, and truncate unheard audio from history.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Wrong transport — WebSocket media from a browser, or a key in the client<span class="fix">Fix: WebRTC for client media with ephemeral tokens; WebSocket server-side; SIP only for telephony.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Judging latency by the average demo run<span class="fix">Fix: Instrument per-stage p95/p99 by region and network; a p50 of 600ms with a p99 of 3s is a broken product.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Long prompts and slow tools on the critical path<span class="fix">Fix: Shorten prefill, run tools in parallel / speculatively where safe, and speak a short honest filler only while a slow lookup completes.</span></h3></div></div>
+</div></section>
+<section class="block"><h2><span class="num">07</span> Go deeper</h2><p class="sub">Verified references — every link opened and checked before publishing.</p><div class="ref-list">
+<a class="ref" href="https://learn.microsoft.com/en-us/azure/ai-services/openai/realtime-audio-quickstart?tabs=javascript-keyless%2Clinux%2Ctypescript-keyless&amp;pivots=ai-foundry-portal"><span class="badge doc">Doc</span><span><h3>Use the GPT Realtime API for speech and audio — Microsoft Learn (official)</h3><p>Why this one: the production transport decision in one place — WebRTC recommended for client apps, WebSocket for server-to-server, SIP for telephony — plus the session/event model and supported realtime models on Azure OpenAI.</p></span></a>
+<a class="ref" href="https://developers.openai.com/api/reference/realtime-beta/overview?translationFallback=ko-KR"><span class="badge doc">Doc</span><span><h3>Realtime API Overview — OpenAI API Reference (official)</h3><p>Why this one: the canonical statement of the surface — low-latency communication over WebRTC, WebSocket and SIP, natively speech-to-speech plus text, image and audio inputs and outputs.</p></span></a>
+<a class="ref" href="https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API/Connectivity"><span class="badge doc">Doc</span><span><h3>WebRTC connectivity — MDN Web Docs (official)</h3><p>Why this one: how a WebRTC connection actually forms — signalling, SDP offer/answer, ICE candidates, STUN vs TURN relay, and why UDP is preferred for media that must recover from loss without waiting.</p></span></a>
+<a class="ref" href="https://www.youtube.com/watch?v=KNXW7mRK0WE"><span class="badge vid">Video</span><span><h3>Build your first voice application with GPT-Live — OpenAI Developers (YouTube)</h3><p>Why this one: a hands-on walkthrough of streaming audio, WebSocket vs WebRTC, the WebRTC connection flow, and the sideband connection — the exact transport choices this lesson budgets.</p></span></a>
+<a class="ref" href="https://www.youtube.com/watch?v=vRYEu_bS-iU"><span class="badge vid">Video</span><span><h3>Voice Agents Are an Infrastructure Stress Test — Sonam Gupta, Telnyx (YouTube)</h3><p>Why this one: where the milliseconds actually go — carrier, STT, LLM, TTS and every vendor hop — and how co-location saved 760ms; the latency-budget mindset with production numbers.</p></span></a>
+</div></section>
+<section class="block"><h2><span class="num">08</span> Sample prompts</h2><p class="sub">Copy one into your AI assistant and apply it to your own work.</p><p id="live-status" class="sr-only" role="status"></p>
+<div class="prompt-block"><div class="prompt-top"><strong>BUILD MY LATENCY BUDGET</strong><button class="copy-btn" data-copy="p1">Copy</button></div><p class="prompt-text" id="p1">Build a latency budget for this voice feature: [describe users, device, network, telephony or browser, and target feel]. Give me: (1) a turn-gap target at p95 with a one-line justification, (2) a stage-by-stage allocation in ms for network, endpointing, ASR, LLM TTFT, TTS first audio and jitter/playback that sums to the target, (3) which architecture fits — cascade or speech-to-speech — and why, and (4) the exact timestamps I must log per turn to prove each stage in production. Flag any stage where my allocation is unrealistic.</p></div>
+<div class="prompt-block"><div class="prompt-top"><strong>CHOOSE MY TRANSPORT AND SESSION DESIGN</strong><button class="copy-btn" data-copy="p2">Copy</button></div><p class="prompt-text" id="p2">Choose the transport and session design for this real-time AI feature: [describe client type, server control needs, and any telephony]. Compare WebRTC, WebSocket and SIP for my case on latency, where the API key can safely live, packet-loss behaviour, and operational cost. Then specify: how the session is created, how ephemeral credentials are minted, how barge-in cancels playback and truncates history, and how reconnect/resume works after a drop. Do not put a long-lived key in any client.</p></div>
+<div class="prompt-block"><div class="prompt-top"><strong>DIAGNOSE MY SLOW VOICE TURN</strong><button class="copy-btn" data-copy="p3">Copy</button></div><p class="prompt-text" id="p3">Diagnose this slow voice turn: p50 first audio is [x] ms and p95 is [y] ms, with these stage timings: [paste per-stage marks]. Separate the causes into endpointing (were we waiting to decide the user finished?), transport/region (network and jitter), model (TTFT, prompt length, tool calls on the critical path), and synthesis (TTS first byte, chunking). Give checks in order, what evidence decides each branch, and the cheapest fix per branch — do not recommend a model swap until endpointing and transport are ruled out.</p></div>
+</section>
+<section class="block"><h2><span class="num">09</span> Quiz</h2><p class="sub">Five questions. Click an answer — you get the explanation right away.</p><div id="quiz">
+<div class="quiz-q" data-answer="1"><p class="qq">1. What is the turn gap you are actually budgeting?</p><div class="qopts"><button class="qopt" data-i="0">Total call duration</button><button class="qopt" data-i="1">Time from end of user speech to first audible agent reply</button><button class="qopt" data-i="2">Time to generate the complete reply</button><button class="qopt" data-i="3">Model training time</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="2"><p class="qq">2. Why does streaming reduce perceived latency even if total generation time is unchanged?</p><div class="qopts"><button class="qopt" data-i="0">It makes the model smarter</button><button class="qopt" data-i="1">It reduces token count</button><button class="qopt" data-i="2">Stages overlap — first audio plays while later tokens and audio are still being produced</button><button class="qopt" data-i="3">It removes the need for endpointing</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="0"><p class="qq">3. A browser voice app needs the lowest-latency media path and cannot expose the API key. What fits?</p><div class="qopts"><button class="qopt" data-i="0">WebRTC with a short-lived ephemeral token minted by your server</button><button class="qopt" data-i="1">WebSocket from the browser with the real key embedded</button><button class="qopt" data-i="2">SIP from the browser</button><button class="qopt" data-i="3">HTTP polling for audio chunks</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="1"><p class="qq">4. The user starts speaking while the agent is mid-sentence. What must happen?</p><div class="qopts"><button class="qopt" data-i="0">Finish the sentence, then listen</button><button class="qopt" data-i="1">Stop playback, cancel the in-flight response, and truncate unheard audio from history</button><button class="qopt" data-i="2">Raise the agent volume</button><button class="qopt" data-i="3">Restart the session</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="2"><p class="qq">5. Your p50 turn gap is 600ms but p99 is 3 seconds. What is the right conclusion?</p><div class="qopts"><button class="qopt" data-i="0">Latency is fine — the average demo felt fast</button><button class="qopt" data-i="1">Only the model needs upgrading</button><button class="qopt" data-i="2">The tail is the product: instrument per stage at p95/p99 by region/network and fix the stage that blows up</button><button class="qopt" data-i="3">Remove all measurement to save time</button></div><p class="qexp" hidden></p></div>
+</div><div id="quiz-score"></div></section>
+<section class="block"><h2><span class="num">10</span> Flashcards</h2><p class="sub">Click a card (or focus it and press Enter / Space) to flip it.</p><div class="fgrid">
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Turn gap</div><div class="fface back">The silence between the user finishing speaking and the agent's first audible reply. The single number voice UX lives or dies on; budget it and measure it at p95/p99.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Endpointing</div><div class="fface back">Deciding the user has finished their turn. VAD detects silence; semantic endpointing judges whether the utterance is complete. Often the largest single slice of the budget.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">TTFT / TTS first audio</div><div class="fface back">TTFT is time to the LLM's first token; TTS first audio (time-to-first-byte) is time to the first playable audio frame. Firsts matter — totals do not, if streaming overlaps the rest.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Cascade vs speech-to-speech</div><div class="fface back">Cascade: separate ASR, LLM and TTS stages — controllable and debuggable, more hops. Speech-to-speech: one realtime model hears and speaks — fewer hops, lower latency, less per-stage control.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">WebRTC</div><div class="fface back">Browser/mobile realtime media over UDP: SDP offer/answer for setup, ICE/STUN/TURN for connectivity, Opus/SRTP media, built-in echo cancellation, jitter buffer and loss recovery. The default for client voice.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Barge-in</div><div class="fface back">The user interrupting the agent. Correct handling: stop playback at once, cancel generation, and truncate the unheard portion from conversation history so the model knows what was actually heard.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Jitter buffer</div><div class="fface back">A small playback buffer that smooths network arrival variation. Too small: choppy audio on packet jitter. Too large: pure added latency on every turn. Tune it, don't default it blindly.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Ephemeral token</div><div class="fface back">A short-lived credential your server mints for one client realtime session (e.g. a WebRTC session). The pattern that lets a browser connect directly without ever seeing your real API key.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Streaming UX states</div><div class="fface back">Listening, thinking, speaking, interrupted, reconnecting — shown honestly and updated live. Partial output rendered safely, a stop control that works, and no silent dead air while tools run.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">p95, not p50</div><div class="fface back">Voice latency must be judged at the tail. A fast median with a multi-second p99 means one turn in a hundred feels broken — and those are the turns users remember and report.</div></div></div>
+</div></section>
+<section class="block"><h2><span class="num">11</span> Reach for this when&hellip;</h2><div class="triggers"><div class="trigger"><strong>Users say the voice agent feels slow, robotic, or talks over them</strong> — budget the turn gap, measure endpointing and barge-in first; the model is rarely the biggest slice.</div><div class="trigger"><strong>You are adding voice, live transcription, or any streaming AI surface</strong> — choose transport per leg, stream every stage, and design the listening/thinking/speaking states before you tune prompts.</div><div class="trigger"><strong>A demo was fast but production feels laggy</strong> — compare p95/p99 per stage by region and network against the budget; the tail, not the demo, is the product.</div></div></section>
+<a class="back-link" href="../index.html#daily-topics">&larr; Back to all daily topics</a>
+</div><script>
+const status=document.getElementById('live-status');
+document.querySelectorAll('.copy-btn').forEach(b=>{b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.copy);try{await navigator.clipboard.writeText(t.innerText);const o=b.textContent;b.textContent='Copied';status.textContent='Prompt copied.';setTimeout(()=>b.textContent=o,1600);}catch{const r=document.createRange();r.selectNodeContents(t);const s=window.getSelection();s.removeAllRanges();s.addRange(r);status.textContent='Prompt selected.';}});});
+const explanations=[["That is a call metric, not the conversational gap.","Correct. The turn gap is end-of-speech to first audio — everything in the budget serves shrinking it.","The complete reply can finish long after first audio plays; users judge the first sound.","Training is offline and never on the turn's critical path."],["Streaming does not change what the model knows.","Token count may be identical; overlap is what changes.","Correct. Partial ASR, token streaming and frame streaming overlap, so perceived latency approaches the slowest stage, not the sum.","Endpointing still decides when a turn ends; streaming does not remove it."],["Correct. WebRTC is the low-latency client media path, and ephemeral tokens keep the real key server-side.","Embedding a real key in a browser ships your credential to every user.","SIP is the telephony leg, not a browser media transport.","Polling adds request latency and cannot carry realtime audio well."],["Finishing first is exactly the talk-over behaviour users hate.","Correct. Stop, cancel, and truncate — otherwise the model believes it delivered words nobody heard.","Volume does not fix a turn-taking failure.","A restart loses the conversation and is far slower than a cancel."],["Averages and demos hide the turns that break trust.","A model swap is one branch, and not the first to check.","Correct. Per-stage tail measurement tells you whether endpointing, network, model or TTS owns the blow-up.","Removing measurement removes your ability to fix it."]];
+const questions=[...document.querySelectorAll('.quiz-q')];let score=0,answered=0;
+questions.forEach((q,qi)=>{const correct=parseInt(q.dataset.answer,10);const exp=q.querySelector('.qexp');q.querySelectorAll('.qopt').forEach(btn=>{btn.addEventListener('click',()=>{if(q.dataset.done)return;q.dataset.done="1";const chosen=parseInt(btn.dataset.i,10);const ok=chosen===correct;q.querySelectorAll('.qopt').forEach(x=>{x.disabled=true;if(parseInt(x.dataset.i,10)===correct)x.classList.add('correct');});if(!ok)btn.classList.add('wrong');else score++;answered++;exp.hidden=false;exp.innerHTML=ok?"<strong class=\"ok\">Correct.</strong> "+explanations[qi][chosen]:"<strong class=\"no\">Not quite.</strong> "+explanations[qi][chosen];if(answered===questions.length){const box=document.getElementById('quiz-score');box.style.display="block";box.innerHTML="You scored <strong>"+score+" / "+questions.length+"</strong>."+(score===questions.length?" Clean sweep — you can budget a turn and defend every millisecond.":score>=3?" Solid — re-read the mechanic you missed.":" Worth a re-read of sections 04 and 06 before your next voice feature ships.");}});});});
+document.querySelectorAll('.fcard').forEach(c=>{const f=()=>c.classList.toggle('flipped');c.addEventListener('click',f);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f();}});});
+</script></body></html>

@@ -593,5 +593,12 @@
     "date": "2026-12-08",
     "summary": "Retrieval finds candidates; ranking decides what anyone sees: start with BM25, measure with graded judgments and NDCG, then learn the order with LambdaMART \u2014 grouped by query, debiased for position, and gated offline before any online test.",
     "skill": "search-and-ranking"
+  },
+  {
+    "slug": "2026-12-08-realtime-voice-ai-streaming-latency",
+    "title": "Real-time and voice AI: streaming UX and latency budgets",
+    "date": "2026-12-08",
+    "summary": "Text chat forgives a wait; voice does not: budget the turn gap stage by stage, stream ASR/LLM/TTS or go speech-to-speech, choose WebRTC for client media, WebSocket for server control and SIP for telephony, handle barge-in, and judge latency at p95 \u2014 never by averages.",
+    "skill": "realtime-voice-ai-streaming-latency"
   }
 ]
