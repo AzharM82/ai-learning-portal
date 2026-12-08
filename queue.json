@@ -1,7 +1,6 @@
 {
   "note": "Azharuddin's requested topics, in order. He adds topics by messaging Azhar.AI in chat. The daily publisher takes from here first; when empty, it picks from curriculum.md.",
   "queue": [
-    "Search and ranking: relevance, learning-to-rank, and evaluation",
     "Real-time and voice AI: streaming UX and latency budgets"
   ]
 }

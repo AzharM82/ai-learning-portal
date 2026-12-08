@@ -1,0 +1,9 @@
+{
+  "id": "1a24ea7000a3c128",
+  "labelIds": [
+    "SENT"
+  ],
+  "threadId": "1a24ea7000a3c128"
+}
+Final sent message (supersedes the original request): {"from":null,"to":["reachazhar@hotmail.com"],"cc":["mazhar@microsoft.com"],"bcc":[],"subject":"Today's AI topic: Data governance and privacy engineering: lineage, PII, and retention","body":"<html><body style=\"font-family:Arial,sans-serif;color:#14212b;line-height:1.5\">\n<h2 style=\"color:#163247\">Today's AI topic: <a href=\"https://azharm82.github.io/ai-learning-portal/topics/2026-12-07-data-governance-privacy-engineering.html\">Data governance and privacy engineering: lineage, PII, and retention</a></h2>\n<p>If you cannot trace personal data, you cannot govern it. Today's lesson covers inventorying and owning every dataset, classifying PII at ingest so the tag propagates through lineage, enforcing access and masking by classification, and running retention and deletion as code — with evidence.</p>\n<p>For an AI/software engineer this is the difference between answering an audit or erasure request with a lineage query and answering it with an archaeology project — especially as AI systems turn access governance into knowledge governance.</p>\n<p>The next topic arrives tomorrow.</p>\n</body></html>","attachments":[],"user_edited":false}
+Sent to reachazhar@hotmail.com, mazhar@microsoft.com. Tell the user who it went to and the subject. Keep Gmail message, thread and draft IDs out of your reply unless the user asked for them.

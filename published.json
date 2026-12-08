@@ -586,5 +586,12 @@
     "date": "2026-12-07",
     "summary": "If you cannot trace it, you cannot govern it: inventory and own every dataset, classify PII at ingest so the tag travels through lineage, enforce access and masking by classification, and run retention and deletion as code \u2014 a schedule per class, a fan-out over every copy, and evidence when it is done.",
     "skill": "data-governance-privacy-engineering"
+  },
+  {
+    "slug": "2026-12-08-search-and-ranking-relevance-learning-to-rank",
+    "title": "Search and ranking: relevance, learning-to-rank, and evaluation",
+    "date": "2026-12-08",
+    "summary": "Retrieval finds candidates; ranking decides what anyone sees: start with BM25, measure with graded judgments and NDCG, then learn the order with LambdaMART \u2014 grouped by query, debiased for position, and gated offline before any online test.",
+    "skill": "search-and-ranking"
   }
 ]

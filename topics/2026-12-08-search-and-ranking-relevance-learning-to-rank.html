@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search and ranking: relevance, learning-to-rank, and evaluation &middot; AI Learning Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root { --ink: #14212b; --muted: #53636f; --paper: #f6f8f7; --white: #ffffff; --line: #cbd5d8; --navy: #163247; --navy-2: #21465e; --teal: #0b8174; --teal-soft: #dff2ee; --orange: #d66332; --orange-soft: #f8e4d8; --gold: #d8a524; --gold-soft: #f7edc8; --blue-soft: #e3eef4; --red: #b3402e; --red-soft: #f9e3de; --green: #1e7a3c; --green-soft: #e2f2e6; --shadow: 0 18px 45px rgba(20, 33, 43, .09); --radius: 18px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: linear-gradient(rgba(20,33,43,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(20,33,43,.035) 1px, transparent 1px), var(--paper); background-size: 28px 28px; font-family: "Source Sans 3", sans-serif; font-size: 17px; line-height: 1.58; }
+    .shell { width: min(960px, calc(100% - 40px)); margin: 0 auto; }
+    .portal-nav{position:sticky;top:0;z-index:50;background:rgba(22,50,71,.97);border-bottom:1px solid rgba(255,255,255,.12)}
+    .portal-nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;flex-wrap:wrap}
+    .portal-brand{color:#fff;text-decoration:none;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px}
+    .portal-brand span{color:var(--gold);font-weight:400}
+    .portal-links{display:flex;gap:18px;flex-wrap:wrap}
+    .portal-links a{color:#dbe7ee;text-decoration:none;font-size:14.5px}
+    .portal-links a:hover{color:#fff;text-decoration:underline}
+    .hero { padding: 56px 0 36px; }
+    .chapter-mark { display:inline-flex;align-items:center;gap:10px;color:var(--navy); font:600 12px/1.2 "IBM Plex Mono",monospace;letter-spacing:.09em;text-transform:uppercase;margin-bottom:18px; }
+    .chapter-mark::before { content:"";width:42px;height:3px;background:var(--orange); }
+    h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.02; letter-spacing:-.03em; margin:0 0 14px; }
+    .lede { color: var(--muted); font-size: clamp(18px,2vw,22px); max-width: 64ch; margin:0 0 8px; }
+    .date-line { font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted); }
+    section.block { margin: 44px 0; }
+    h2 { font-size: 26px; letter-spacing:-.02em; margin:0 0 6px; display:flex;align-items:center;gap:12px; }
+    h2 .num { font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:var(--white); background:var(--navy);border-radius:999px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center; }
+    .sub { color:var(--muted); margin:0 0 18px; max-width: 68ch; }
+    .skill-card { background:var(--navy);color:#eaf2f7;border-radius:var(--radius);padding:22px 24px; font-family:"IBM Plex Mono",monospace;font-size:14.5px;overflow-x:auto;box-shadow:var(--shadow); }
+    .skill-card .k { color:var(--gold); }
+    .idea { font-size:21px;line-height:1.5;border-left:4px solid var(--teal);padding:6px 0 6px 20px;max-width:62ch; }
+    .idea strong { color:var(--navy); }
+    .mechanics { display:grid;gap:14px; }
+    .mech { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px 20px; display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start; }
+    .mech .mnum { font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--teal); background:var(--teal-soft);border-radius:10px;width:44px;height:44px;display:flex;align-items:center;justify-content:center; }
+    .mech h3 { margin:0 0 6px;font-size:18px; }
+    .mech p { margin:0;color:var(--muted);font-size:15.5px; }
+    .mech code, .inline-code { font-family:"IBM Plex Mono",monospace;font-size:.88em;background:var(--blue-soft); padding:2px 7px;border-radius:6px;color:var(--navy); }
+    pre.code { background:#0f2233;color:#e8f1f5;border-radius:14px;padding:20px 22px;overflow-x:auto; font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.6;margin:0; }
+    pre.code .c { color:#8ba3b0; } pre.code .s { color:#ffd479; } pre.code .k { color:#7fd6c2; }
+    .fail { border-left:4px solid var(--orange); }
+    .fail h3 .fix { display:block;margin-top:8px;font-size:15px;font-weight:500;color:var(--green); }
+    .ref-list { display:grid;gap:12px; }
+    .ref { display:flex;gap:14px;align-items:flex-start;background:var(--white);border:1px solid var(--line); border-radius:14px;padding:16px 18px;text-decoration:none;color:inherit; }
+    .ref:hover { border-color:var(--teal); }
+    .ref .badge { flex:none;font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.06em; padding:5px 10px;border-radius:999px;text-transform:uppercase; }
+    .badge.doc { background:var(--blue-soft);color:var(--navy); }
+    .badge.vid { background:var(--orange-soft);color:var(--orange); }
+    .ref h3 { margin:0 0 4px;font-size:17px; }
+    .ref p { margin:0;color:var(--muted);font-size:14.5px; }
+    .prompt-block { background:#0f2233;border-radius:var(--radius);overflow:hidden;margin-bottom:18px;box-shadow:var(--shadow); }
+    .prompt-top { display:flex;justify-content:space-between;align-items:center;gap:12px; padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.12); }
+    .prompt-top strong { color:#fff;font-size:13px;letter-spacing:.06em;font-family:"IBM Plex Mono",monospace; }
+    .copy-btn { border:1px solid #6c8796;background:transparent;color:#fff;border-radius:6px;padding:7px 11px; cursor:pointer;font-weight:700;font-size:14px; }
+    .copy-btn:hover { background:rgba(255,255,255,.1); }
+    .copy-btn:focus-visible { outline:2px solid var(--gold);outline-offset:2px; }
+    .prompt-text { color:#e8f1f5;font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.65; padding:18px;white-space:pre-wrap;margin:0; }
+    .sr-only { position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0); }
+    .quiz-q { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px; }
+    .quiz-q .qq { font-weight:700;margin:0 0 12px;font-size:18px; }
+    .qopts { display:grid;gap:8px; }
+    .qopt { text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:10px; padding:12px 14px;cursor:pointer;font-size:15.5px;color:var(--ink); }
+    .qopt:hover:not(:disabled) { border-color:var(--navy); }
+    .qopt:disabled { cursor:default;opacity:.85; }
+    .qopt.correct { background:var(--green-soft);border-color:var(--green); }
+    .qopt.wrong { background:var(--red-soft);border-color:var(--red); }
+    .qexp { margin:12px 0 0;font-size:15px;color:var(--muted); }
+    .qexp strong.ok { color:var(--green); } .qexp strong.no { color:var(--red); }
+    #quiz-score { display:none;margin-top:8px;background:var(--navy);color:#fff;border-radius:14px; padding:20px 24px;font-size:19px; }
+    #quiz-score strong { color:var(--gold); }
+    .fgrid { display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px; }
+    .fcard { perspective:900px;cursor:pointer;min-height:170px; }
+    .fcard-inner { position:relative;width:100%;height:100%;min-height:170px;transform-style:preserve-3d;transition:transform .45s; }
+    .fcard.flipped .fcard-inner { transform:rotateY(180deg); }
+    .fface { position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden; border-radius:14px;padding:18px;display:flex;align-items:center;justify-content:center;text-align:center; border:1px solid var(--line);background:var(--white);box-shadow:var(--shadow);font-size:15.5px; }
+    .fface.front { font-weight:700;color:var(--navy); }
+    .fface.back { transform:rotateY(180deg);background:var(--teal-soft);color:var(--ink);font-size:14.5px; }
+    .fcard:focus-visible { outline:2px solid var(--teal);outline-offset:3px;border-radius:14px; }
+    .triggers { display:grid;gap:10px; }
+    .trigger { background:var(--gold-soft);border-radius:12px;padding:14px 18px;font-size:16px; }
+    .trigger strong { color:var(--navy); }
+    .back-link { display:inline-block;margin:8px 0 60px;font-weight:600;color:var(--teal);text-decoration:none;font-size:17px; }
+    .back-link:hover { text-decoration:underline; }
+    .fig { background:var(--white);border:1px solid var(--line);border-radius:var(--radius); padding:12px;box-shadow:var(--shadow);overflow-x:auto; }
+    .fig svg { display:block;width:100%;height:auto; }
+    @media (prefers-reduced-motion: reduce) { .fcard-inner{transition:none;} }
+  </style></head><body><nav class="portal-nav"><div class="shell portal-nav-inner"><a class="portal-brand" href="../index.html">AI Engineering <span>&middot; Learning Portal</span></a><div class="portal-links"><a href="../index.html#daily-topics">Daily topics</a><a href="../index.html#loop">Loop</a><a href="../index.html#graph">Graph</a><a href="../index.html#harness">Harness</a></div></div></nav>
+<div class="shell">
+<header class="hero"><div class="chapter-mark">Daily topic &middot; Search &amp; ranking</div><h1>Search and ranking: relevance, learning-to-rank, and evaluation</h1><p class="lede">Retrieval finds candidates; ranking decides what anyone actually sees. Start with a strong BM25 baseline, measure it with graded judgments, then learn the order — and never ship a ranker you cannot evaluate offline first.</p><p class="date-line">2026-12-08 &middot; Topic 085</p></header>
+<section class="block"><h2><span class="num">01</span> The skill card</h2><p class="sub">Every topic on this portal is designed like a Codex skill: a name, a trigger, and concrete steps.</p><div class="skill-card"><pre style="margin:0">---
+<span class="k">name:</span> search-and-ranking
+<span class="k">description:</span> Reach for this when search returns the right documents
+  in the wrong order: retrieve wide for recall, rank narrow for
+  precision, judge relevance on a graded scale, evaluate with
+  NDCG/MRR/Precision@k, and train LambdaMART grouped by query —
+  debiased, and gated offline before any online test.
+---</pre></div></section>
+<section class="block"><h2><span class="num">02</span> The one-idea version</h2><p class="idea"><strong>Ranking is not scoring documents — it is ordering a list for one query.</strong> A document has no relevance in isolation, only relative to a query and to the other candidates competing for the top positions. So you train and evaluate per query group: features describe the query-document pair, the loss cares about swaps near the top, and NDCG rewards putting the most relevant results first — discounted the lower they fall.</p></section>
+<section class="block"><h2><span class="num">03</span> The picture: retrieve wide, rank narrow, evaluate always</h2><p class="sub">Two stages with different jobs, and an evaluation loop wrapped around both.</p><div class="fig"><svg viewBox="0 0 960 340" role="img" aria-label="Diagram: corpus is retrieved wide by BM25 and vectors, candidates are ranked by a learned model, judgments evaluate NDCG, and feedback retrains the ranker."><g font-family="Source Sans 3, sans-serif" font-size="14"><text x="20" y="26" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#163247">RETRIEVE (RECALL) &#8594; RANK (PRECISION) &#8594; EVALUATE &#8594; LEARN</text>
+<rect x="20" y="44" width="170" height="92" rx="12" fill="#e3eef4" stroke="#163247" stroke-width="2"/><text x="36" y="72" font-weight="700" fill="#163247">Corpus</text><text x="36" y="94" fill="#53636f">Millions of docs</text><text x="36" y="114" fill="#53636f">Indexed once</text>
+<rect x="220" y="44" width="170" height="92" rx="12" fill="#dff2ee" stroke="#0b8174" stroke-width="2"/><text x="236" y="72" font-weight="700" fill="#163247">Retrieve wide</text><text x="236" y="94" fill="#53636f">BM25 + vectors, RRF</text><text x="236" y="114" fill="#53636f">Top 100-1000, recall@k</text>
+<rect x="420" y="44" width="190" height="92" rx="12" fill="#f7edc8" stroke="#d8a524" stroke-width="2"/><text x="436" y="72" font-weight="700" fill="#163247">Rank narrow</text><text x="436" y="94" fill="#53636f">LTR / cross-encoder</text><text x="436" y="114" fill="#53636f">Rich features, top 10</text>
+<rect x="640" y="44" width="140" height="92" rx="12" fill="#f8e4d8" stroke="#d66332" stroke-width="2"/><text x="656" y="72" font-weight="700" fill="#163247">Judgments</text><text x="656" y="94" fill="#53636f">Graded 0-3 labels</text><text x="656" y="114" fill="#53636f">Per query-doc pair</text>
+<rect x="810" y="44" width="130" height="92" rx="12" fill="#ffffff" stroke="#cbd5d8" stroke-width="2"/><text x="826" y="72" font-weight="700" fill="#163247">Metrics</text><text x="826" y="94" fill="#53636f">NDCG, MRR, P@k</text><text x="826" y="114" fill="#53636f">Offline, then online</text>
+<rect x="20" y="168" width="920" height="62" rx="12" fill="#ffffff" stroke="#cbd5d8" stroke-width="2"/><text x="36" y="194" font-weight="700" fill="#163247">A swap at rank 1 costs far more than a swap at rank 99</text><text x="36" y="216" fill="#53636f">NDCG discounts by log position, and LambdaRank weights each pairwise gradient by |&#916;NDCG| — so training effort concentrates where users actually look.</text>
+<rect x="20" y="246" width="920" height="62" rx="12" fill="#ffffff" stroke="#cbd5d8" stroke-width="2"/><text x="36" y="272" font-weight="700" fill="#163247">The ranker can only reorder what retrieval found</text><text x="36" y="294" fill="#53636f">If the perfect document is not in the candidate set, no ranker can surface it. Measure recall@k for retrieval and NDCG@k for ranking — separately.</text>
+</g></svg></div></section>
+<section class="block"><h2><span class="num">04</span> How it works</h2><p class="sub">Six mechanics, in order.</p><div class="mechanics">
+<div class="mech"><div class="mnum">1</div><div><h3>Split the funnel: retrieval for recall, ranking for precision</h3><p>Run a cheap first stage over the whole corpus — BM25 for exact terms, vector search for paraphrase, merged with Reciprocal Rank Fusion in hybrid systems (Azure AI Search L1, then its semantic L2 reranker over the top ~50). Its job is recall@100: do not lose the good documents. Spend the expensive model only on that small candidate set.</p></div></div>
+<div class="mech"><div class="mnum">2</div><div><h3>Build graded judgments before you tune anything</h3><p>Create a fixed test set of typical queries, each with documents rated on a graded scale (0 = irrelevant to 3 = highly relevant), as the Elasticsearch Ranking Evaluation API requires: a document collection, typical requests, and a rating per query-document pair. Grade, do not binarise — NDCG needs the difference between perfect and merely acceptable. Refresh judgments as the corpus and intent drift.</p></div></div>
+<div class="mech"><div class="mnum">3</div><div><h3>Pick the metric that matches the task</h3><p>Use <code>NDCG@k</code> for graded relevance where position matters, <code>MRR</code> when one good answer suffices (navigational / known-item), <code>Precision@k</code> for how clean the visible page is, and <code>Recall@k</code> for the retrieval stage. Report per-query scores, not just the mean — an average gain that wrecks your head queries is not a gain.</p></div></div>
+<div class="mech"><div class="mnum">4</div><div><h3>Engineer query-document features, not document features alone</h3><p>For each (query, document) pair compute: BM25 per field, title vs body match, vector similarity, freshness, popularity, and personalisation signals. Log the exact feature vector at serving time for every judged pair. Keep feature order canonical between training and serving — a silent ordinal shift makes the model rank by the wrong signal with no error.</p></div></div>
+<div class="mech"><div class="mnum">5</div><div><h3>Train LambdaMART grouped by query — pointwise, pairwise, then listwise in spirit</h3><p>Pointwise models predict a score per document and ignore order. Pairwise models learn that A should beat B for the same query. LambdaMART (XGBoost <code>rank:ndcg</code>, the default) is pairwise gradient-boosted trees whose gradients are scaled by |&#916;NDCG|, so swaps near the top dominate. Always pass the query group (<code>qid</code>, sorted) — comparisons are only ever within a query, never across queries.</p></div></div>
+<div class="mech"><div class="mnum">6</div><div><h3>Debias clicks, gate offline, then prove it online</h3><p>Clicks are not judgments: users click what is shown high, so raw click training bakes in position bias — use unbiased LambdaMART / inverse-propensity weighting, or treat clicks as weak labels under human judgments. Ship only if offline NDCG on held-out queries improves without per-query regressions, then confirm with an online A/B or interleaving test on real behaviour.</p></div></div>
+</div></section>
+<section class="block"><h2><span class="num">05</span> Code sketch</h2><p class="sub">Train a LambdaMART ranker with XGBoost and score it with NDCG@10, grouped by query.</p><pre class="code"><span class="c"># rank.py — grouped LTR + NDCG@10 evaluation</span>
+<span class="k">import</span> numpy <span class="k">as</span> np, xgboost <span class="k">as</span> xgb
+
+<span class="k">def</span> dcg(grades):  <span class="c"># grades in ranked order</span>
+    <span class="k">return</span> sum((2**g - 1) / np.log2(i + 2) <span class="k">for</span> i, g <span class="k">in</span> enumerate(grades))
+
+<span class="k">def</span> ndcg_at_k(y_true, scores, k=10):
+    order = np.argsort(scores)[::-1][:k]
+    ideal = np.argsort(y_true)[::-1][:k]
+    idcg = dcg([y_true[i] <span class="k">for</span> i <span class="k">in</span> ideal])
+    <span class="k">return</span> dcg([y_true[i] <span class="k">for</span> i <span class="k">in</span> order]) / idcg <span class="k">if</span> idcg <span class="k">else</span> 0.0
+
+<span class="c"># X, y, qid must be sorted by qid; y is graded 0-3</span>
+ranker = xgb.XGBRanker(tree_method=<span class="s">"hist"</span>, objective=<span class="s">"rank:ndcg"</span>,
+                       lambdarank_pair_method=<span class="s">"topk"</span>, lambdarank_num_pair_per_sample=8)
+ranker.fit(X_train, y_train, qid=qid_train)
+scores = ranker.predict(X_test)  <span class="c"># evaluate per query group, then average</span>
+print([ndcg_at_k(y_test[qid_test==q], scores[qid_test==q]) <span class="k">for</span> q <span class="k">in</span> np.unique(qid_test)][:3])</pre></section>
+<section class="block"><h2><span class="num">06</span> Failure modes</h2><p class="sub">Five ways ranking fails — each with a fix.</p><div class="mechanics">
+<div class="mech fail"><div class="mnum">!</div><div><h3>Tuning by anecdote — one bad query drives the change<span class="fix">Fix: Evaluate every change on the full judgment set with per-query NDCG diffs; a fix for one query that regresses twenty others does not ship.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Training on raw clicks as if they were relevance<span class="fix">Fix: Correct for position bias (unbiased LambdaMART / propensity weighting), cap click-derived grades, and anchor evaluation in human judgments.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Blaming the ranker for a retrieval miss<span class="fix">Fix: Measure recall@k at the retrieval stage separately; if the right document never enters the candidate set, fix retrieval, fusion, or indexing first.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Feature order or definition drifts between training and serving<span class="fix">Fix: Derive training columns and serving features from one canonical feature list, log serving vectors, and add a parity check that scores are non-constant and stable.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Optimising the average while head queries regress<span class="fix">Fix: Gate on per-query and per-segment NDCG (head / torso / tail), not the mean alone, and keep a regression suite of known-item queries.</span></h3></div></div>
+</div></section>
+<section class="block"><h2><span class="num">07</span> Go deeper</h2><p class="sub">Verified references — every link opened and checked before publishing.</p><div class="ref-list">
+<a class="ref" href="https://learn.microsoft.com/en-us/azure/search/search-relevance-overview"><span class="badge doc">Doc</span><span><h3>Relevance and Ranking Overview — Microsoft Learn (official)</h3><p>Why this one: the production ranking stack in one page — L1 BM25 / vector ranking, RRF fusion for hybrid queries, the L2 semantic reranker over the top results, and scoring profiles for freshness, distance, and field-weight tuning.</p></span></a>
+<a class="ref" href="https://xgboost.readthedocs.io/en/stable/tutorials/learning_to_rank.html"><span class="badge doc">Doc</span><span><h3>Learning to Rank — XGBoost documentation (official)</h3><p>Why this one: LambdaMART as actually implemented — rank:ndcg / rank:map / rank:pairwise objectives, the sorted qid group requirement, pair construction (mean vs topk), and Unbiased LambdaMART for position-biased click data.</p></span></a>
+<a class="ref" href="https://www.elastic.co/guide/en/elasticsearch/reference/7.6/search-rank-eval.html"><span class="badge doc">Doc</span><span><h3>Ranking Evaluation API — Elasticsearch documentation (official)</h3><p>Why this one: offline evaluation made concrete — the _rank_eval request with typical queries and graded ratings, and the supported metrics (Precision@k, MRR, DCG/NDCG, ERR) with their parameters and trade-offs.</p></span></a>
+<a class="ref" href="https://www.youtube.com/watch?v=eyMvRa2yaf0"><span class="badge vid">Video</span><span><h3>A Swap at Rank 1 Should Cost More Than One at Rank 99 — formalRAG Topic 33 (YouTube)</h3><p>Why this one: why RankNet is position-blind, how LambdaRank multiplies its force by |&#916;NDCG|, how LambdaMART turns those forces into boosted trees, and an honest held-out comparison against rank fusion.</p></span></a>
+</div></section>
+<section class="block"><h2><span class="num">08</span> Sample prompts</h2><p class="sub">Copy one into your AI assistant and apply it to your own work.</p><p id="live-status" class="sr-only" role="status"></p>
+<div class="prompt-block"><div class="prompt-top"><strong>DESIGN MY EVALUATION SET</strong><button class="copy-btn" data-copy="p1">Copy</button></div><p class="prompt-text" id="p1">Design an offline search evaluation for this system: [describe corpus, users, and top query types]. Give me: (1) how to sample queries (head/torso/tail proportions and why), (2) a graded judgment scale 0-3 with a one-line definition and example per grade, (3) the metric set — NDCG@k, MRR, Precision@k, Recall@k — with the k and the job of each, and (4) a per-query regression gate I can run in CI. Flag any query type where offline metrics will mislead and an online test is required.</p></div>
+<div class="prompt-block"><div class="prompt-top"><strong>PLAN MY LEARNING-TO-RANK FEATURES</strong><button class="copy-btn" data-copy="p2">Copy</button></div><p class="prompt-text" id="p2">Plan the feature set for a learning-to-rank model over this candidate set: [describe retrieval stage, fields, and available signals]. List features grouped as query-only, document-only, and query-document match, with for each: definition, where it is computed (index time / query time / logged), and leakage or position-bias risk. Then give the training-data shape (one row per what, grouped by what, label from what) for XGBoost rank:ndcg, and the three parity checks between training and serving.</p></div>
+<div class="prompt-block"><div class="prompt-top"><strong>DIAGNOSE THIS RANKING REGRESSION</strong><button class="copy-btn" data-copy="p3">Copy</button></div><p class="prompt-text" id="p3">Diagnose this ranking regression: overall NDCG@10 changed from [old] to [new], and these queries got worse: [paste per-query scores and top results before/after]. Separate the causes into retrieval (was the right doc in the candidate set?), ranking (was it scored below worse docs, and which features moved?), and evaluation (did judgments or the corpus change?). Give me the checks in order, what evidence decides each branch, and do not propose a model change until the retrieval branch is ruled out.</p></div>
+</section>
+<section class="block"><h2><span class="num">09</span> Quiz</h2><p class="sub">Five questions. Click an answer — you get the explanation right away.</p><div id="quiz">
+<div class="quiz-q" data-answer="1"><p class="qq">1. Why must LTR training data be grouped by query (qid)?</p><div class="qopts"><button class="qopt" data-i="0">Grouping makes training faster</button><button class="qopt" data-i="1">Relevance is only comparable within one query — pairs and NDCG are computed per query group</button><button class="qopt" data-i="2">XGBoost requires groups for all tasks</button><button class="qopt" data-i="3">Groups replace the need for labels</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="2"><p class="qq">2. What does NDCG add over Precision@k?</p><div class="qopts"><button class="qopt" data-i="0">It counts more documents</button><button class="qopt" data-i="1">It removes the need for judgments</button><button class="qopt" data-i="2">It uses graded relevance and discounts gain by position, normalised by the ideal ranking</button><button class="qopt" data-i="3">It measures latency</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="0"><p class="qq">3. The perfect document never appears in results. Recall@100 is low. Where is the fault?</p><div class="qopts"><button class="qopt" data-i="0">Retrieval — the ranker cannot reorder a document that was never retrieved</button><button class="qopt" data-i="1">The ranker — train it longer</button><button class="qopt" data-i="2">The metric — switch to MRR</button><button class="qopt" data-i="3">The UI — paginate more</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="1"><p class="qq">4. What makes LambdaMART different from plain RankNet-style pairwise training?</p><div class="qopts"><button class="qopt" data-i="0">It uses no pairs</button><button class="qopt" data-i="1">Its pairwise gradients are scaled by |&#916;NDCG| and fit with gradient-boosted trees, so top-of-list swaps dominate</button><button class="qopt" data-i="2">It predicts absolute relevance only</button><button class="qopt" data-i="3">It trains on documents, not queries</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="2"><p class="qq">5. Why are raw clicks dangerous as training labels?</p><div class="qopts"><button class="qopt" data-i="0">Clicks are too few to train on</button><button class="qopt" data-i="1">Clicks contain no signal</button><button class="qopt" data-i="2">Position bias — users click what was shown high, so the model learns the old ranking, not relevance</button><button class="qopt" data-i="3">Clicks expire too quickly</button></div><p class="qexp" hidden></p></div>
+</div><div id="quiz-score"></div></section>
+<section class="block"><h2><span class="num">10</span> Flashcards</h2><p class="sub">Click a card (or focus it and press Enter / Space) to flip it.</p><div class="fgrid">
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Relevance judgment</div><div class="fface back">A graded label (usually 0-3) for one query-document pair, assigned by a human or a validated proxy. The ground truth every offline metric and LTR label stands on.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">NDCG@k</div><div class="fface back">Normalised Discounted Cumulative Gain over the top k: sum of (2^grade - 1) / log2(position + 1), divided by the ideal ranking's DCG. 1.0 is a perfect ordering; graded and position-aware.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">MRR</div><div class="fface back">Mean Reciprocal Rank: the average of 1 / rank of the first relevant result. The right metric when one good answer suffices — navigational and known-item queries.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">BM25</div><div class="fface back">The classic lexical ranking function: term frequency saturated, inverse document frequency, and document-length normalisation. Still the L1 baseline every learned ranker must beat.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Learning to rank</div><div class="fface back">Training a model to order candidates per query, from query-document features and relevance labels. Pointwise scores each doc alone; pairwise learns A-beats-B; listwise optimises the whole list metric.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">LambdaMART</div><div class="fface back">Gradient-boosted trees trained with LambdaRank gradients: pairwise forces scaled by |&#916;NDCG|. XGBoost's rank:ndcg default and the long-running production workhorse for tabular ranking features.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Position bias</div><div class="fface back">Users click higher results more, regardless of relevance. Training on raw clicks therefore teaches the old ranking back to the model unless corrected by propensity weighting or unbiased objectives.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Recall@k (retrieval)</div><div class="fface back">The fraction of relevant documents present in the first-stage candidate set of size k. It is the ceiling on everything downstream: ranking quality cannot exceed what retrieval delivered.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Reciprocal Rank Fusion</div><div class="fface back">Merging ranked lists by sum of 1 / (constant + rank) per list, ignoring raw scores. The standard way to fuse BM25 and vector results whose score scales are incomparable.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Offline vs online evaluation</div><div class="fface back">Offline: metrics against a frozen judgment set — fast, repeatable, gates changes in CI. Online: A/B or interleaving on real behaviour — slower, but the only test of whether users actually benefit. You need both, in that order.</div></div></div>
+</div></section>
+<section class="block"><h2><span class="num">11</span> Reach for this when&hellip;</h2><div class="triggers"><div class="trigger"><strong>Search finds the right documents but users still say results are bad</strong> — that is an ordering problem: build judgments, measure NDCG, and fix ranking, not indexing.</div><div class="trigger"><strong>You are adding a reranker, a vector stage, or a new boost</strong> — baseline BM25 first, evaluate each stage separately (recall@k, then NDCG@k), and ship only on a per-query-clean offline gain.</div><div class="trigger"><strong>Someone proposes training on click logs</strong> — start with position-bias correction and a human-judged eval set, or the new model will faithfully reproduce the old one's mistakes.</div></div></section>
+<a class="back-link" href="../index.html#daily-topics">&larr; Back to all daily topics</a>
+</div><script>
+const status=document.getElementById('live-status');
+document.querySelectorAll('.copy-btn').forEach(b=>{b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.copy);try{await navigator.clipboard.writeText(t.innerText);const o=b.textContent;b.textContent='Copied';status.textContent='Prompt copied.';setTimeout(()=>b.textContent=o,1600);}catch{const r=document.createRange();r.selectNodeContents(t);const s=window.getSelection();s.removeAllRanges();s.addRange(r);status.textContent='Prompt selected.';}});});
+const explanations=[["Speed is a side effect at best; grouping is about comparability.","Correct. A document is only relevant relative to its own query — all pairs, gains, and discounts are computed inside the group.","Only ranking objectives need qid; classification and regression do not.","Groups organise the labels; they never replace them."],["Counting more documents is what changing k does, not what NDCG means.","Judgments are NDCG's input — graded ones, specifically.","Correct. Gain is graded (2^g - 1), discounted by log position, and normalised by the ideal DCG so 1.0 means perfect.","Latency is a serving budget, measured separately from relevance."],["Correct. Ranking is reordering a candidate set — a missing candidate is a retrieval failure, full stop.","More training cannot surface a document that is not in the set.","Changing the metric hides the miss; it does not fix it.","Pagination shows more of the same candidate set; the document is not in it."],["LambdaMART is built entirely on pairs.","Correct. The |ΔNDCG| scaling focuses learning on swaps that move the metric, and MART fits those forces with boosted trees.","That describes pointwise regression, the approach LTR moved beyond.","Its unit of training is the query group of documents."],["Volume is rarely the problem — modern logs have clicks in abundance.","Clicks carry real signal, which is why they are worth debiasing rather than discarding.","Correct. Clicks reflect exposure as much as relevance; uncorrected, the model learns to repeat the previous ranking.","Freshness matters for some features, but staleness is not the bias problem."]];
+const questions=[...document.querySelectorAll('.quiz-q')];let score=0,answered=0;
+questions.forEach((q,qi)=>{const correct=parseInt(q.dataset.answer,10);const exp=q.querySelector('.qexp');q.querySelectorAll('.qopt').forEach(btn=>{btn.addEventListener('click',()=>{if(q.dataset.done)return;q.dataset.done="1";const chosen=parseInt(btn.dataset.i,10);const ok=chosen===correct;q.querySelectorAll('.qopt').forEach(x=>{x.disabled=true;if(parseInt(x.dataset.i,10)===correct)x.classList.add('correct');});if(!ok)btn.classList.add('wrong');else score++;answered++;exp.hidden=false;exp.innerHTML=ok?"<strong class=\"ok\">Correct.</strong> "+explanations[qi][chosen]:"<strong class=\"no\">Not quite.</strong> "+explanations[qi][chosen];if(answered===questions.length){const box=document.getElementById('quiz-score');box.style.display="block";box.innerHTML="You scored <strong>"+score+" / "+questions.length+"</strong>."+(score===questions.length?" Clean sweep — you can order a list and prove it.":score>=3?" Solid — re-read the mechanic you missed.":" Worth a re-read of sections 04 and 06 before your next ranking change ships.");}});});});
+document.querySelectorAll('.fcard').forEach(c=>{const f=()=>c.classList.toggle('flipped');c.addEventListener('click',f);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f();}});});
+</script></body></html>
