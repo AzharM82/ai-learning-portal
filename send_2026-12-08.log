@@ -1,0 +1,9 @@
+{
+  "id": "1a253cc9f72cec7c",
+  "labelIds": [
+    "SENT"
+  ],
+  "threadId": "1a253cc9f72cec7c"
+}
+Final sent message (supersedes the original request): {"from":null,"to":["reachazhar@hotmail.com"],"cc":["mazhar@microsoft.com"],"bcc":[],"subject":"Today's AI topic: Search and ranking: relevance, learning-to-rank, and evaluation","body":"<html><body style=\"font-family:Arial,sans-serif;line-height:1.5;color:#14212b\">\n<h2 style=\"color:#163247\">Today's AI topic: <a href=\"https://azharm82.github.io/ai-learning-portal/topics/2026-12-08-search-and-ranking-relevance-learning-to-rank.html\">Search and ranking: relevance, learning-to-rank, and evaluation</a></h2>\n<p>Retrieval finds candidates, but ranking decides what anyone actually sees — and in RAG, agents, and product search alike, the wrong order looks exactly like the wrong answer. This lesson covers the retrieve-wide / rank-narrow funnel, graded judgments, NDCG/MRR/Precision@k, and LambdaMART grouped by query, plus the position-bias trap in click data.</p>\n<p>It matters for an AI/software engineer because every search, recommendation, and retrieval system you build stands or falls on this evaluation discipline: measure offline with judgments first, then prove it online.</p>\n<p style=\"color:#53636f\">The next topic arrives tomorrow.</p>\n</body></html>","attachments":[],"user_edited":false}
+Sent to reachazhar@hotmail.com, mazhar@microsoft.com. Tell the user who it went to and the subject. Keep Gmail message, thread and draft IDs out of your reply unless the user asked for them.

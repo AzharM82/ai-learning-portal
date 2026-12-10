@@ -600,5 +600,12 @@
     "date": "2026-12-08",
     "summary": "Text chat forgives a wait; voice does not: budget the turn gap stage by stage, stream ASR/LLM/TTS or go speech-to-speech, choose WebRTC for client media, WebSocket for server control and SIP for telephony, handle barge-in, and judge latency at p95 \u2014 never by averages.",
     "skill": "realtime-voice-ai-streaming-latency"
+  },
+  {
+    "slug": "2026-12-10-kubernetes-from-zero",
+    "title": "Kubernetes from zero: pods, services, and why orchestration exists",
+    "date": "2026-12-10",
+    "summary": "Containers package an app; they do not heal it, scale it, place it, or give it a stable address. Kubernetes is the reconciliation loop that does those four jobs: Pods are the disposable unit, Deployments own them, Services give the changing set one stable name \u2014 declare the state, and controllers keep reality matching it.",
+    "skill": "kubernetes-from-zero"
   }
 ]
