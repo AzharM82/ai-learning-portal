@@ -1,0 +1,9 @@
+{
+  "id": "1a26100acf4caf05",
+  "labelIds": [
+    "SENT"
+  ],
+  "threadId": "1a26100acf4caf05"
+}
+Final sent message (supersedes the original request): {"from":null,"to":["reachazhar@hotmail.com"],"cc":["mazhar@microsoft.com"],"bcc":[],"subject":"Today's AI topic: Kubernetes from zero: pods, services, and why orchestration exists","body":"<html><body style=\"font-family:Arial,sans-serif;line-height:1.5;color:#14212b\">\n<h2 style=\"color:#163247\">Today's AI topic: <a href=\"https://azharm82.github.io/ai-learning-portal/topics/2026-12-10-kubernetes-from-zero.html\">Kubernetes from zero: pods, services, and why orchestration exists</a></h2>\n<p>Containers package an app, but they do not place it, heal it, scale it, or give it a stable address — Kubernetes is the reconciliation loop that does those four jobs. This lesson builds the model from zero: Pods as the disposable unit, Deployments that own and heal them, and Services that give a changing set of Pods one stable DNS name, with the label-selector wiring and the failure modes every beginner hits.</p>\n<p>It matters for an AI/software engineer because nearly every AI service you ship eventually runs on Kubernetes — and engineers who understand desired state and reconciliation debug production in minutes instead of guessing.</p>\n<p style=\"color:#53636f\">The next topic arrives tomorrow.</p>\n</body></html>","attachments":[],"user_edited":false}
+Sent to reachazhar@hotmail.com, mazhar@microsoft.com. Tell the user who it went to and the subject. Keep Gmail message, thread and draft IDs out of your reply unless the user asked for them.
