@@ -607,5 +607,12 @@
     "date": "2026-12-10",
     "summary": "Containers package an app; they do not heal it, scale it, place it, or give it a stable address. Kubernetes is the reconciliation loop that does those four jobs: Pods are the disposable unit, Deployments own them, Services give the changing set one stable name \u2014 declare the state, and controllers keep reality matching it.",
     "skill": "kubernetes-from-zero"
+  },
+  {
+    "slug": "2026-12-11-reliability-engineering-slos-error-budgets",
+    "title": "Reliability engineering: SLOs, error budgets, and incident response",
+    "date": "2026-12-11",
+    "summary": "100% is the wrong target: pick an SLI users feel (good / valid events), set an SLO below 100% over a rolling window, and the gap is your error budget \u2014 spend it on shipping, freeze when it is gone, alert on burn rate, and run incidents with a commander, a living doc, and a blameless postmortem.",
+    "skill": "reliability-engineering"
   }
 ]
