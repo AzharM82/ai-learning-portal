@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event-driven architecture: event sourcing and CQRS without the hype &middot; AI Learning Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root { --ink: #14212b; --muted: #53636f; --paper: #f6f8f7; --white: #ffffff; --line: #cbd5d8; --navy: #163247; --navy-2: #21465e; --teal: #0b8174; --teal-soft: #dff2ee; --orange: #d66332; --orange-soft: #f8e4d8; --gold: #d8a524; --gold-soft: #f7edc8; --blue-soft: #e3eef4; --red: #b3402e; --red-soft: #f9e3de; --green: #1e7a3c; --green-soft: #e2f2e6; --shadow: 0 18px 45px rgba(20, 33, 43, .09); --radius: 18px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: linear-gradient(rgba(20,33,43,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(20,33,43,.035) 1px, transparent 1px), var(--paper); background-size: 28px 28px; font-family: "Source Sans 3", sans-serif; font-size: 17px; line-height: 1.58; }
+    .shell { width: min(960px, calc(100% - 40px)); margin: 0 auto; }
+    .portal-nav{position:sticky;top:0;z-index:50;background:rgba(22,50,71,.97);border-bottom:1px solid rgba(255,255,255,.12)}
+    .portal-nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;flex-wrap:wrap}
+    .portal-brand{color:#fff;text-decoration:none;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px}
+    .portal-brand span{color:var(--gold);font-weight:400}
+    .portal-links{display:flex;gap:18px;flex-wrap:wrap}
+    .portal-links a{color:#dbe7ee;text-decoration:none;font-size:14.5px}
+    .portal-links a:hover{color:#fff;text-decoration:underline}
+    .hero { padding: 56px 0 36px; }
+    .chapter-mark { display:inline-flex;align-items:center;gap:10px;color:var(--navy); font:600 12px/1.2 "IBM Plex Mono",monospace;letter-spacing:.09em;text-transform:uppercase;margin-bottom:18px; }
+    .chapter-mark::before { content:"";width:42px;height:3px;background:var(--orange); }
+    h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.02; letter-spacing:-.03em; margin:0 0 14px; }
+    .lede { color: var(--muted); font-size: clamp(18px,2vw,22px); max-width: 64ch; margin:0 0 8px; }
+    .date-line { font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted); }
+    section.block { margin: 44px 0; }
+    h2 { font-size: 26px; letter-spacing:-.02em; margin:0 0 6px; display:flex;align-items:center;gap:12px; }
+    h2 .num { font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:var(--white); background:var(--navy);border-radius:999px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center; }
+    .sub { color:var(--muted); margin:0 0 18px; max-width: 68ch; }
+    .skill-card { background:var(--navy);color:#eaf2f7;border-radius:var(--radius);padding:22px 24px; font-family:"IBM Plex Mono",monospace;font-size:14.5px;overflow-x:auto;box-shadow:var(--shadow); }
+    .skill-card .k { color:var(--gold); }
+    .idea { font-size:21px;line-height:1.5;border-left:4px solid var(--teal);padding:6px 0 6px 20px;max-width:62ch; }
+    .idea strong { color:var(--navy); }
+    .mechanics { display:grid;gap:14px; }
+    .mech { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px 20px; display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start; }
+    .mech .mnum { font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--teal); background:var(--teal-soft);border-radius:10px;width:44px;height:44px;display:flex;align-items:center;justify-content:center; }
+    .mech h3 { margin:0 0 6px;font-size:18px; }
+    .mech p { margin:0;color:var(--muted);font-size:15.5px; }
+    .mech code, .inline-code { font-family:"IBM Plex Mono",monospace;font-size:.88em;background:var(--blue-soft); padding:2px 7px;border-radius:6px;color:var(--navy); }
+    pre.code { background:#0f2233;color:#e8f1f5;border-radius:14px;padding:20px 22px;overflow-x:auto; font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.6;margin:0; }
+    pre.code .c { color:#8ba3b0; } pre.code .s { color:#ffd479; } pre.code .k { color:#7fd6c2; }
+    .fail { border-left:4px solid var(--orange); }
+    .fail h3 .fix { display:block;margin-top:8px;font-size:15px;font-weight:500;color:var(--green); }
+    .ref-list { display:grid;gap:12px; }
+    .ref { display:flex;gap:14px;align-items:flex-start;background:var(--white);border:1px solid var(--line); border-radius:14px;padding:16px 18px;text-decoration:none;color:inherit; }
+    .ref:hover { border-color:var(--teal); }
+    .ref .badge { flex:none;font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.06em; padding:5px 10px;border-radius:999px;text-transform:uppercase; }
+    .badge.doc { background:var(--blue-soft);color:var(--navy); }
+    .badge.vid { background:var(--orange-soft);color:var(--orange); }
+    .ref h3 { margin:0 0 4px;font-size:17px; }
+    .ref p { margin:0;color:var(--muted);font-size:14.5px; }
+    .prompt-block { background:#0f2233;border-radius:var(--radius);overflow:hidden;margin-bottom:18px;box-shadow:var(--shadow); }
+    .prompt-top { display:flex;justify-content:space-between;align-items:center;gap:12px; padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.12); }
+    .prompt-top strong { color:#fff;font-size:13px;letter-spacing:.06em;font-family:"IBM Plex Mono",monospace; }
+    .copy-btn { border:1px solid #6c8796;background:transparent;color:#fff;border-radius:6px;padding:7px 11px; cursor:pointer;font-weight:700;font-size:14px; }
+    .copy-btn:hover { background:rgba(255,255,255,.1); }
+    .copy-btn:focus-visible { outline:2px solid var(--gold);outline-offset:2px; }
+    .prompt-text { color:#e8f1f5;font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.65; padding:18px;white-space:pre-wrap;margin:0; }
+    .sr-only { position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0); }
+    .quiz-q { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px; }
+    .quiz-q .qq { font-weight:700;margin:0 0 12px;font-size:18px; }
+    .qopts { display:grid;gap:8px; }
+    .qopt { text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:10px; padding:12px 14px;cursor:pointer;font-size:15.5px;color:var(--ink); }
+    .qopt:hover:not(:disabled) { border-color:var(--navy); }
+    .qopt:disabled { cursor:default;opacity:.85; }
+    .qopt.correct { background:var(--green-soft);border-color:var(--green); }
+    .qopt.wrong { background:var(--red-soft);border-color:var(--red); }
+    .qexp { margin:12px 0 0;font-size:15px;color:var(--muted); }
+    .qexp strong.ok { color:var(--green); } .qexp strong.no { color:var(--red); }
+    #quiz-score { display:none;margin-top:8px;background:var(--navy);color:#fff;border-radius:14px; padding:20px 24px;font-size:19px; }
+    #quiz-score strong { color:var(--gold); }
+    .fgrid { display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px; }
+    .fcard { perspective:900px;cursor:pointer;min-height:170px; }
+    .fcard-inner { position:relative;width:100%;height:100%;min-height:170px;transform-style:preserve-3d;transition:transform .45s; }
+    .fcard.flipped .fcard-inner { transform:rotateY(180deg); }
+    .fface { position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden; border-radius:14px;padding:18px;display:flex;align-items:center;justify-content:center;text-align:center; border:1px solid var(--line);background:var(--white);box-shadow:var(--shadow);font-size:15.5px; }
+    .fface.front { font-weight:700;color:var(--navy); }
+    .fface.back { transform:rotateY(180deg);background:var(--teal-soft);color:var(--ink);font-size:14.5px; }
+    .fcard:focus-visible { outline:2px solid var(--teal);outline-offset:3px;border-radius:14px; }
+    .triggers { display:grid;gap:10px; }
+    .trigger { background:var(--gold-soft);border-radius:12px;padding:14px 18px;font-size:16px; }
+    .trigger strong { color:var(--navy); }
+    .back-link { display:inline-block;margin:8px 0 60px;font-weight:600;color:var(--teal);text-decoration:none;font-size:17px; }
+    .back-link:hover { text-decoration:underline; }
+    .fig { background:var(--white);border:1px solid var(--line);border-radius:var(--radius); padding:12px;box-shadow:var(--shadow);overflow-x:auto; }
+    .fig svg { display:block;width:100%;height:auto; }
+    @media (prefers-reduced-motion: reduce) { .fcard-inner{transition:none;} }
+  </style></head><body><nav class="portal-nav"><div class="shell portal-nav-inner"><a class="portal-brand" href="../index.html">AI Engineering <span>&middot; Learning Portal</span></a><div class="portal-links"><a href="../index.html#daily-topics">Daily topics</a><a href="../index.html#loop">Loop</a><a href="../index.html#graph">Graph</a><a href="../index.html#harness">Harness</a></div></div></nav>
+<div class="shell">
+<header class="hero"><div class="chapter-mark">Daily topic &middot; Software engineering</div><h1>Event-driven architecture: event sourcing and CQRS without the hype</h1><p class="lede">Most systems should stay CRUD. Reach for events only when history, audit, or read/write asymmetry is the actual problem — then store facts, not just the latest row, and let each side read in the shape it needs.</p><p class="date-line">2026-12-13 &middot; Topic 089</p></header>
+<section class="block"><h2><span class="num">01</span> The skill card</h2><p class="sub">Every topic on this portal is designed like a Codex skill: a name, a trigger, and concrete steps.</p><div class="skill-card"><pre style="margin:0">---
+<span class="k">name:</span> event-driven-architecture
+<span class="k">description:</span> Reach for this when history or audit matters, or reads
+  and writes need different shapes: name commands as intent,
+  record accepted changes as past-tense events in an append-only
+  store, rebuild state by replay, project events into read models
+  (CQRS), and design for eventual consistency and idempotency.
+---</pre></div></section>
+<section class="block"><h2><span class="num">02</span> The one-idea version</h2><p class="idea"><strong>Store what happened, not just where you ended up.</strong> A command expresses intent (<em>PlaceOrder</em>) and can be rejected; an event records an accepted fact (<em>OrderPlaced</em>) and is never edited. Current state is a left fold over the event stream, and every read model is a disposable projection of that stream — rebuildable, replaceable, and shaped for one query at a time. CQRS is simply keeping the write path that decides and the read path that answers separate.</p></section>
+<section class="block"><h2><span class="num">03</span> The picture: command, event, projection</h2><p class="sub">Commands go in, events are the truth, projections serve queries. If a projection is wrong, fix the projector and replay — do not edit history.</p><div class="fig"><svg viewBox="0 0 960 340" role="img" aria-label="Diagram: a command is validated by an aggregate, accepted changes become events in an append-only event store, projectors consume events to build CQRS read models that queries use."><g font-family="Source Sans 3, sans-serif" font-size="14"><text x="20" y="26" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#163247">COMMAND &#8594; EVENT &#8594; PROJECTION &#8594; QUERY</text>
+<rect x="20" y="44" width="200" height="92" rx="12" fill="#e3eef4" stroke="#163247" stroke-width="2"/><text x="36" y="72" font-weight="700" fill="#163247">Command</text><text x="36" y="94" fill="#53636f">PlaceOrder (intent)</text><text x="36" y="114" fill="#53636f">Can be rejected</text>
+<rect x="250" y="44" width="210" height="92" rx="12" fill="#dff2ee" stroke="#0b8174" stroke-width="2"/><text x="266" y="72" font-weight="700" fill="#163247">Aggregate / write model</text><text x="266" y="94" fill="#53636f">Replay stream, check rules</text><text x="266" y="114" fill="#53636f">Append with expected version</text>
+<rect x="490" y="44" width="210" height="92" rx="12" fill="#f7edc8" stroke="#d8a524" stroke-width="2"/><text x="506" y="72" font-weight="700" fill="#163247">Event store</text><text x="506" y="94" fill="#53636f">OrderPlaced, OrderPaid…</text><text x="506" y="114" fill="#53636f">Append-only, ordered per stream</text>
+<rect x="730" y="44" width="210" height="92" rx="12" fill="#f8e4d8" stroke="#d66332" stroke-width="2"/><text x="746" y="72" font-weight="700" fill="#163247">Projector</text><text x="746" y="94" fill="#53636f">Consumes events in order</text><text x="746" y="114" fill="#53636f">Checkpoint + idempotent</text>
+<rect x="20" y="176" width="450" height="110" rx="12" fill="#ffffff" stroke="#cbd5d8" stroke-width="2"/><text x="36" y="202" font-weight="700" fill="#163247">Read models (CQRS query side)</text><text x="36" y="228" fill="#53636f">One view per query: order summary, search index,</text><text x="36" y="250" fill="#53636f">dashboard totals. Denormalised, no domain logic.</text><text x="36" y="272" fill="#53636f">Eventually consistent — lag is a measured number.</text>
+<rect x="500" y="176" width="440" height="110" rx="12" fill="#ffffff" stroke="#cbd5d8" stroke-width="2"/><text x="516" y="202" font-weight="700" fill="#163247">What you gain — and pay</text><text x="516" y="228" fill="#53636f">Gain: audit, temporal query, new views from old events.</text><text x="516" y="250" fill="#53636f">Pay: versioning, snapshots, replay safety, complexity.</text><text x="516" y="272" fill="#53636f">If neither side matters, stay with CRUD.</text>
+</g></svg></div></section>
+<section class="block"><h2><span class="num">04</span> How it works</h2><p class="sub">Six mechanics, in order.</p><div class="mechanics">
+<div class="mech"><div class="mnum">1</div><div><h3>Separate the four kinds of event talk</h3><p>Do not blur them: <code>event notification</code> (something happened, minimal data), <code>event-carried state transfer</code> (event carries enough data to avoid a callback), <code>event sourcing</code> (events are the source of truth for state), and <code>CQRS</code> (separate read and write models). Most event-driven systems need only notification. Event sourcing is a storage decision, not a messaging style.</p></div></div>
+<div class="mech"><div class="mnum">2</div><div><h3>Name commands as intent, events as facts</h3><p>Commands are imperative and task-based — <code>BookHotelRoom</code>, not <code>SetStatusToBooked</code> (Microsoft's CQRS guidance). Events are past tense and accepted — <code>OrderPlaced</code>, <code>PaymentCaptured</code>. A command can fail validation; an event cannot be un-happened. Correct a bad event with a new compensating event, never by editing or deleting the old one.</p></div></div>
+<div class="mech"><div class="mnum">3</div><div><h3>Make the aggregate the consistency boundary</h3><p>Group events into one stream per aggregate (one order, one account). To handle a command: load the stream, fold events into current state with a pure <code>apply()</code>, check the business rule, then append new events with an expected-version check (optimistic concurrency). If two writers race, one append fails and retries — that check is what replaces a row lock.</p></div></div>
+<div class="mech"><div class="mnum">4</div><div><h3>Publish atomically with the transactional outbox</h3><p>A database commit and a broker publish cannot share one transaction. Write the state change (or event append) and an outbox row in the same transaction; a relay publishes the outbox row and marks it sent. Consumers must be idempotent and tolerate duplicates, because delivery is at-least-once in practice. This is the pattern Microsoft recommends for CQRS read-model synchronisation.</p></div></div>
+<div class="mech"><div class="mnum">5</div><div><h3>Project events into read models — and measure the lag</h3><p>A projector subscribes to events, updates a denormalised read model, and stores its checkpoint in the same transaction as the update. Queries read only the projection: no joins, no domain logic, a DTO shaped for the screen. Publish projector lag (events or seconds behind) as a metric, and for read-your-own-write flows return the write position and wait until the checkpoint passes it, or route that read to the write side.</p></div></div>
+<div class="mech"><div class="mnum">6</div><div><h3>Version events, snapshot long streams, and keep replay safe</h3><p>Events live forever, so their schema must evolve: add fields additively, and write upcasters that transform old versions on read — never rewrite stored events. Snapshot state every N events so loading does not replay thousands. During replay, disable external side effects (payments, emails) behind a gateway: replay rebuilds state, it must not re-charge a customer.</p></div></div>
+</div></section>
+<section class="block"><h2><span class="num">05</span> Code sketch</h2><p class="sub">A minimal event-sourced account: fold, decide, append with a version check, project.</p><pre class="code"><span class="c"># event_sourcing.py — state is a fold over events</span>
+<span class="k">from</span> dataclasses <span class="k">import</span> dataclass, field
+
+@dataclass
+<span class="k">class</span> Account:
+    balance: int = 0
+    version: int = 0
+    <span class="k">def</span> apply(self, e):
+        <span class="k">if</span> e[<span class="s">"type"</span>] == <span class="s">"Deposited"</span>: self.balance += e[<span class="s">"cents"</span>]
+        <span class="k">elif</span> e[<span class="s">"type"</span>] == <span class="s">"Withdrawn"</span>: self.balance -= e[<span class="s">"cents"</span>]
+        self.version += 1
+
+<span class="k">class</span> Store:  <span class="c"># append-only; in production: Postgres / Cosmos / EventStoreDB</span>
+    <span class="k">def</span> __init__(self): self.streams = {}
+    <span class="k">def</span> load(self, sid):
+        a = Account()
+        <span class="k">for</span> e <span class="k">in</span> self.streams.get(sid, []): a.apply(e)
+        <span class="k">return</span> a
+    <span class="k">def</span> append(self, sid, events, expected):
+        cur = len(self.streams.get(sid, []))
+        <span class="k">assert</span> cur == expected, <span class="s">"concurrency conflict — reload and retry"</span>
+        self.streams.setdefault(sid, []).extend(events)
+
+<span class="k">def</span> withdraw(store, sid, cents):
+    a = store.load(sid)                       <span class="c"># replay</span>
+    <span class="k">if</span> cents &gt; a.balance: <span class="k">raise</span> ValueError(<span class="s">"insufficient funds"</span>)
+    store.append(sid, [{"type": <span class="s">"Withdrawn"</span>, "cents": cents}], a.version)
+</pre></section>
+<section class="block"><h2><span class="num">06</span> Failure modes</h2><p class="sub">Five ways event-sourced systems hurt — each with a fix.</p><div class="mechanics">
+<div class="mech fail"><div class="mnum">!</div><div><h3>Event sourcing a simple CRUD domain<span class="fix">Fix: Fowler and Microsoft both warn this adds risky complexity. Use it only where audit, temporal query, or replay pays for itself; keep the rest CRUD, and consider CQRS at code level only (separate models, one store) first.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>CRUD-shaped events: OrderCreated, RecordUpdated<span class="fix">Fix: Name business facts, not table edits — OrderPlaced, ShipmentLoaded, PaymentCaptured. If an event does not mean something to the business, it is a log line, not a domain event.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Users act on a stale read model<span class="fix">Fix: Accept eventual consistency explicitly: show lag, return the write position and wait for the projection on critical reads, and never let a query silently serve data the user just changed.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Replay re-sends emails and re-charges cards<span class="fix">Fix: Make apply() pure (no clocks, randomness, or service calls) and gate all external effects so they are suppressed during replay and rebuilds.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Old events break after a schema change — and personal data cannot be deleted<span class="fix">Fix: Version events with upcasters and additive changes only. For erasure, keep personal data out of events or encrypt it per subject and destroy the key (crypto-shredding).</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Duplicate delivery double-applies an event<span class="fix">Fix: Assume at-least-once delivery: deduplicate by event ID, make projectors and consumers idempotent, and advance checkpoints atomically with the update.</span></h3></div></div>
+</div></section>
+<section class="block"><h2><span class="num">07</span> Go deeper</h2><p class="sub">Verified references — every link opened and checked before publishing.</p><div class="ref-list">
+<a class="ref" href="https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs"><span class="badge doc">Doc</span><span><h3>CQRS Pattern — Azure Architecture Center (Microsoft, official)</h3><p>Why this one: the canonical split — task-based commands, side-effect-free queries, separate models in one store vs separate stores, the transactional outbox for synchronisation, and an explicit when-not-to-use list.</p></span></a>
+<a class="ref" href="https://www.martinfowler.com/eaaDev/EventSourcing.html"><span class="badge doc">Doc</span><span><h3>Event Sourcing — Martin Fowler</h3><p>Why this one: the original description — every change captured as an event, complete rebuild, temporal query, and event replay, plus the hard parts: reversing events and keeping replays away from external systems.</p></span></a>
+<a class="ref" href="https://learn.microsoft.com/en-us/samples/azure-samples/cosmos-db-design-patterns/event-sourcing"><span class="badge doc">Doc</span><span><h3>Azure Cosmos DB design pattern: Event sourcing — Microsoft Learn (official sample)</h3><p>Why this one: a runnable implementation — an append-only Cosmos DB container as the event store, Change Feed driving materialised views, and a shopping-cart case study with real event payloads.</p></span></a>
+<a class="ref" href="https://www.youtube.com/watch?v=gzFJkR-kER4"><span class="badge vid">Video</span><span><h3>Event Sourcing and CQRS Explained (YouTube)</h3><p>Why this one: a five-minute walk through a bank account — replay to rebuild a balance, snapshots, audit and time travel, then projections, eventual consistency, upcasters, and crypto-shredding.</p></span></a>
+<a class="ref" href="https://www.youtube.com/watch?v=p0wimdpCNGk"><span class="badge vid">Video</span><span><h3>Event Sourcing and CQRS Explained | When should you use them? — Marco Lenzo (YouTube)</h3><p>Why this one: the sceptical companion — hydration, benefits, then a full drawbacks section and a conclusion on whether the patterns are worth it in your system.</p></span></a>
+</div></section>
+<section class="block"><h2><span class="num">08</span> Sample prompts</h2><p class="sub">Copy one into your AI assistant and apply it to your own work.</p><p id="live-status" class="sr-only" role="status"></p>
+<div class="prompt-block"><div class="prompt-top"><strong>SHOULD THIS BE EVENT-SOURCED?</strong><button class="copy-btn" data-copy="p1">Copy</button></div><p class="prompt-text" id="p1">Evaluate whether this system should use event sourcing and/or CQRS: [describe the domain, read/write patterns, audit needs, and team size]. Score it on: (1) value of full history / temporal queries, (2) read-write asymmetry, (3) audit or compliance pressure, (4) cost of eventual consistency for users, (5) team experience. Give a verdict for each pattern separately — CRUD, CQRS at code level only, CQRS with separate stores, event sourcing — and name the simplest option that meets the real need.</p></div>
+<div class="prompt-block"><div class="prompt-top"><strong>DESIGN THE EVENT MODEL</strong><button class="copy-btn" data-copy="p2">Copy</button></div><p class="prompt-text" id="p2">Design an event model for this domain: [describe the aggregate and its main workflows]. Produce: the aggregate boundary and what stays outside it, the command list (imperative, task-based), the event list (past tense, business facts — no CRUD names like Created/Updated), the fields each event must carry for replay and reversal, the expected-version concurrency rule, and two read models with the exact fields each projection maintains. Flag any event that would need personal data and propose a crypto-shredding or external-reference approach.</p></div>
+<div class="prompt-block"><div class="prompt-top"><strong>REVIEW MY PROJECTION</strong><button class="copy-btn" data-copy="p3">Copy</button></div><p class="prompt-text" id="p3">Review this event projector / read-model consumer for production readiness: [paste the code]. Check specifically: idempotency under duplicate delivery, checkpoint stored atomically with the read-model update, ordering assumptions per stream, handling of poison events (skip, dead-letter, or halt?), lag measurement and alerting, rebuild-from-scratch procedure, and behaviour when a new event version appears. List findings by severity with a concrete fix for each.</p></div>
+</section>
+<section class="block"><h2><span class="num">09</span> Quiz</h2><p class="sub">Five questions. Click an answer — you get the explanation right away.</p><div id="quiz">
+<div class="quiz-q" data-answer="1"><p class="qq">1. What is the source of truth in an event-sourced system?</p><div class="qopts"><button class="qopt" data-i="0">The materialised read model</button><button class="qopt" data-i="1">The append-only event stream — current state is derived by replaying it</button><button class="qopt" data-i="2">The latest snapshot only</button><button class="qopt" data-i="3">The message broker</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="2"><p class="qq">2. Which pair is correctly named?</p><div class="qopts"><button class="qopt" data-i="0">Command: OrderPlaced; Event: PlaceOrder</button><button class="qopt" data-i="1">Command: SetStatusToPaid; Event: RecordUpdated</button><button class="qopt" data-i="2">Command: PlaceOrder (intent, can be rejected); Event: OrderPlaced (accepted fact, past tense)</button><button class="qopt" data-i="3">Commands and events are the same thing</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="0"><p class="qq">3. Why use the transactional outbox when a write must also publish an event?</p><div class="qopts"><button class="qopt" data-i="0">A database and a broker cannot share one transaction — the outbox row commits atomically with the state change, and a relay publishes it, so neither half can be lost</button><button class="qopt" data-i="1">It makes delivery exactly-once</button><button class="qopt" data-i="2">It removes the need for idempotent consumers</button><button class="qopt" data-i="3">It orders events across all aggregates</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="3"><p class="qq">4. A user places an order, immediately reloads, and does not see it. The most likely cause in CQRS is&hellip;</p><div class="qopts"><button class="qopt" data-i="0">The event store lost the event</button><button class="qopt" data-i="1">Commands are asynchronous by definition</button><button class="qopt" data-i="2">The aggregate rejected the command</button><button class="qopt" data-i="3">Projection lag: the write succeeded but the read model has not caught up — eventual consistency, fixed for this flow by waiting for the write position</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="1"><p class="qq">5. When should you NOT adopt event sourcing?</p><div class="qopts"><button class="qopt" data-i="0">When you need an audit trail</button><button class="qopt" data-i="1">For a simple CRUD domain where history has no business value — the versioning, replay, and consistency costs buy nothing</button><button class="qopt" data-i="2">When reads outnumber writes</button><button class="qopt" data-i="3">When the domain has aggregates</button></div><p class="qexp" hidden></p></div>
+</div><div id="quiz-score"></div></section>
+<section class="block"><h2><span class="num">10</span> Flashcards</h2><p class="sub">Click a card (or focus it and press Enter / Space) to flip it.</p><div class="fgrid">
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Event</div><div class="fface back">A past-tense record of an accepted business fact — OrderPlaced, PaymentCaptured. Immutable: correct it with a new compensating event, never by editing history.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Command</div><div class="fface back">An imperative, task-based request expressing intent — PlaceOrder, BookHotelRoom. It can be validated and rejected; it is not yet a fact.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Aggregate</div><div class="fface back">The consistency boundary: a cluster of state changed together, with its own event stream. Load its events, check rules against the folded state, append new events atomically.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Replay / fold</div><div class="fface back">Rebuilding state by applying events in order to an empty state (a left fold). The apply function must be pure and deterministic, with external side effects gated off during replay.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Projection</div><div class="fface back">A read model built by consuming events in order: denormalised, shaped for one query pattern, disposable — delete it, fix the projector, and rebuild it by replaying the stream.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">CQRS</div><div class="fface back">Command Query Responsibility Segregation: separate models for writes (commands, rules, consistency) and reads (queries, DTOs, no side effects). The two sides can scale, store, and evolve independently.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Transactional outbox</div><div class="fface back">Write the state change and an outbox row in one transaction; a relay publishes the row afterwards. Bridges the database/broker dual-write gap; consumers still need to be idempotent.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Snapshot</div><div class="fface back">A saved copy of folded state at a known version. Loading = latest snapshot + events after it. An optimisation only — the event stream remains the truth.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Upcaster</div><div class="fface back">Code that transforms an old-version event into the current shape when it is read. Stored events are never rewritten; evolution happens on the read path.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Expected version</div><div class="fface back">The optimistic-concurrency check on append: the writer states the stream version it read; if the stream has moved, the append fails and the command is retried against fresh state.</div></div></div>
+</div></section>
+<section class="block"><h2><span class="num">11</span> Reach for this when&hellip;</h2><div class="triggers"><div class="trigger"><strong>“How did it get into this state?” is a question you must be able to answer</strong> — regulated, financial, or disputed state where the audit trail is the product, not a log you remembered to write.</div><div class="trigger"><strong>Reads and writes fight over one model</strong> — dashboards need denormalised, joined, searchable views while writes need strict rules and consistency; CQRS lets each side have its own shape and scale.</div><div class="trigger"><strong>New questions keep arriving about old data</strong> — a new report or view can be built by projecting the existing event stream, without migrating or re-collecting anything.</div></div></section>
+<a class="back-link" href="../index.html#daily-topics">&larr; Back to all daily topics</a>
+</div><script>
+const status=document.getElementById('live-status');
+document.querySelectorAll('.copy-btn').forEach(b=>{b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.copy);try{await navigator.clipboard.writeText(t.innerText);const o=b.textContent;b.textContent='Copied';status.textContent='Prompt copied.';setTimeout(()=>b.textContent=o,1600);}catch{const r=document.createRange();r.selectNodeContents(t);const s=window.getSelection();s.removeAllRanges();s.addRange(r);status.textContent='Prompt selected.';}});});
+const explanations=[["Read models are derived and disposable — they can be rebuilt from the stream.","Correct. The stream is the truth; every state and view is a fold or projection of it.","A snapshot is only a cached fold at one version — events after it still matter, and it can be regenerated.","A broker transports events; it is not the durable record of state."],
+["The tenses are swapped — and a placed order is a fact, not an intent.","Those are data edits, not business intent or facts.","Correct. Commands ask, in task language; events state, in past tense, what was accepted.","They differ in the one way that matters: a command can be refused, an event cannot be un-happened."],
+["Correct. Atomicity lives inside the one transaction you control; the relay and idempotent consumers handle the rest.","No pattern makes end-to-end delivery exactly-once — design for duplicates instead.","The opposite: outbox plus at-least-once delivery is exactly why consumers must be idempotent.","Ordering is per stream / per aggregate, not global — global order is neither available nor needed."],
+["If the reload succeeded, the event was appended — loss would fail the command, not the read.","CQRS commands can be synchronous; the lag is on the read side.","A rejected command would have returned an error to the user at write time.","Correct. Name it, measure it, and for read-your-own-write flows wait until the projector checkpoint passes the write position."],
+["Audit value is one of the strongest reasons TO adopt it.","Correct. Without a history, audit, or asymmetry payoff, event sourcing is complexity spent on nothing — stay CRUD.","Read-heavy asymmetry argues for CQRS read models; it does not by itself justify event sourcing.","Aggregates are how event sourcing stays consistent — their presence is a prerequisite, not a blocker."]];
+const questions=[...document.querySelectorAll('.quiz-q')];let score=0,answered=0;
+questions.forEach((q,qi)=>{const correct=parseInt(q.dataset.answer,10);const exp=q.querySelector('.qexp');q.querySelectorAll('.qopt').forEach(btn=>{btn.addEventListener('click',()=>{if(q.dataset.done)return;q.dataset.done="1";const chosen=parseInt(btn.dataset.i,10);const ok=chosen===correct;q.querySelectorAll('.qopt').forEach(x=>{x.disabled=true;if(parseInt(x.dataset.i,10)===correct)x.classList.add('correct');});if(!ok)btn.classList.add('wrong');else score++;answered++;exp.hidden=false;exp.innerHTML=ok?"<strong class=\"ok\">Correct.</strong> "+explanations[qi][chosen]:"<strong class=\"no\">Not quite.</strong> "+explanations[qi][chosen];if(answered===questions.length){const box=document.getElementById('quiz-score');box.style.display="block";box.innerHTML="You scored <strong>"+score+" / "+questions.length+"</strong>."+(score===questions.length?" Clean sweep — you can tell a fact from a command.":score>=3?" Solid — re-read the mechanic you missed.":" Worth a re-read of sections 04 and 06 before designing that event store.");}});});});
+document.querySelectorAll('.fcard').forEach(c=>{const f=()=>c.classList.toggle('flipped');c.addEventListener('click',f);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f();}});});
+</script></body></html>

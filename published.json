@@ -614,5 +614,12 @@
     "date": "2026-12-11",
     "summary": "100% is the wrong target: pick an SLI users feel (good / valid events), set an SLO below 100% over a rolling window, and the gap is your error budget \u2014 spend it on shipping, freeze when it is gone, alert on burn rate, and run incidents with a commander, a living doc, and a blameless postmortem.",
     "skill": "reliability-engineering"
+  },
+  {
+    "slug": "2026-12-13-event-driven-architecture-event-sourcing-cqrs",
+    "title": "Event-driven architecture: event sourcing and CQRS without the hype",
+    "date": "2026-12-13",
+    "summary": "Most systems should stay CRUD. Reach for events only when history, audit, or read/write asymmetry is the actual problem: name commands as intent, record accepted changes as past-tense events in an append-only store, rebuild state by replay, project events into CQRS read models, and design for eventual consistency, the outbox, and idempotency.",
+    "skill": "event-driven-architecture"
   }
 ]

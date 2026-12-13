@@ -1,0 +1,9 @@
+{
+  "id": "1a26343aceca29b4",
+  "labelIds": [
+    "SENT"
+  ],
+  "threadId": "1a26343aceca29b4"
+}
+Final sent message (supersedes the original request): {"from":null,"to":["reachazhar@hotmail.com"],"cc":["mazhar@microsoft.com"],"bcc":[],"subject":"Today's AI topic: Reliability engineering: SLOs, error budgets, and incident response","body":"<html><body style=\"font-family:Arial,sans-serif;line-height:1.5;color:#14212b\">\n<h2 style=\"color:#163247\">Today's AI topic: <a href=\"https://azharm82.github.io/ai-learning-portal/topics/2026-12-11-reliability-engineering-slos-error-budgets.html\">Reliability engineering: SLOs, error budgets, and incident response</a></h2>\n<p>100% is the wrong target. This lesson builds the SRE decision system end to end: an SLI as good / valid events for a user journey, an SLO with a target and rolling window, the error budget it leaves (99.9% = 43.2 minutes in 30 days), a written policy for when that budget is spent, burn-rate alerting instead of error-spike paging, and incident response with a Commander, Ops and Comms roles, a living doc, and a blameless postmortem.</p>\n<p>It matters for an AI/software engineer because every AI service eventually faces the ship-vs-stabilise argument — SLOs and error budgets settle it with one shared number, and they apply directly to LLM services too, where latency and success-rate budgets decide whether a model change ships.</p>\n<p style=\"color:#53636f\">The next topic arrives tomorrow.</p>\n</body></html>","attachments":[],"user_edited":false}
+Sent to reachazhar@hotmail.com, mazhar@microsoft.com. Tell the user who it went to and the subject. Keep Gmail message, thread and draft IDs out of your reply unless the user asked for them.
