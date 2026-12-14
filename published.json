@@ -628,5 +628,12 @@
     "date": "2026-12-14",
     "summary": "An API is a product whose users are developers: evolve additively and version only breaking changes, separate rate limits (bursts) from quotas (totals per tier), answer overload with 429 + Retry-After and limit headers, and measure time-to-first-call as the DX metric that decides adoption.",
     "skill": "api-platform-design"
+  },
+  {
+    "slug": "2026-12-14-distributed-systems-failure-modes",
+    "title": "Distributed systems failure modes: partitions, clocks, and consensus basics",
+    "date": "2026-12-14",
+    "summary": "Partitions are not optional, clocks lie, and timeouts cannot tell dead from slow: commit only on a majority quorum, order by causality (Lamport and vector clocks) not wall time, fence old leaders, agree on critical state with consensus (Raft/Paxos), and choose CP or AP per workload \u2014 before the partition chooses for you.",
+    "skill": "distributed-systems-failure-modes"
   }
 ]
