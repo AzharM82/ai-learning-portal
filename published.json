@@ -621,5 +621,12 @@
     "date": "2026-12-13",
     "summary": "Most systems should stay CRUD. Reach for events only when history, audit, or read/write asymmetry is the actual problem: name commands as intent, record accepted changes as past-tense events in an append-only store, rebuild state by replay, project events into CQRS read models, and design for eventual consistency, the outbox, and idempotency.",
     "skill": "event-driven-architecture"
+  },
+  {
+    "slug": "2026-12-14-api-platform-design-versioning-quotas-dx",
+    "title": "API platform design: versioning, quotas, and developer experience",
+    "date": "2026-12-14",
+    "summary": "An API is a product whose users are developers: evolve additively and version only breaking changes, separate rate limits (bursts) from quotas (totals per tier), answer overload with 429 + Retry-After and limit headers, and measure time-to-first-call as the DX metric that decides adoption.",
+    "skill": "api-platform-design"
   }
 ]
