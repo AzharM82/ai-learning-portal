@@ -1,0 +1,9 @@
+{
+  "id": "1a277d9ce3439d29",
+  "labelIds": [
+    "SENT"
+  ],
+  "threadId": "1a277d9ce3439d29"
+}
+Final sent message (supersedes the original request): {"from":null,"to":["reachazhar@hotmail.com"],"cc":["mazhar@microsoft.com"],"bcc":[],"subject":"Today's AI topic: Database scaling: replication, sharding, and consistency trade-offs","body":"<p>Today's AI learning portal topic is live:</p><p><strong><a href=\"https://azharm82.github.io/ai-learning-portal/topics/2026-12-15-database-scaling-replication-sharding.html\">Database scaling: replication, sharding, and consistency trade-offs</a></strong></p><p>Replication copies the same data to scale reads and survive failures; sharding splits different data to scale writes and storage — confusing the two scales the wrong bottleneck. This lesson covers sync vs async replication and read-your-own-writes, shard-key design and consistent hashing, hot shards, and choosing consistency per workload, with a working Python router sketch, quiz, and flashcards. For an AI/software engineer, these are the decisions behind every RAG store, agent memory system, and production service that outgrows one database.</p><p>The next topic arrives tomorrow.</p>","attachments":[],"user_edited":false}
+Sent to reachazhar@hotmail.com, mazhar@microsoft.com. Tell the user who it went to and the subject. Keep Gmail message, thread and draft IDs out of your reply unless the user asked for them.
