@@ -1,0 +1,9 @@
+{
+  "id": "1a2759b181b04ec9",
+  "labelIds": [
+    "SENT"
+  ],
+  "threadId": "1a2759b181b04ec9"
+}
+Final sent message (supersedes the original request): {"from":null,"to":["reachazhar@hotmail.com"],"cc":["mazhar@microsoft.com"],"bcc":[],"subject":"Today's AI topic: Distributed systems failure modes: partitions, clocks, and consensus basics","body":"<html><body style=\"font-family:Arial,sans-serif;line-height:1.5;color:#14212b\">\n<h2 style=\"color:#163247\">Today's AI topic: <a href=\"https://azharm82.github.io/ai-learning-portal/topics/2026-12-14-distributed-systems-failure-modes.html\">Distributed systems failure modes: partitions, clocks, and consensus basics</a></h2>\n<p>Partitions are not optional, clocks lie, and a timeout cannot tell a dead node from a slow one. This lesson covers majority quorums that make split-brain commits impossible, Lamport and vector clocks for ordering by causality instead of wall time, fencing tokens that stop zombie leaders, and Raft/Paxos consensus for critical state — plus how to choose CP or AP per workload before a partition chooses for you.</p>\n<p>It matters for an AI/software engineer because every replicated store, agent platform, and multi-region AI service inherits these trade-offs: picking the wrong consistency side, or inventing leader election from heartbeats, is how systems lose data quietly in production.</p>\n<p style=\"color:#53636f\">The next topic arrives tomorrow.</p>\n</body></html>","attachments":[],"user_edited":false}
+Sent to reachazhar@hotmail.com, mazhar@microsoft.com. Tell the user who it went to and the subject. Keep Gmail message, thread and draft IDs out of your reply unless the user asked for them.

@@ -635,5 +635,12 @@
     "date": "2026-12-14",
     "summary": "Partitions are not optional, clocks lie, and timeouts cannot tell dead from slow: commit only on a majority quorum, order by causality (Lamport and vector clocks) not wall time, fence old leaders, agree on critical state with consensus (Raft/Paxos), and choose CP or AP per workload \u2014 before the partition chooses for you.",
     "skill": "distributed-systems-failure-modes"
+  },
+  {
+    "slug": "2026-12-15-database-scaling-replication-sharding",
+    "title": "Database scaling: replication, sharding, and consistency trade-offs",
+    "date": "2026-12-15",
+    "summary": "Replication copies the same data to scale reads and survive failures; sharding splits different data to scale writes and storage. The shard key, sync-vs-async replication, consistent hashing, and per-workload consistency decide whether scaling helps \u2014 or just multiplies the problem.",
+    "skill": "database-scaling"
   }
 ]
