@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature flags and progressive delivery: shipping without the big bang &middot; AI Learning Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root { --ink: #14212b; --muted: #53636f; --paper: #f6f8f7; --white: #ffffff; --line: #cbd5d8; --navy: #163247; --navy-2: #21465e; --teal: #0b8174; --teal-soft: #dff2ee; --orange: #d66332; --orange-soft: #f8e4d8; --gold: #d8a524; --gold-soft: #f7edc8; --blue-soft: #e3eef4; --red: #b3402e; --red-soft: #f9e3de; --green: #1e7a3c; --green-soft: #e2f2e6; --shadow: 0 18px 45px rgba(20, 33, 43, .09); --radius: 18px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: linear-gradient(rgba(20,33,43,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(20,33,43,.035) 1px, transparent 1px), var(--paper); background-size: 28px 28px; font-family: "Source Sans 3", sans-serif; font-size: 17px; line-height: 1.58; }
+    .shell { width: min(960px, calc(100% - 40px)); margin: 0 auto; }
+    .portal-nav{position:sticky;top:0;z-index:50;background:rgba(22,50,71,.97);border-bottom:1px solid rgba(255,255,255,.12)}
+    .portal-nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;flex-wrap:wrap}
+    .portal-brand{color:#fff;text-decoration:none;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px}
+    .portal-brand span{color:var(--gold);font-weight:400}
+    .portal-links{display:flex;gap:18px;flex-wrap:wrap}
+    .portal-links a{color:#dbe7ee;text-decoration:none;font-size:14.5px}
+    .portal-links a:hover{color:#fff;text-decoration:underline}
+    .hero { padding: 56px 0 36px; }
+    .chapter-mark { display:inline-flex;align-items:center;gap:10px;color:var(--navy); font:600 12px/1.2 "IBM Plex Mono",monospace;letter-spacing:.09em;text-transform:uppercase;margin-bottom:18px; }
+    .chapter-mark::before { content:"";width:42px;height:3px;background:var(--orange); }
+    h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.02; letter-spacing:-.03em; margin:0 0 14px; }
+    .lede { color: var(--muted); font-size: clamp(18px,2vw,22px); max-width: 64ch; margin:0 0 8px; }
+    .date-line { font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted); }
+    section.block { margin: 44px 0; }
+    h2 { font-size: 26px; letter-spacing:-.02em; margin:0 0 6px; display:flex;align-items:center;gap:12px; }
+    h2 .num { font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:var(--white); background:var(--navy);border-radius:999px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center; }
+    .sub { color:var(--muted); margin:0 0 18px; max-width: 68ch; }
+    .skill-card { background:var(--navy);color:#eaf2f7;border-radius:var(--radius);padding:22px 24px; font-family:"IBM Plex Mono",monospace;font-size:14.5px;overflow-x:auto;box-shadow:var(--shadow); }
+    .skill-card .k { color:var(--gold); }
+    .idea { font-size:21px;line-height:1.5;border-left:4px solid var(--teal);padding:6px 0 6px 20px;max-width:62ch; }
+    .idea strong { color:var(--navy); }
+    .mechanics { display:grid;gap:14px; }
+    .mech { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px 20px; display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start; }
+    .mech .mnum { font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--teal); background:var(--teal-soft);border-radius:10px;width:44px;height:44px;display:flex;align-items:center;justify-content:center; }
+    .mech h3 { margin:0 0 6px;font-size:18px; }
+    .mech p { margin:0;color:var(--muted);font-size:15.5px; }
+    .mech code, .inline-code { font-family:"IBM Plex Mono",monospace;font-size:.88em;background:var(--blue-soft); padding:2px 7px;border-radius:6px;color:var(--navy); }
+    pre.code { background:#0f2233;color:#e8f1f5;border-radius:14px;padding:20px 22px;overflow-x:auto; font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.6;margin:0; }
+    pre.code .c { color:#8ba3b0; } pre.code .s { color:#ffd479; } pre.code .k { color:#7fd6c2; }
+    .fail { border-left:4px solid var(--orange); }
+    .fail h3 .fix { display:block;margin-top:8px;font-size:15px;font-weight:500;color:var(--green); }
+    .ref-list { display:grid;gap:12px; }
+    .ref { display:flex;gap:14px;align-items:flex-start;background:var(--white);border:1px solid var(--line); border-radius:14px;padding:16px 18px;text-decoration:none;color:inherit; }
+    .ref:hover { border-color:var(--teal); }
+    .ref .badge { flex:none;font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.06em; padding:5px 10px;border-radius:999px;text-transform:uppercase; }
+    .badge.doc { background:var(--blue-soft);color:var(--navy); }
+    .badge.vid { background:var(--orange-soft);color:var(--orange); }
+    .ref h3 { margin:0 0 4px;font-size:17px; }
+    .ref p { margin:0;color:var(--muted);font-size:14.5px; }
+    .prompt-block { background:#0f2233;border-radius:var(--radius);overflow:hidden;margin-bottom:18px;box-shadow:var(--shadow); }
+    .prompt-top { display:flex;justify-content:space-between;align-items:center;gap:12px; padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.12); }
+    .prompt-top strong { color:#fff;font-size:13px;letter-spacing:.06em;font-family:"IBM Plex Mono",monospace; }
+    .copy-btn { border:1px solid #6c8796;background:transparent;color:#fff;border-radius:6px;padding:7px 11px; cursor:pointer;font-weight:700;font-size:14px; }
+    .copy-btn:hover { background:rgba(255,255,255,.1); }
+    .copy-btn:focus-visible { outline:2px solid var(--gold);outline-offset:2px; }
+    .prompt-text { color:#e8f1f5;font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.65; padding:18px;white-space:pre-wrap;margin:0; }
+    .sr-only { position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0); }
+    .quiz-q { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px; }
+    .quiz-q .qq { font-weight:700;margin:0 0 12px;font-size:18px; }
+    .qopts { display:grid;gap:8px; }
+    .qopt { text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:10px; padding:12px 14px;cursor:pointer;font-size:15.5px;color:var(--ink); }
+    .qopt:hover:not(:disabled) { border-color:var(--navy); }
+    .qopt:disabled { cursor:default;opacity:.85; }
+    .qopt.correct { background:var(--green-soft);border-color:var(--green); }
+    .qopt.wrong { background:var(--red-soft);border-color:var(--red); }
+    .qexp { margin:12px 0 0;font-size:15px;color:var(--muted); }
+    .qexp strong.ok { color:var(--green); } .qexp strong.no { color:var(--red); }
+    #quiz-score { display:none;margin-top:8px;background:var(--navy);color:#fff;border-radius:14px; padding:20px 24px;font-size:19px; }
+    #quiz-score strong { color:var(--gold); }
+    .fgrid { display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px; }
+    .fcard { perspective:900px;cursor:pointer;min-height:170px; }
+    .fcard-inner { position:relative;width:100%;height:100%;min-height:170px;transform-style:preserve-3d;transition:transform .45s; }
+    .fcard.flipped .fcard-inner { transform:rotateY(180deg); }
+    .fface { position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden; border-radius:14px;padding:18px;display:flex;align-items:center;justify-content:center;text-align:center; border:1px solid var(--line);background:var(--white);box-shadow:var(--shadow);font-size:15.5px; }
+    .fface.front { font-weight:700;color:var(--navy); }
+    .fface.back { transform:rotateY(180deg);background:var(--teal-soft);color:var(--ink);font-size:14.5px; }
+    .fcard:focus-visible { outline:2px solid var(--teal);outline-offset:3px;border-radius:14px; }
+    .triggers { display:grid;gap:10px; }
+    .trigger { background:var(--gold-soft);border-radius:12px;padding:14px 18px;font-size:16px; }
+    .trigger strong { color:var(--navy); }
+    .back-link { display:inline-block;margin:8px 0 60px;font-weight:600;color:var(--teal);text-decoration:none;font-size:17px; }
+    .back-link:hover { text-decoration:underline; }
+    .fig { background:var(--white);border:1px solid var(--line);border-radius:var(--radius); padding:12px;box-shadow:var(--shadow);overflow-x:auto; }
+    .fig svg { display:block;width:100%;height:auto; }
+    @media (prefers-reduced-motion: reduce) { .fcard-inner{transition:none;} }
+  </style></head><body><nav class="portal-nav"><div class="shell portal-nav-inner"><a class="portal-brand" href="../index.html">AI Engineering <span>&middot; Learning Portal</span></a><div class="portal-links"><a href="../index.html#daily-topics">Daily topics</a><a href="../index.html#loop">Loop</a><a href="../index.html#graph">Graph</a><a href="../index.html#harness">Harness</a></div></div></nav>
+
+<div class="shell"><header class="hero"><div class="chapter-mark">Daily topic &middot; Software engineering</div><h1>Feature flags and progressive delivery: shipping without the big bang</h1><p class="lede">Deploy is not release. Ship the code dark, turn it on for a chosen few, widen the dial only while the metrics stay healthy, and turn it off in seconds if they do not — no redeploy, no rollback drama.</p><p class="date-line">2026-12-16 &middot; Topic 095</p></header>
+<section class="block"><h2><span class="num">01</span> The skill card</h2><p class="sub">Every topic on this portal is designed like a Codex skill: a name, a trigger, and concrete steps.</p><div class="skill-card"><pre style="margin:0">---
+<span class="k">name:</span> feature-flags-progressive-delivery
+<span class="k">description:</span> Reach for this when shipping a risky or unfinished change:
+  deploy it dark behind a named, owned flag with a safe default,
+  evaluate locally from cached rules, roll out internal &rarr; 1% &rarr;
+  25% &rarr; 100% by sticky hashing while watching metrics, kill it
+  instantly if it hurts, and delete the flag when rollout ends.
+---</pre></div></section>
+<section class="block"><h2><span class="num">02</span> The one-idea version</h2><p class="idea"><strong>A feature flag separates two events that a normal deploy fuses: putting code on servers (deploy) and letting users see it (release).</strong> Once they are separate, release becomes a dial you control at runtime — who, how many, and when — instead of a cliff every user falls off at once. Progressive delivery is simply turning that dial slowly, measuring at each step, and keeping your hand on it until you reach 100%.</p></section>
+<section class="block"><h2><span class="num">03</span> The picture: deploy dark, then widen the dial</h2><p class="sub">The code travels once. Exposure travels separately, in stages, and can go backwards instantly.</p><div class="fig"><svg viewBox="0 0 960 340" role="img" aria-label="Diagram: code deployed dark behind a flag, then rolled out internal, 1 percent, 25 percent, 100 percent, with a kill switch and flag cleanup."><g font-family="Source Sans 3, sans-serif" font-size="14"><text x="20" y="26" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#163247">DEPLOY ONCE &middot; RELEASE GRADUALLY &middot; REVERSE INSTANTLY</text>
+<rect x="20" y="44" width="290" height="120" rx="12" fill="#dff2ee" stroke="#0b8174" stroke-width="2"/><text x="36" y="72" font-weight="700" fill="#163247">1. Deploy dark (0%)</text><text x="36" y="94" fill="#53636f">New code in production, flag OFF</text><text x="36" y="114" fill="#53636f">Safe default = old behaviour</text><text x="36" y="134" fill="#53636f">Trunk stays releasable, no long branch</text><text x="36" y="154" fill="#53636f">Verify in prod for internal users only</text>
+<rect x="335" y="44" width="290" height="120" rx="12" fill="#e3eef4" stroke="#21465e" stroke-width="2"/><text x="351" y="72" font-weight="700" fill="#163247">2. Widen by cohort</text><text x="351" y="94" fill="#53636f">Internal &rarr; beta &rarr; 1% &rarr; 25% &rarr; 50%</text><text x="351" y="114" fill="#53636f">Sticky hash(flag + user) % 100</text><text x="351" y="134" fill="#53636f">Same user, same variant, every time</text><text x="351" y="154" fill="#53636f">Watch errors, latency, business metric</text>
+<rect x="650" y="44" width="290" height="120" rx="12" fill="#f8e4d8" stroke="#d66332" stroke-width="2"/><text x="666" y="72" font-weight="700" fill="#163247">3. Finish or kill</text><text x="666" y="94" fill="#53636f">Healthy: go to 100%, then delete flag</text><text x="666" y="114" fill="#53636f">Hurt: flip OFF — kill switch, seconds</text><text x="666" y="134" fill="#53636f">No redeploy, no rollback release</text><text x="666" y="154" fill="#53636f">Stale flags are debt, not safety</text>
+<rect x="20" y="186" width="450" height="110" rx="12" fill="#ffffff" stroke="#cbd5d8" stroke-width="2"/><text x="36" y="212" font-weight="700" fill="#163247">Four flag types, four lifetimes</text><text x="36" y="238" fill="#53636f">Release: days–weeks. Experiment: test length.</text><text x="36" y="260" fill="#53636f">Ops / kill switch: long-lived, rarely flipped.</text><text x="36" y="282" fill="#53636f">Permission / entitlement: can live for years.</text>
+<rect x="500" y="186" width="440" height="110" rx="12" fill="#ffffff" stroke="#cbd5d8" stroke-width="2"/><text x="516" y="212" font-weight="700" fill="#163247">Evaluation is local</text><text x="516" y="238" fill="#53636f">SDK caches rules, evaluates in-process.</text><text x="516" y="260" fill="#53636f">No network call per request; on error,</text><text x="516" y="282" fill="#53636f">return the default you chose as safe.</text>
+</g></svg></div></section>
+<section class="block"><h2><span class="num">04</span> How it works</h2><p class="sub">Seven mechanics, in shipping order.</p><div class="mechanics">
+<div class="mech"><div class="mnum">1</div><div><h3>Decouple deploy from release at one toggle point</h3><p>Wrap the new path at the smallest useful seam — ideally one toggle point, not <code>if (flag)</code> scattered through the code. Use a toggle router: code asks <code>is_enabled("new-checkout", context)</code>, the router answers from cached configuration plus the evaluation context (user, plan, region). Keep the old path intact behind the else branch until rollout is proven; that old path is your instant fallback.</p></div></div>
+<div class="mech"><div class="mnum">2</div><div><h3>Name the flag, type it, own it, and date its death at creation</h3><p>Create the flag before the code ships with a kebab-case key, an owner, a purpose, and an expiry / cleanup ticket. Classify it using Pete Hodgson's taxonomy on martinfowler.com: release (transitory, about a week or two), experiment (life of the test), ops (kill switch / load shed), or permission (entitlement, may live for years). Lifetime and dynamism decide governance — do not manage all four the same way.</p></div></div>
+<div class="mech"><div class="mnum">3</div><div><h3>Choose a safe default and evaluate locally</h3><p>Every evaluation takes a default value, returned when the flag is missing or the provider fails — make that default the old, safe behaviour. Prefer SDKs that cache the rule set and evaluate in-process (the pattern OpenFeature standardises: API, provider, evaluation context, <code>get_boolean_value(key, default, context)</code>), so a flag service outage does not become your outage and evaluation adds no per-request network latency.</p></div></div>
+<div class="mech"><div class="mnum">4</div><div><h3>Roll out by sticky percentage, not by random dice per request</h3><p>Bucket deterministically: hash the flag key plus a stable targeting key (user / account ID), take modulo 100, and serve the new path when the bucket is below the rollout percentage. Stickiness means a user never flickers between old and new, experiment cohorts stay clean, and raising the percentage from 1 to 25 only adds users — it never moves users already in. Never use per-request <code>random()</code>.</p></div></div>
+<div class="mech"><div class="mnum">5</div><div><h3>Climb the rings and gate each step on metrics</h3><p>Progress in rings: internal staff, then beta / opt-in, then 1%, 25%, 50%, 100% — holding at each ring long enough to see real traffic. At each step compare the new cohort against control on error rate, p95 latency, and the one business metric the feature should move. Pre-commit the abort threshold before you start (for example, error rate up 0.5 points at 1% = stop). If it trips, flip the flag off first and investigate second.</p></div></div>
+<div class="mech"><div class="mnum">6</div><div><h3>Keep a tested kill switch for ops, separate from release flags</h3><p>Long-lived ops toggles let operators disable an expensive or broken capability under load without a deploy. Test the off path as seriously as the on path: both branches need automated tests, and the system must be correct in both states. Audit every flip — who changed what, when, in which environment — because a flag change is a production change, with the same blast radius as a deploy and none of its usual review unless you add it.</p></div></div>
+<div class="mech"><div class="mnum">7</div><div><h3>Remove release flags at 100% — flag debt compounds</h3><p>When rollout is stable at 100%, delete the flag and the dead branch in the same cleanup change, and archive the flag in the management system. Every stale flag doubles a test surface, confuses the next reader, and can reactivate dead code — the reused-flag failure behind the Knight Capital loss is the extreme case. Inventory flags regularly, alert on flags past expiry, and keep the count small enough to reason about.</p></div></div>
+</div></section>
+<section class="block"><h2><span class="num">05</span> Code sketch</h2><p class="sub">A minimal sticky percentage rollout in Python — the core mechanism under every flag platform.</p><pre class="code"><span class="c"># rollout.py — sticky bucketing + safe default + kill switch</span>
+<span class="k">import</span> hashlib
+
+FLAGS = {
+    <span class="s">"new-checkout"</span>: {<span class="s">"on"</span>: True, <span class="s">"rollout"</span>: 25, <span class="s">"kill"</span>: False},
+}
+
+<span class="k">def</span> bucket(flag_key: str, user_id: str) -&gt; int:
+    h = hashlib.sha256(f<span class="s">"{flag_key}:{user_id}"</span>.encode()).hexdigest()
+    <span class="k">return</span> int(h[:8], 16) % 100          <span class="c"># stable 0-99 for this user</span>
+
+<span class="k">def</span> is_enabled(flag_key: str, user_id: str, default: bool = False) -&gt; bool:
+    cfg = FLAGS.get(flag_key)
+    <span class="k">if</span> cfg <span class="k">is</span> None <span class="k">or</span> cfg[<span class="s">"kill"</span>]:
+        <span class="k">return</span> default                 <span class="c"># missing flag / kill switch = safe path</span>
+    <span class="k">if</span> <span class="k">not</span> cfg[<span class="s">"on"</span>]:
+        <span class="k">return</span> False
+    <span class="k">return</span> bucket(flag_key, user_id) &lt; cfg[<span class="s">"rollout"</span>]
+
+<span class="k">def</span> checkout(user_id: str, cart):
+    <span class="k">return</span> new_checkout(cart) <span class="k">if</span> is_enabled(<span class="s">"new-checkout"</span>, user_id) <span class="k">else</span> old_checkout(cart)
+<span class="c"># Raise "rollout" 1 -&gt; 25 -&gt; 100 as metrics allow; set "kill" to revert in seconds.</span>
+</pre></section>
+<section class="block"><h2><span class="num">06</span> Failure modes</h2><p class="sub">Five ways flags hurt teams — each with a fix.</p><div class="mechanics">
+<div class="mech fail"><div class="mnum">!</div><div><h3>Stale flags pile up into flag debt<span class="fix">Fix: Every release flag is created with an owner, expiry, and cleanup ticket. At stable 100%, remove the flag and dead branch; audit the inventory regularly and alert on expired flags.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Users flicker between old and new<span class="fix">Fix: Never decide with per-request randomness. Hash flag key + stable user/account ID for sticky bucketing, so the same user always gets the same variant and widening only adds users.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>The off path was never tested — until the incident<span class="fix">Fix: Test both branches in CI, run game-days on the kill switch, and keep the old path working until rollout completes. A fallback that does not run is not a fallback.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Flag service outage or slow evaluation takes the app down<span class="fix">Fix: Evaluate locally from cached rules, always pass a safe default, and time-box provider initialisation. Flag infrastructure must fail to the old behaviour, never to an error page.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Combinatorial explosion: nobody knows which flag mix is live<span class="fix">Fix: Keep toggle points minimal, avoid nesting flags, forbid dependent flags where possible, and test the small set of combinations you actually ship — not every theoretical product of all flags.</span></h3></div></div>
+</div></section>
+<section class="block"><h2><span class="num">07</span> Go deeper</h2><p class="sub">Verified references — every link opened and checked before publishing.</p><div class="ref-list">
+<a class="ref" href="https://www.martinfowler.com/articles/feature-toggles.html"><span class="badge doc">Doc</span><span><h3>Feature Toggles (aka Feature Flags) — Pete Hodgson, martinfowler.com</h3><p>Why this one: the canonical reference — toggle point, router and context, canary releasing, and the four categories (release, experiment, ops, permission) sorted by longevity and dynamism.</p></span></a>
+<a class="ref" href="https://LaunchDarkly.com/guides/progressive-delivery/how-feature-management-enables-progressive-delivery/"><span class="badge doc">Doc</span><span><h3>How feature management enables Progressive Delivery — LaunchDarkly guide</h3><p>Why this one: deploy != release in practice — targeted rollouts, kill switches, testing in production, and progressively delegating flag control beyond engineering.</p></span></a>
+<a class="ref" href="https://openfeature.dev/docs/reference/sdks/server/dotnet/"><span class="badge doc">Doc</span><span><h3>OpenFeature .NET SDK — OpenFeature documentation (official)</h3><p>Why this one: the vendor-neutral API in code — provider, evaluation context, targeting, hooks, and getBooleanValue with a default, so you can swap flag backends without rewriting call sites.</p></span></a>
+<a class="ref" href="https://www.youtube.com/watch?v=AJa2B-twtG4"><span class="badge vid">Video</span><span><h3>What are Feature Flags? — IBM Technology (YouTube)</h3><p>Why this one: a clear lightboard intro — enable/disable remotely without deploying, segment by attributes, test in production, and roll back immediately if needed.</p></span></a>
+<a class="ref" href="https://www.youtube.com/watch?v=X4sKaf4AXU8"><span class="badge vid">Video</span><span><h3>Feature Flags Explained: Ship Code Without Releasing It — Coder Hero (YouTube)</h3><p>Why this one: deploy vs release, local evaluation, the four flag lifetimes, consistent hashing rollouts, and the Knight Capital flag-debt lesson in under five minutes.</p></span></a>
+</div></section>
+<section class="block"><h2><span class="num">08</span> Sample prompts</h2><p class="sub">Copy one into your AI assistant and apply it to your own work.</p><p id="live-status" class="sr-only" role="status"></p>
+<div class="prompt-block"><div class="prompt-top"><strong>PLAN THIS ROLLOUT</strong><button class="copy-btn" data-copy="p1">Copy</button></div><p class="prompt-text" id="p1">Plan a progressive rollout for this change: [describe feature, risk, users]. Specify: flag key, type (release / experiment / ops / permission), owner and removal date, safe default, toggle point, rollout rings (internal, %, %) with hold criteria at each ring, the error / latency / business metrics to watch, and the exact abort threshold that triggers the kill switch.</p></div>
+<div class="prompt-block"><div class="prompt-top"><strong>AUDIT THESE FLAGS</strong><button class="copy-btn" data-copy="p2">Copy</button></div><p class="prompt-text" id="p2">Here is our feature-flag inventory: [paste keys, ages, owners, current values]. Classify each flag by type and expected lifetime, flag the stale / ownerless / expired ones, identify risky combinations or nested flags, and produce a cleanup order — what to remove now, what to keep and why, and the safe removal steps for each.</p></div>
+<div class="prompt-block"><div class="prompt-top"><strong>DESIGN THE FLAG IN CODE</strong><button class="copy-btn" data-copy="p3">Copy</button></div><p class="prompt-text" id="p3">Show how to put this feature behind a flag: [describe feature and codebase]. Use one toggle point, an evaluation context with a stable targeting key, sticky percentage bucketing (hash, not random), a safe default on any provider error, tests for both branches, and the cleanup change that removes the flag and dead path at 100%.</p></div>
+</section>
+<section class="block"><h2><span class="num">09</span> Quiz</h2><p class="sub">Five questions. Click an answer — you get the explanation right away.</p><div id="quiz">
+<div class="quiz-q" data-answer="1"><p class="qq">1. What does a feature flag actually decouple?</p><div class="qopts"><button class="qopt" data-i="0">Testing from development</button><button class="qopt" data-i="1">Deploy (code on servers) from release (users seeing it) — so you can ship dark and release later, gradually, without another deploy</button><button class="qopt" data-i="2">Frontend from backend</button><button class="qopt" data-i="3">Staging from production</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="2"><p class="qq">2. Why must percentage rollout use a hash of flag + user ID instead of random() per request?</p><div class="qopts"><button class="qopt" data-i="0">Hashing is faster</button><button class="qopt" data-i="1">Random is not available server-side</button><button class="qopt" data-i="2">Stickiness: the same user always lands in the same bucket, so they never flicker, cohorts stay clean, and raising the percentage only adds users</button><button class="qopt" data-i="3">Hashing uses less memory</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="0"><p class="qq">3. A release toggle has been at 100% and stable for a month. What should happen?</p><div class="qopts"><button class="qopt" data-i="0">Remove the flag and the dead old branch — release toggles are transitory; keeping them is flag debt that doubles test surface and can reactivate dead code</button><button class="qopt" data-i="1">Keep it forever, just in case</button><button class="qopt" data-i="2">Rename it and forget it</button><button class="qopt" data-i="3">Add a second flag on top of it</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="3"><p class="qq">4. The flag provider is unreachable at request time. What should evaluation return?</p><div class="qopts"><button class="qopt" data-i="0">An exception to the user</button><button class="qopt" data-i="1">Always true, to be generous</button><button class="qopt" data-i="2">Wait until the provider recovers</button><button class="qopt" data-i="3">The safe default you passed — normally the old behaviour — ideally from locally cached rules, so flag infrastructure never becomes an outage</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="1"><p class="qq">5. At the 1% ring, error rate for the new cohort jumps clearly above control. What is the correct first move?</p><div class="qopts"><button class="qopt" data-i="0">Push to 25% to get more data</button><button class="qopt" data-i="1">Flip the flag off (kill switch) first, then investigate — that instant reversal is the whole point of progressive delivery</button><button class="qopt" data-i="2">Roll back the whole deployment for all users</button><button class="qopt" data-i="3">Wait a week and see</button></div><p class="qexp" hidden></p></div>
+</div><div id="quiz-score"></div></section>
+<section class="block"><h2><span class="num">10</span> Flashcards</h2><p class="sub">Click a card (or focus it and press Enter / Space) to flip it.</p><div class="fgrid">
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Deploy vs release</div><div class="fface back">Deploy = code installed on servers. Release = users exposed to it. A flag separates them, so deploy can be frequent and boring while release is gradual and controlled.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Toggle point / router / context</div><div class="fface back">Point: the code seam that asks. Router: the component that answers from configuration. Context: who/what is asking (user, plan, region) — used for targeting and bucketing.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Release toggle</div><div class="fface back">Short-lived flag hiding unfinished or unreleased work so trunk stays deployable. Lifetime days to a week or two; delete it and the dead branch once at stable 100%.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Experiment toggle</div><div class="fface back">Routes sticky cohorts to variants for A/B testing and measures the difference. Lives exactly as long as the test needs for a trustworthy result, then the loser is removed.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Ops toggle / kill switch</div><div class="fface back">Long-lived operational control to disable or degrade a capability under load or failure, in seconds, without a deploy. Both states must be tested.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Permission toggle</div><div class="fface back">Entitlement flag: who gets a feature by plan, account, or cohort (premium, beta, internal). Can legitimately live for years, unlike release toggles.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Sticky bucketing</div><div class="fface back">Hash(flag key + stable user ID) % 100 compared with the rollout percentage. Deterministic per user, so no flicker and widening the rollout only adds users.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Canary / ring rollout</div><div class="fface back">Expose a small cohort first (internal, then 1%, then wider rings), compare its metrics with control at each step, and only widen while healthy — otherwise kill the flag.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Safe default</div><div class="fface back">The value evaluation returns when the flag is missing or the provider fails. Choose the old, safe behaviour — flag infrastructure must never turn into a user-facing outage.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Flag debt</div><div class="fface back">Stale, ownerless, or forgotten flags. Each one doubles test surface and risks reactivating dead code. Prevent it with owner + expiry at creation and removal at 100%.</div></div></div>
+</div></section>
+<section class="block"><h2><span class="num">11</span> Reach for this when&hellip;</h2><div class="triggers"><div class="trigger"><strong>A change is risky, large, or not quite finished</strong> — merge and deploy it dark on trunk behind a release flag instead of living on a long-lived branch, then release it when it is ready.</div><div class="trigger"><strong>A launch cannot afford a big-bang failure</strong> — roll out by rings (internal &rarr; 1% &rarr; 25% &rarr; 100%), gate each ring on error, latency, and business metrics, and keep the kill switch in hand.</div><div class="trigger"><strong>You need an instant off switch or a controlled experiment</strong> — use an ops toggle to shed a costly capability under load, or an experiment toggle with sticky cohorts to settle a product question with data.</div></div></section>
+<a class="back-link" href="../index.html#daily-topics">&larr; Back to all daily topics</a>
+</div><script>
+const status=document.getElementById('live-status');
+document.querySelectorAll('.copy-btn').forEach(b=>{b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.copy);try{await navigator.clipboard.writeText(t.innerText);const o=b.textContent;b.textContent='Copied';status.textContent='Prompt copied.';setTimeout(()=>b.textContent=o,1600);}catch{const r=document.createRange();r.selectNodeContents(t);const s=window.getSelection();s.removeAllRanges();s.addRange(r);status.textContent='Prompt selected.';}});});
+const explanations=[['Testing and development overlap in every model — not the separation a flag creates.','Correct. That separation is what makes release a runtime dial instead of a deploy event.','Flags work within one tier as easily as across tiers.','Environments still exist; the flag controls exposure inside production itself.'],['Speed is not the point — determinism per user is.','The server can generate random numbers; they would just give a different answer each request.','Correct. Sticky hashing keeps each user in one variant and makes widening monotonic.','Memory is irrelevant here compared with consistency of experience.'],['Correct. A finished release toggle is debt, not insurance — remove flag and dead branch together.','Forever flags accumulate into an inventory nobody can reason about.','Renaming does not remove the branch, the tests, or the risk.','Nesting flags multiplies combinations and confusion.'],['Failing open to the user turns a flag outage into an app outage.','Always-true could expose exactly the broken feature you were protecting against.','Blocking on the provider couples your latency and availability to it.','Correct. Safe default + local cached evaluation is the resilient pattern (the OpenFeature model).'],['More exposure to a hurting feature is harm, not data.','Correct. Kill first, investigate second — reversal in seconds is why you built the flag.','A full rollback punishes the 99% who were healthy and is slower than the flag flip.','Waiting lets a known-bad cohort keep failing while the fix sits one flip away.']];
+const questions=[...document.querySelectorAll('.quiz-q')];let score=0,answered=0;
+questions.forEach((q,qi)=>{const correct=parseInt(q.dataset.answer,10);const exp=q.querySelector('.qexp');q.querySelectorAll('.qopt').forEach(btn=>{btn.addEventListener('click',()=>{if(q.dataset.done)return;q.dataset.done="1";const chosen=parseInt(btn.dataset.i,10);const ok=chosen===correct;q.querySelectorAll('.qopt').forEach(x=>{x.disabled=true;if(parseInt(x.dataset.i,10)===correct)x.classList.add('correct');});if(!ok)btn.classList.add('wrong');else score++;answered++;exp.hidden=false;exp.innerHTML=ok?"<strong class=\"ok\">Correct.</strong> "+explanations[qi][chosen]:"<strong class=\"no\">Not quite.</strong> "+explanations[qi][chosen];if(answered===questions.length){const box=document.getElementById('quiz-score');box.style.display="block";box.innerHTML="You scored <strong>"+score+" / "+questions.length+"</strong>."+(score===questions.length?" Clean sweep — you deploy dark and release by the dial.":score>=3?" Solid — re-read the mechanic you missed.":" Worth a re-read of sections 04 and 06 before your next rollout.");}});});});
+document.querySelectorAll('.fcard').forEach(c=>{const f=()=>c.classList.toggle('flipped');c.addEventListener('click',f);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f();}});});
+</script></body></html>

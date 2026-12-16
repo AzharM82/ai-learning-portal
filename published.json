@@ -656,5 +656,12 @@
     "date": "2026-12-16",
     "summary": "Slow is a symptom, not a diagnosis: baseline with a realistic load test, hunt saturation with the USE method, profile the hot path to a named function, fix only the widest bottleneck, and re-run the identical test to prove the gain at p95/p99.",
     "skill": "performance-profiling-load-testing"
+  },
+  {
+    "slug": "2026-12-16-feature-flags-progressive-delivery",
+    "title": "Feature flags and progressive delivery: shipping without the big bang",
+    "date": "2026-12-16",
+    "summary": "Deploy is not release: ship code dark behind a flag, evaluate it locally from cached rules with a safe default, roll out by sticky percentage (internal to 1% to 25% to 100%) while watching error and business metrics, kill it in seconds if it hurts, and delete the flag when the rollout ends \u2014 so shipping becomes a dial, not a cliff.",
+    "skill": "feature-flags-progressive-delivery"
   }
 ]

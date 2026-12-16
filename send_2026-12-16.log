@@ -1,0 +1,9 @@
+{
+  "id": "1a27d031313a4a13",
+  "labelIds": [
+    "SENT"
+  ],
+  "threadId": "1a27d031313a4a13"
+}
+Final sent message (supersedes the original request): {"from":null,"to":["reachazhar@hotmail.com"],"cc":["mazhar@microsoft.com"],"bcc":[],"subject":"Today's AI topic: Performance profiling and load testing: finding the real bottleneck","body":"<p>Today's AI learning portal topic is live:</p><p><strong><a href=\"https://azharm82.github.io/ai-learning-portal/topics/2026-12-16-performance-profiling-load-testing.html\">Performance profiling and load testing: finding the real bottleneck</a></strong></p><p>Slow is a symptom, not a diagnosis. This lesson covers setting percentile targets (p95/p99, never averages), realistic k6 load tests with ramp/hold/ramp-down, hunting saturation resource-by-resource with the USE method, and profiling the hot path with cProfile and flame graphs — then fixing only the widest bottleneck and re-running the identical test. For an AI/software engineer, this is the loop behind every latency SLO, inference-cost surprise, and launch-day capacity question.</p><p>The next topic arrives tomorrow.</p>","attachments":[],"user_edited":false}
+Sent to reachazhar@hotmail.com, mazhar@microsoft.com. Tell the user who it went to and the subject. Keep Gmail message, thread and draft IDs out of your reply unless the user asked for them.
