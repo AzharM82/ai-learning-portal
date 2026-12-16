@@ -649,5 +649,12 @@
     "date": "2026-12-15",
     "summary": "OAuth delegates access, OIDC proves who signed in, and your session remembers it: Authorization Code + PKCE, ID-token validation (iss, aud, exp, nonce), short-lived scoped access tokens with rotating refresh tokens, and server-side sessions in HttpOnly cookies with idle + absolute expiry.",
     "skill": "auth-in-practice"
+  },
+  {
+    "slug": "2026-12-16-performance-profiling-load-testing",
+    "title": "Performance profiling and load testing: finding the real bottleneck",
+    "date": "2026-12-16",
+    "summary": "Slow is a symptom, not a diagnosis: baseline with a realistic load test, hunt saturation with the USE method, profile the hot path to a named function, fix only the widest bottleneck, and re-run the identical test to prove the gain at p95/p99.",
+    "skill": "performance-profiling-load-testing"
   }
 ]

@@ -1,0 +1,9 @@
+{
+  "id": "1a27ac2c191eb0e5",
+  "labelIds": [
+    "SENT"
+  ],
+  "threadId": "1a27ac2c191eb0e5"
+}
+Final sent message (supersedes the original request): {"from":null,"to":["reachazhar@hotmail.com"],"cc":["mazhar@microsoft.com"],"bcc":[],"subject":"Today's AI topic: Auth in practice: OAuth 2.0, OIDC, and session design for builders","body":"<p>Today's AI learning portal topic is live:</p><p><strong><a href=\"https://azharm82.github.io/ai-learning-portal/topics/2026-12-15-auth-in-practice-oauth-oidc-sessions.html\">Auth in practice: OAuth 2.0, OIDC, and session design for builders</a></strong></p><p>OAuth delegates access, OpenID Connect proves who signed in, and your session remembers it — conflating those three jobs is the root cause of most auth bugs, from access tokens used as login proof to sessions that survive logout. This lesson covers Authorization Code + PKCE, full ID-token validation (iss, aud, exp, nonce), short-lived scoped tokens with rotating refresh tokens, and server-side sessions with idle and absolute expiry, with a Python validation sketch, quiz, and flashcards. For an AI/software engineer, this is the auth layer underneath every agent, MCP server, and API you ship.</p><p>The next topic arrives tomorrow.</p>","attachments":[],"user_edited":false}
+Sent to reachazhar@hotmail.com, mazhar@microsoft.com. Tell the user who it went to and the subject. Keep Gmail message, thread and draft IDs out of your reply unless the user asked for them.
