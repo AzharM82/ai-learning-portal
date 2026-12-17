@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 5 — Information extraction (Document Intelligence) &middot; AI-103 &middot; AI Learning Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root { --ink: #14212b; --muted: #53636f; --paper: #f6f8f7; --white: #ffffff; --line: #cbd5d8; --navy: #163247; --navy-2: #21465e; --teal: #0b8174; --teal-soft: #dff2ee; --orange: #d66332; --orange-soft: #f8e4d8; --gold: #d8a524; --gold-soft: #f7edc8; --blue-soft: #e3eef4; --shadow: 0 18px 45px rgba(20, 33, 43, .09); --radius: 18px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: linear-gradient(rgba(20,33,43,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(20,33,43,.035) 1px, transparent 1px), var(--paper); background-size: 28px 28px; font-family: "Source Sans 3", sans-serif; font-size: 17px; line-height: 1.58; }
+    .shell { width: min(960px, calc(100% - 40px)); margin: 0 auto; }
+    .portal-nav{position:sticky;top:0;z-index:50;background:rgba(22,50,71,.97);border-bottom:1px solid rgba(255,255,255,.12)}
+    .portal-nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;flex-wrap:wrap}
+    .portal-brand{color:#fff;text-decoration:none;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px}
+    .portal-brand span{color:var(--gold);font-weight:400}
+    .portal-links{display:flex;gap:18px;flex-wrap:wrap}
+    .portal-links a{color:#dbe7ee;text-decoration:none;font-size:14.5px}
+    .portal-links a:hover{color:#fff;text-decoration:underline}
+    .hero { padding: 56px 0 36px; }
+    .chapter-mark { display:inline-flex;align-items:center;gap:10px;color:var(--navy); font:600 12px/1.2 "IBM Plex Mono",monospace;letter-spacing:.09em;text-transform:uppercase;margin-bottom:18px; }
+    .chapter-mark::before { content:"";width:42px;height:3px;background:var(--orange); }
+    h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.02; letter-spacing:-.03em; margin:0 0 14px; }
+    .lede { color: var(--muted); font-size: clamp(18px,2vw,22px); max-width: 64ch; margin:0 0 8px; }
+    .date-line { font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted); }
+    section.block { margin: 44px 0; }
+    h2 { font-size: 26px; letter-spacing:-.02em; margin:0 0 6px; display:flex;align-items:center;gap:12px; }
+    h2 .num { font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:var(--white); background:var(--navy);border-radius:999px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center; }
+    .sub { color:var(--muted); margin:0 0 18px; max-width: 68ch; }
+    .idea { font-size:21px;line-height:1.5;border-left:4px solid var(--teal);padding:6px 0 6px 20px;max-width:62ch; }
+    .idea strong { color:var(--navy); }
+    .mechanics { display:grid;gap:14px; }
+    .mech { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px 20px; }
+    .mech h3 { margin:0 0 6px;font-size:18px; }
+    .mech p { margin:0;color:var(--muted);font-size:15.5px; }
+    ul.tight { margin:0 0 18px;padding-left:20px;color:var(--muted); }
+    ul.tight li { margin-bottom:8px; }
+    table.traps { width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15.5px; }
+    table.traps th, table.traps td { text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top; }
+    table.traps th { background:var(--navy);color:#fff;font-weight:700; }
+    table.traps tr:last-child td { border-bottom:none; }
+    table.traps td:first-child { font-weight:600;color:var(--navy); }
+    details { border-top: 1px solid var(--line); }
+    details:last-child { border-bottom: 1px solid var(--line); }
+    summary { cursor: pointer; list-style: none; padding: 18px 4px; font-weight: 700; font-size: 18px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; float: right; color: var(--orange); font-family: "IBM Plex Mono"; }
+    details[open] summary::after { content: "−"; }
+    details p { max-width: 850px; color: var(--muted); padding: 0 4px 18px; margin-bottom: 0; }
+    .quiz-q { margin:0 0 6px; }
+    .quiz-q .qq { font-weight:700;font-size:17px;margin:0 0 4px; }
+    .back-link { display:inline-block;margin:8px 0 60px;font-weight:600;color:var(--teal);text-decoration:none;font-size:17px; }
+    .back-link:hover { text-decoration:underline; }
+  </style></head><body><nav class="portal-nav"><div class="shell portal-nav-inner"><a class="portal-brand" href="../index.html">AI Engineering <span>&middot; Learning Portal</span></a><div class="portal-links"><a href="../index.html#daily-topics">Daily topics</a><a href="index.html">Certifications</a><a href="../index.html#loop">Loop</a><a href="../index.html#graph">Graph</a><a href="../index.html#harness">Harness</a></div></div></nav>
+<div class="shell"><header class="hero"><div class="chapter-mark">AI-103 &middot; Lesson 5 &middot; Domain: Information extraction (10–15%)</div><h1>Information extraction (Document Intelligence)</h1><p class="lede">Document Intelligence turns documents into structured data: pick the prebuilt model that matches the document type, train a custom model when the form is yours, and compose models when one endpoint must handle a mixed set.</p><p class="date-line">Dec 17, 2026 &middot; Includes the Lesson 4 answer key and Claude session 3 (Structured output)</p></header>
+
+<section class="block"><h2><span class="num">00</span> Lesson 4 answer key — quick check</h2><p class="sub">You hadn't answered the Lesson 4 quiz yet, so here it is before we move on:</p>
+<ul class="tight">
+<li><strong>1. Opinion mining</strong> — plain sentiment gives overall tone only; opinion mining extracts aspect + opinion pairs (battery: positive, screen: negative).</li>
+<li><strong>2. PII detection + redaction, before storage at ingest</strong> — scrub before text is stored or sent to any downstream service.</li>
+<li><strong>3. Custom NER</strong> — internal codenames are your own entity types; workflow: create project &rarr; label &rarr; train &rarr; evaluate &rarr; <strong>deploy</strong> &rarr; call the deployment endpoint. Undeployed = uncallable.</li>
+<li><strong>4. Question Answering</strong> — it retrieves the stored approved answer verbatim; RAG generates, so wording varies.</li>
+</ul></section>
+
+<section class="block"><h2><span class="num">01</span> The prebuilt models</h2><div class="mechanics">
+<div class="mech"><h3>Read</h3><p>Pure OCR: text, lines, words, positions, detected language. No structure, no fields. The answer when a scenario only needs the text out of a document.</p></div>
+<div class="mech"><h3>Layout</h3><p>Read plus structure: paragraphs and headings, tables (rows and cells), selection marks (checkboxes, radio buttons), and generic key-value pairs. The answer when a scenario needs the document's structure but no specific form's named fields.</p></div>
+<div class="mech"><h3>Invoice</h3><p>Vendor and customer, invoice ID, dates, totals, tax, and line items — as structured fields, not raw text.</p></div>
+<div class="mech"><h3>Receipt &middot; ID document &middot; Business card &middot; Contract &middot; US tax forms</h3><p>Each prebuilt extracts its own named field set (W-2 and 1098 tax forms, bank statements, pay stubs included). If the document type is standard, a prebuilt almost certainly exists — don't train a custom model for it.</p></div>
+<div class="mech"><h3>Confidence on every field</h3><p>Every extracted field comes with a confidence score. Route low-confidence fields to human review — the same Responsible AI pattern as Vision and Language.</p></div>
+</div>
+<p class="idea"><strong>Trap:</strong> Document Intelligence vs AI Vision Read (Lesson 3). Text in a photo, street sign, or whiteboard &rarr; Vision Read. Structured fields, tables, or forms from a document &rarr; Document Intelligence.</p></section>
+
+<section class="block"><h2><span class="num">02</span> Custom models — when the form is yours</h2><div class="mechanics">
+<div class="mech"><h3>Custom template</h3><p>Fixed layout — the same form, filled in. Signature matching: fast to train with as few as 5 labeled samples of the same layout, but it breaks when the layout shifts.</p></div>
+<div class="mech"><h3>Custom neural</h3><p>Variable layouts of the same document type — many vendors' versions of one form. A deep-learning model built on Layout; needs more labeled samples, handles layout drift.</p></div>
+<div class="mech"><h3>Custom composed</h3><p>Combine multiple custom models behind <strong>one</strong> model ID / endpoint; the service classifies each incoming document and applies the matching model. Up to 200 models per composed model. The answer when one endpoint must process a mixed pile of form types.</p></div>
+<div class="mech"><h3>Custom classification</h3><p>A document classifier that splits and labels a multi-document file by type before extraction — e.g., one PDF containing an invoice, a contract, and a receipt.</p></div>
+</div>
+<p class="sub">Custom workflow: label documents (Document Intelligence Studio) &rarr; train &rarr; test against held-out samples (field accuracy and confidence) &rarr; call the model by its model ID. An untrained model can't be called.</p></section>
+
+<section class="block"><h2><span class="num">03</span> How calling it works</h2>
+<ul class="tight">
+<li><strong>Asynchronous by design:</strong> POST the document (URL or binary) &rarr; the response returns an <code>Operation-Location</code> header &rarr; poll it with GET until status = succeeded &rarr; read the result JSON. Never design a synchronous wait for large documents.</li>
+<li><strong>Inputs:</strong> PDF, JPEG/PNG, TIFF, BMP, HEIF and Office formats (newer API versions); you can restrict analysis to a page range.</li>
+<li><strong>Secure it</strong> like every Foundry tool: Entra ID / managed identity over keys; batch scenarios read documents from your own storage.</li>
+</ul></section>
+
+<section class="block"><h2><span class="num">04</span> Exam traps</h2>
+<table class="traps"><tr><th>Scenario</th><th>Exam answer</th></tr>
+<tr><td>Just get the text out of a scanned document</td><td>Prebuilt Read</td></tr>
+<tr><td>Tables + checkboxes + structure, no named fields</td><td>Prebuilt Layout</td></tr>
+<tr><td>Vendor, total, due date, line items from invoices</td><td>Prebuilt Invoice</td></tr>
+<tr><td>Structured data from a photo of a street sign</td><td>AI Vision Read (not Document Intelligence)</td></tr>
+<tr><td>Your company's fixed application form</td><td>Custom template</td></tr>
+<tr><td>Same form type, dozens of different vendor layouts</td><td>Custom neural</td></tr>
+<tr><td>One endpoint, many different form types mixed together</td><td>Custom composed</td></tr>
+<tr><td>Split one big PDF into document types first</td><td>Custom classification</td></tr>
+<tr><td>A field comes back at low confidence</td><td>Route to human review</td></tr>
+<tr><td>Long document, result not immediate</td><td>Async: POST &rarr; Operation-Location &rarr; poll</td></tr>
+</table></section>
+
+<section class="block"><h2><span class="num">05</span> Claude session 3 — Structured output</h2>
+<p class="sub">Claude track (CCAR-F domain: Prompt Engineering &amp; Structured Output, 20%). Claude's answers become machine-usable when you constrain the shape:</p>
+<ul class="tight">
+<li><strong>Tool use as schema enforcement</strong> — define a tool whose input schema <em>is</em> your output format and force that tool; Claude's reply arrives as validated JSON arguments, not prose you have to parse.</li>
+<li><strong>Strict JSON schemas beat prompting</strong> — types, required fields, and enums in a schema hold; &ldquo;please respond in JSON&rdquo; drifts over long outputs and edge cases.</li>
+<li><strong>Validate and retry</strong> — even with schemas, validate in your code; on failure, feed the validation error back and retry.</li>
+</ul>
+<p class="idea"><strong>The mirror trap:</strong> it's the same lesson as Document Intelligence — extract structure with a model and a schema, never by parsing free text with regex and hope. Structured output is a contract you enforce, not a formatting request.</p></section>
+
+<section class="block"><h2><span class="num">06</span> Quiz — answer key inside</h2><p class="sub">Answer these and Lesson 5 locks — that's the last content domain. Open each answer after you've committed to yours.</p>
+<div class="quiz-q"><p class="qq">1. A claims team needs vendor name, claim total, and line items extracted from thousands of invoices. Which model — and what do you do with fields that come back at 0.62 confidence?</p></div>
+<details><summary>Answer 1</summary><p><strong>Prebuilt Invoice</strong> — it already extracts vendor, totals, and line items as structured fields; training a custom model for a standard document type wastes effort. Low-confidence fields (0.62) go to <strong>human review</strong> before the data is trusted downstream.</p></details>
+<div class="quiz-q"><p class="qq">2. Your intake endpoint receives one mixed stack: your fixed application form, supplier invoices in 40 different layouts, and contracts. Design the Document Intelligence side — which model types, and how does a document end up processed by the right one?</p></div>
+<details><summary>Answer 2</summary><p><strong>Custom template</strong> for the fixed application form, <strong>custom neural</strong> for the many-layout invoices, the <strong>prebuilt Contract</strong> model for contracts — combined into one <strong>custom composed</strong> model behind a single endpoint. The composed model classifies each incoming document and routes it to the matching model automatically.</p></details>
+<div class="quiz-q"><p class="qq">3. An app submits a 200-page PDF and must not block waiting. Walk the API call pattern: what's in the POST response, and how does the app get its result?</p></div>
+<details><summary>Answer 3</summary><p>Document Intelligence analysis is <strong>asynchronous</strong>: the POST returns an <strong>Operation-Location</strong> header (no result yet). The app polls that URL with GET until the status is <strong>succeeded</strong>, then reads the result JSON from the same operation.</p></details>
+<div class="quiz-q"><p class="qq">4. A developer proposes running AI Vision Read over scanned expense receipts and regex-parsing the text for totals. Why does the exam want Document Intelligence instead?</p></div>
+<details><summary>Answer 4</summary><p>Vision Read returns <strong>unstructured text</strong> — positions and lines, no fields. The prebuilt <strong>Receipt</strong> model in Document Intelligence returns merchant, date, and totals as named fields with confidence scores. Regex over OCR text is brittle (layout changes break it) and gives you no confidence to route exceptions to human review.</p></details>
+<div class="quiz-q"><p class="qq">5. (Claude) Why is forcing a tool call with a strict input schema more reliable than prompting &ldquo;reply only in JSON&rdquo;?</p></div>
+<details><summary>Answer 5</summary><p>A prompt is a <strong>request</strong> — nothing enforces it, and compliance drifts on long or edge-case outputs. A forced tool call with a strict schema is a <strong>contract</strong>: the response must arrive as arguments matching the schema's types, required fields, and enums, so your code receives validated structure instead of prose to parse. You still validate and retry on failure.</p></details>
+<p class="sub" style="margin-top:16px">Next: mixed practice questions and labs, Dec 22–27 (Dec 21 is off). Timed practice assessment Dec 28, gaps only Dec 29, exam target Dec 30 — booking only with your explicit approval.</p>
+</section>
+
+<a class="back-link" href="index.html">&larr; Back to Certifications</a>
+</div></body></html>
