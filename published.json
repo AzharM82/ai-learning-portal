@@ -670,5 +670,12 @@
     "date": "2026-12-17",
     "summary": "Resilience is a claim until you test it: define steady state as measurable output, hypothesize it holds, inject one real-world fault at the smallest blast radius with an automatic abort, compare control vs experiment, fix what breaks \u2014 then automate the experiment so the proof stays true.",
     "skill": "chaos-engineering"
+  },
+  {
+    "slug": "2026-12-17-disaster-recovery-rpo-rto",
+    "title": "Disaster recovery: RPO, RTO, and the four strategies that trade cost for speed",
+    "date": "2026-12-17",
+    "summary": "A backup you have never restored is a hope, not a plan: set RPO (how much data you can lose, looking backwards) and RTO (how long you can be down, looking forwards) per workload with the business, pick the cheapest of the four strategies that meets both \u2014 backup and restore, pilot light, warm standby, active-active \u2014 keep point-in-time backups under every strategy because replication copies corruption too, automate failover and failback, and prove the numbers with restore drills.",
+    "skill": "disaster-recovery"
   }
 ]

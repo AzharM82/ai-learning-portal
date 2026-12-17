@@ -1,0 +1,9 @@
+{
+  "id": "1a28226b888642a1",
+  "labelIds": [
+    "SENT"
+  ],
+  "threadId": "1a28226b888642a1"
+}
+Final sent message (supersedes the original request): {"from":null,"to":["reachazhar@hotmail.com"],"cc":["mazhar@microsoft.com"],"bcc":[],"subject":"Today's AI topic: Chaos engineering: breaking systems on purpose to prove resilience","body":"<p>Today's AI learning portal topic is live:</p><p><strong><a href=\"https://azharm82.github.io/ai-learning-portal/topics/2026-12-17-chaos-engineering.html\">Chaos engineering: breaking systems on purpose to prove resilience</a></strong></p><p>Resilience is a claim until you test it. This lesson covers defining steady state as measurable output, writing a falsifiable hypothesis, injecting one real-world fault (instance loss, latency, zone failure) at the smallest blast radius with an automatic abort, and running game days — using the Principles of Chaos Engineering, AWS Fault Injection Service, and Azure Chaos Studio. For an AI/software engineer, this is how timeouts, retries, fallbacks, and failover stop being design-doc promises and become proven behaviour before a real incident tests them at 3 a.m.</p><p>The next topic arrives tomorrow.</p>","attachments":[],"user_edited":false}
+Sent to reachazhar@hotmail.com, mazhar@microsoft.com. Tell the user who it went to and the subject. Keep Gmail message, thread and draft IDs out of your reply unless the user asked for them.
