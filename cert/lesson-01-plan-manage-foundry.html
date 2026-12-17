@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 1 — Plan &amp; Manage / Foundry basics &middot; AI-103 &middot; AI Learning Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root { --ink: #14212b; --muted: #53636f; --paper: #f6f8f7; --white: #ffffff; --line: #cbd5d8; --navy: #163247; --navy-2: #21465e; --teal: #0b8174; --teal-soft: #dff2ee; --orange: #d66332; --orange-soft: #f8e4d8; --gold: #d8a524; --gold-soft: #f7edc8; --blue-soft: #e3eef4; --shadow: 0 18px 45px rgba(20, 33, 43, .09); --radius: 18px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: linear-gradient(rgba(20,33,43,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(20,33,43,.035) 1px, transparent 1px), var(--paper); background-size: 28px 28px; font-family: "Source Sans 3", sans-serif; font-size: 17px; line-height: 1.58; }
+    .shell { width: min(960px, calc(100% - 40px)); margin: 0 auto; }
+    .portal-nav{position:sticky;top:0;z-index:50;background:rgba(22,50,71,.97);border-bottom:1px solid rgba(255,255,255,.12)}
+    .portal-nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;flex-wrap:wrap}
+    .portal-brand{color:#fff;text-decoration:none;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px}
+    .portal-brand span{color:var(--gold);font-weight:400}
+    .portal-links{display:flex;gap:18px;flex-wrap:wrap}
+    .portal-links a{color:#dbe7ee;text-decoration:none;font-size:14.5px}
+    .portal-links a:hover{color:#fff;text-decoration:underline}
+    .hero { padding: 56px 0 36px; }
+    .chapter-mark { display:inline-flex;align-items:center;gap:10px;color:var(--navy); font:600 12px/1.2 "IBM Plex Mono",monospace;letter-spacing:.09em;text-transform:uppercase;margin-bottom:18px; }
+    .chapter-mark::before { content:"";width:42px;height:3px;background:var(--orange); }
+    h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.02; letter-spacing:-.03em; margin:0 0 14px; }
+    .lede { color: var(--muted); font-size: clamp(18px,2vw,22px); max-width: 64ch; margin:0 0 8px; }
+    .date-line { font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted); }
+    section.block { margin: 44px 0; }
+    h2 { font-size: 26px; letter-spacing:-.02em; margin:0 0 6px; display:flex;align-items:center;gap:12px; }
+    h2 .num { font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:var(--white); background:var(--navy);border-radius:999px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center; }
+    .sub { color:var(--muted); margin:0 0 18px; max-width: 68ch; }
+    .idea { font-size:21px;line-height:1.5;border-left:4px solid var(--teal);padding:6px 0 6px 20px;max-width:62ch; }
+    .idea strong { color:var(--navy); }
+    .mechanics { display:grid;gap:14px; }
+    .mech { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px 20px; display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start; }
+    .mech .mnum { font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--teal); background:var(--teal-soft);border-radius:10px;width:44px;height:44px;display:flex;align-items:center;justify-content:center; }
+    .mech h3 { margin:0 0 6px;font-size:18px; }
+    .mech p { margin:0;color:var(--muted);font-size:15.5px; }
+    .mech code { font-family:"IBM Plex Mono",monospace;font-size:.88em;background:var(--blue-soft); padding:2px 7px;border-radius:6px;color:var(--navy); }
+    table.traps { width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15.5px; }
+    table.traps th, table.traps td { text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top; }
+    table.traps th { background:var(--navy);color:#fff;font-weight:700; }
+    table.traps tr:last-child td { border-bottom:none; }
+    table.traps td:first-child { font-weight:600;color:var(--navy); }
+    details { border-top: 1px solid var(--line); }
+    details:last-child { border-bottom: 1px solid var(--line); }
+    summary { cursor: pointer; list-style: none; padding: 18px 4px; font-weight: 700; font-size: 18px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; float: right; color: var(--orange); font-family: "IBM Plex Mono"; }
+    details[open] summary::after { content: "−"; }
+    details p { max-width: 850px; color: var(--muted); padding: 0 4px 18px; margin-bottom: 0; }
+    .quiz-q { margin:0 0 6px; }
+    .quiz-q .qq { font-weight:700;font-size:17px;margin:0 0 4px; }
+    .back-link { display:inline-block;margin:8px 0 60px;font-weight:600;color:var(--teal);text-decoration:none;font-size:17px; }
+    .back-link:hover { text-decoration:underline; }
+  </style></head><body><nav class="portal-nav"><div class="shell portal-nav-inner"><a class="portal-brand" href="../index.html">AI Engineering <span>&middot; Learning Portal</span></a><div class="portal-links"><a href="../index.html#daily-topics">Daily topics</a><a href="index.html">Certifications</a><a href="../index.html#loop">Loop</a><a href="../index.html#graph">Graph</a><a href="../index.html#harness">Harness</a></div></div></nav>
+<div class="shell"><header class="hero"><div class="chapter-mark">AI-103 &middot; Lesson 1 &middot; Domain: Plan and manage (25–30%)</div><h1>Plan &amp; Manage: Foundry basics</h1><p class="lede">Microsoft Foundry is the one platform the whole exam assumes — model catalog, Agent Service, Tools, grounding, evaluation, tracing. Lesson 1 is the service-selection map everything else hangs off.</p><p class="date-line">Delivered Dec 15, 2026 &middot; AI-103 sprint, exam target Dec 30, 2026</p></header>
+
+<section class="block"><h2><span class="num">01</span> The one-idea version</h2><p class="idea"><strong>Pick the service by the job, then manage it like production from day one:</strong> quotas, identity, networking, content filtering, and monitoring are not afterthoughts — they are a quarter of the exam.</p></section>
+
+<section class="block"><h2><span class="num">02</span> Choose the right Foundry service</h2><p class="sub">The exam's most repeated move: a scenario names a job, you name the service.</p>
+<table class="traps"><tr><th>Job</th><th>Service</th></tr>
+<tr><td>Chat / completion models</td><td>Foundry Models (model catalog)</td></tr>
+<tr><td>RAG / grounding in your own data</td><td>Azure AI Search</td></tr>
+<tr><td>Agents</td><td>Foundry Agent Service (+ tools, knowledge, memory)</td></tr>
+<tr><td>Images</td><td>Azure AI Vision</td></tr>
+<tr><td>Language — sentiment, entities, PII</td><td>Azure AI Language</td></tr>
+<tr><td>Documents — invoices, forms, IDs</td><td>Document Intelligence</td></tr>
+</table></section>
+
+<section class="block"><h2><span class="num">03</span> Set up: deployment types</h2><p class="sub">Same model, different guarantees. The scenario's constraint picks the deployment.</p>
+<table class="traps"><tr><th>Deployment</th><th>Reach for it when</th></tr>
+<tr><td>Standard / Global Standard</td><td>Normal use; Global routes across regions for capacity</td></tr>
+<tr><td>Data Zone</td><td>Data must stay inside a geographic zone (e.g. EU / US)</td></tr>
+<tr><td>Provisioned (PTU)</td><td>You need predictable, guaranteed throughput and latency under spikes</td></tr>
+<tr><td>Batch</td><td>Offline, latency-insensitive jobs</td></tr>
+</table></section>
+
+<section class="block"><h2><span class="num">04</span> Manage, monitor, and secure</h2><p class="sub">Heavily tested — this is where the domain earns its 25–30%.</p><div class="mechanics">
+<div class="mech"><div class="mnum">1</div><div><h3>Quotas and cost</h3><p>Models are limited by quota and TPM (tokens per minute). Know which lever raises capacity: request a quota increase, spread across regions/deployments, or move to Provisioned throughput.</p></div></div>
+<div class="mech"><div class="mnum">2</div><div><h3>Identity: Entra ID + RBAC, managed identity over keys</h3><p>Authenticate with Microsoft Entra ID and scope access with RBAC. Prefer managed identity to stored API keys — there is no secret to leak, rotate, or check into code.</p></div></div>
+<div class="mech"><div class="mnum">3</div><div><h3>Networking and Responsible AI</h3><p>Private networking where the scenario requires isolation; content filtering and Responsible AI controls as the safety layer on inputs and outputs.</p></div></div>
+<div class="mech"><div class="mnum">4</div><div><h3>Monitor and trace</h3><p>Monitor usage, cost, and quality, and trace agent runs end to end — an agent you cannot trace is an agent you cannot debug or defend in an exam scenario.</p></div></div>
+</div></section>
+
+<section class="block"><h2><span class="num">05</span> Quiz — with answer key</h2><p class="sub">These were the Lesson 1 check questions from Dec 15. Open each answer after you've committed to yours.</p>
+<div class="quiz-q"><p class="qq">1. Your agent needs answers grounded in your own PDFs. Which two services?</p></div>
+<details><summary>Answer 1</summary><p><strong>Foundry Models + Azure AI Search.</strong> The model generates; Azure AI Search supplies the grounding (index, retrieve, cite). A model alone has no access to your PDFs.</p></details>
+<div class="quiz-q"><p class="qq">2. Traffic spikes are killing latency and you need guaranteed throughput. Which deployment type?</p></div>
+<details><summary>Answer 2</summary><p><strong>Provisioned (PTU).</strong> Provisioned throughput reserves capacity, so latency stays predictable under spikes — Standard deployments share capacity and queue.</p></details>
+<div class="quiz-q"><p class="qq">3. Why is managed identity preferred over storing an API key?</p></div>
+<details><summary>Answer 3</summary><p><strong>There is no secret to leak, rotate, or store.</strong> Entra ID handles authentication and RBAC scopes what the identity can do; a stored key is a credential that can be copied, leaked, and over-privileged.</p></details>
+</section>
+
+<a class="back-link" href="index.html">&larr; Back to Certifications</a>
+</div></body></html>

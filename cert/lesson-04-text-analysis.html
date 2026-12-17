@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 4 — Text analysis (Azure AI Language) &middot; AI-103 &middot; AI Learning Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root { --ink: #14212b; --muted: #53636f; --paper: #f6f8f7; --white: #ffffff; --line: #cbd5d8; --navy: #163247; --navy-2: #21465e; --teal: #0b8174; --teal-soft: #dff2ee; --orange: #d66332; --orange-soft: #f8e4d8; --gold: #d8a524; --gold-soft: #f7edc8; --blue-soft: #e3eef4; --shadow: 0 18px 45px rgba(20, 33, 43, .09); --radius: 18px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: linear-gradient(rgba(20,33,43,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(20,33,43,.035) 1px, transparent 1px), var(--paper); background-size: 28px 28px; font-family: "Source Sans 3", sans-serif; font-size: 17px; line-height: 1.58; }
+    .shell { width: min(960px, calc(100% - 40px)); margin: 0 auto; }
+    .portal-nav{position:sticky;top:0;z-index:50;background:rgba(22,50,71,.97);border-bottom:1px solid rgba(255,255,255,.12)}
+    .portal-nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;flex-wrap:wrap}
+    .portal-brand{color:#fff;text-decoration:none;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px}
+    .portal-brand span{color:var(--gold);font-weight:400}
+    .portal-links{display:flex;gap:18px;flex-wrap:wrap}
+    .portal-links a{color:#dbe7ee;text-decoration:none;font-size:14.5px}
+    .portal-links a:hover{color:#fff;text-decoration:underline}
+    .hero { padding: 56px 0 36px; }
+    .chapter-mark { display:inline-flex;align-items:center;gap:10px;color:var(--navy); font:600 12px/1.2 "IBM Plex Mono",monospace;letter-spacing:.09em;text-transform:uppercase;margin-bottom:18px; }
+    .chapter-mark::before { content:"";width:42px;height:3px;background:var(--orange); }
+    h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.02; letter-spacing:-.03em; margin:0 0 14px; }
+    .lede { color: var(--muted); font-size: clamp(18px,2vw,22px); max-width: 64ch; margin:0 0 8px; }
+    .date-line { font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted); }
+    section.block { margin: 44px 0; }
+    h2 { font-size: 26px; letter-spacing:-.02em; margin:0 0 6px; display:flex;align-items:center;gap:12px; }
+    h2 .num { font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:var(--white); background:var(--navy);border-radius:999px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center; }
+    .sub { color:var(--muted); margin:0 0 18px; max-width: 68ch; }
+    .idea { font-size:21px;line-height:1.5;border-left:4px solid var(--teal);padding:6px 0 6px 20px;max-width:62ch; }
+    .idea strong { color:var(--navy); }
+    .mechanics { display:grid;gap:14px; }
+    .mech { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px 20px; }
+    .mech h3 { margin:0 0 6px;font-size:18px; }
+    .mech p { margin:0;color:var(--muted);font-size:15.5px; }
+    ul.tight { margin:0 0 18px;padding-left:20px;color:var(--muted); }
+    ul.tight li { margin-bottom:8px; }
+    table.traps { width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15.5px; }
+    table.traps th, table.traps td { text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top; }
+    table.traps th { background:var(--navy);color:#fff;font-weight:700; }
+    table.traps tr:last-child td { border-bottom:none; }
+    table.traps td:first-child { font-weight:600;color:var(--navy); }
+    details { border-top: 1px solid var(--line); }
+    details:last-child { border-bottom: 1px solid var(--line); }
+    summary { cursor: pointer; list-style: none; padding: 18px 4px; font-weight: 700; font-size: 18px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; float: right; color: var(--orange); font-family: "IBM Plex Mono"; }
+    details[open] summary::after { content: "−"; }
+    details p { max-width: 850px; color: var(--muted); padding: 0 4px 18px; margin-bottom: 0; }
+    .quiz-q { margin:0 0 6px; }
+    .quiz-q .qq { font-weight:700;font-size:17px;margin:0 0 4px; }
+    .back-link { display:inline-block;margin:8px 0 60px;font-weight:600;color:var(--teal);text-decoration:none;font-size:17px; }
+    .back-link:hover { text-decoration:underline; }
+  </style></head><body><nav class="portal-nav"><div class="shell portal-nav-inner"><a class="portal-brand" href="../index.html">AI Engineering <span>&middot; Learning Portal</span></a><div class="portal-links"><a href="../index.html#daily-topics">Daily topics</a><a href="index.html">Certifications</a><a href="../index.html#loop">Loop</a><a href="../index.html#graph">Graph</a><a href="../index.html#harness">Harness</a></div></div></nav>
+<div class="shell"><header class="hero"><div class="chapter-mark">AI-103 &middot; Lesson 4 &middot; Domain: Text analysis (10–15%)</div><h1>Text analysis (Azure AI Language)</h1><p class="lede">Azure AI Language is the prebuilt text toolbox: use it when the task is a standard language operation (sentiment, entities, PII, summarization, translation); build/train your own only when the labels are yours — Custom Text Classification and Custom NER exist for exactly that.</p><p class="date-line">Prepared Dec 16, 2026 &middot; First published here — never delivered in chat</p></header>
+
+<section class="block"><h2><span class="num">01</span> The prebuilt features the exam names</h2><div class="mechanics">
+<div class="mech"><h3>Sentiment analysis + opinion mining</h3><p>Positive/negative/neutral/mixed per document and per sentence. Opinion mining goes one level deeper: it extracts the <em>aspect</em> and the <em>opinion</em> about it (&ldquo;the battery life is great, the screen is dim&rdquo; &rarr; battery life: positive, screen: negative). If a scenario asks <em>what</em> people like/dislike, not just overall tone, the answer is opinion mining.</p></div>
+<div class="mech"><h3>Key phrase extraction</h3><p>The main talking points of a document, as a list.</p></div>
+<div class="mech"><h3>Named Entity Recognition (NER)</h3><p>People, organizations, locations, dates, quantities, etc., with categories and confidence.</p></div>
+<div class="mech"><h3>Entity linking</h3><p>Disambiguates an entity to a knowledge-base entry (Wikipedia): &ldquo;Washington&rdquo; the person vs the state vs the capital. NER finds it; linking identifies <em>which one</em> it is.</p></div>
+<div class="mech"><h3>Language detection</h3><p>Language + confidence + ISO code. Route documents by language before downstream processing.</p></div>
+<div class="mech"><h3>PII detection</h3><p>Finds and can redact personal data (names, phone numbers, credit cards, etc.) in text. The compliance answer: run PII detection/redaction <em>before</em> storing or sending text to another service. Also available for conversation transcripts.</p></div>
+<div class="mech"><h3>Summarization</h3><p>Extractive (picks the most important sentences verbatim) vs abstractive (generates new summary text). Trap: extractive never invents wording; abstractive reads better but is generative.</p></div>
+<div class="mech"><h3>Translation</h3><p>Azure AI Translator is its own service (text translation, document translation, custom translation models). Don't answer &ldquo;AI Language&rdquo; for a translation scenario.</p></div>
+</div></section>
+
+<section class="block"><h2><span class="num">02</span> Custom models — when prebuilt isn't enough</h2><div class="mechanics">
+<div class="mech"><h3>Custom Text Classification</h3><p>Your own labels for whole documents (e.g., route support tickets into <em>your</em> categories). Single-label vs multi-label projects.</p></div>
+<div class="mech"><h3>Custom Named Entity Recognition</h3><p>Your own entity types (e.g., your product SKUs, internal project codenames) that prebuilt NER doesn't know.</p></div>
+<div class="mech"><h3>Conversational Language Understanding (CLU)</h3><p>Intents + entities for a chatbot (&ldquo;book a flight to Seattle&rdquo; &rarr; intent: BookFlight, entity: Seattle). This is the successor to LUIS; if a scenario mentions LUIS, the modern answer is CLU.</p></div>
+<div class="mech"><h3>Question Answering</h3><p>Build a knowledge base of Q&amp;A pairs from FAQs/docs; the successor to QnA Maker. Trap: Question Answering retrieves a stored answer; RAG (Lesson 2) generates a grounded answer. FAQ-style fixed answers &rarr; Question Answering; open-ended grounded generation &rarr; RAG.</p></div>
+</div>
+<p class="sub">The custom workflow mirrors Custom Vision (Lesson 3): create project &rarr; label data &rarr; train &rarr; evaluate (precision/recall/F1) &rarr; deploy &rarr; call the deployment endpoint. An undeployed model can't be called.</p></section>
+
+<section class="block"><h2><span class="num">03</span> Exam traps</h2>
+<table class="traps"><tr><th>Scenario</th><th>Exam answer</th></tr>
+<tr><td>Overall tone of reviews</td><td>Sentiment analysis</td></tr>
+<tr><td>Which features customers praise/complain about</td><td>Opinion mining</td></tr>
+<tr><td>Main topics of a document</td><td>Key phrase extraction</td></tr>
+<tr><td>Find people/orgs/dates in text</td><td>Prebuilt NER</td></tr>
+<tr><td>&ldquo;Jordan&rdquo; — person or country?</td><td>Entity linking</td></tr>
+<tr><td>Scrub credit cards / SSNs before storage</td><td>PII detection + redaction</td></tr>
+<tr><td>Summary in the document's own sentences</td><td>Extractive summarization</td></tr>
+<tr><td>Summary rewritten in new words</td><td>Abstractive summarization</td></tr>
+<tr><td>Translate documents</td><td>Azure AI Translator (not AI Language)</td></tr>
+<tr><td>Route tickets into your own categories</td><td>Custom Text Classification</td></tr>
+<tr><td>Extract your own SKU/product codes</td><td>Custom NER</td></tr>
+<tr><td>Chatbot intents + entities</td><td>Conversational Language Understanding (CLU)</td></tr>
+<tr><td>Fixed FAQ answers from a knowledge base</td><td>Question Answering</td></tr>
+<tr><td>Grounded generated answers with citations</td><td>RAG (Lesson 2), not Question Answering</td></tr>
+</table></section>
+
+<section class="block"><h2><span class="num">04</span> Practical notes</h2>
+<ul class="tight">
+<li>Most Language features are called through one resource; several support <strong>batch/async</strong> processing for large document sets — pick async when volume is high and latency doesn't matter.</li>
+<li>Confidence scores route low-confidence results to human review, same Responsible AI pattern as Vision.</li>
+<li>Secure it like every Foundry tool: Entra ID / managed identity over keys, private networking where required.</li>
+</ul></section>
+
+<section class="block"><h2><span class="num">05</span> Quiz — answer key inside</h2><p class="sub">Answer these and Lesson 4 locks. Open each answer after you've committed to yours.</p>
+<div class="quiz-q"><p class="qq">1. Reviews say &ldquo;great battery, terrible screen.&rdquo; Overall sentiment is mixed, but product wants to know <em>which aspects</em> drive praise and complaints. Which feature, and why isn't plain sentiment enough?</p></div>
+<details><summary>Answer 1</summary><p><strong>Opinion mining.</strong> Plain sentiment returns the overall tone (here: mixed) per document/sentence — it never says <em>what</em> the tone is about. Opinion mining extracts aspect + opinion pairs (battery: positive, screen: negative), which is exactly the aspect-level breakdown product asked for.</p></details>
+<div class="quiz-q"><p class="qq">2. Before support transcripts are stored for analytics, card numbers and phone numbers must be removed. Which feature, and at what point in the pipeline?</p></div>
+<details><summary>Answer 2</summary><p><strong>PII detection with redaction — before storage, at ingest.</strong> PII detection finds and redacts personal data (names, phone numbers, credit cards); the compliance pattern is to scrub <em>before</em> the text is stored or sent to any downstream service, not after analytics has already seen it.</p></details>
+<div class="quiz-q"><p class="qq">3. You need to extract your company's internal project codenames from emails. Prebuilt NER or Custom NER — and what does the workflow require before your app can call it?</p></div>
+<details><summary>Answer 3</summary><p><strong>Custom NER.</strong> Internal codenames are your own entity types — prebuilt NER has never seen them. The workflow: create project &rarr; label data &rarr; train &rarr; evaluate (precision/recall/F1) &rarr; <strong>deploy</strong> &rarr; call the deployment endpoint. An undeployed model can't be called.</p></details>
+<div class="quiz-q"><p class="qq">4. A helpdesk bot must answer from a fixed, approved FAQ with exact wording. Question Answering or RAG — and why?</p></div>
+<details><summary>Answer 4</summary><p><strong>Question Answering.</strong> It retrieves a stored, approved answer verbatim — exact wording is guaranteed. RAG <em>generates</em> a grounded answer, so phrasing varies run to run; generation is the right tool for open-ended grounded answers with citations, not for fixed approved text.</p></details>
+<p class="sub" style="margin-top:16px">Next: Lesson 5 — Information extraction (Document Intelligence).</p>
+</section>
+
+<a class="back-link" href="index.html">&larr; Back to Certifications</a>
+</div></body></html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 2 — Generative apps + RAG &middot; AI-103 &middot; AI Learning Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root { --ink: #14212b; --muted: #53636f; --paper: #f6f8f7; --white: #ffffff; --line: #cbd5d8; --navy: #163247; --navy-2: #21465e; --teal: #0b8174; --teal-soft: #dff2ee; --orange: #d66332; --orange-soft: #f8e4d8; --gold: #d8a524; --gold-soft: #f7edc8; --blue-soft: #e3eef4; --shadow: 0 18px 45px rgba(20, 33, 43, .09); --radius: 18px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: linear-gradient(rgba(20,33,43,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(20,33,43,.035) 1px, transparent 1px), var(--paper); background-size: 28px 28px; font-family: "Source Sans 3", sans-serif; font-size: 17px; line-height: 1.58; }
+    .shell { width: min(960px, calc(100% - 40px)); margin: 0 auto; }
+    .portal-nav{position:sticky;top:0;z-index:50;background:rgba(22,50,71,.97);border-bottom:1px solid rgba(255,255,255,.12)}
+    .portal-nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;flex-wrap:wrap}
+    .portal-brand{color:#fff;text-decoration:none;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px}
+    .portal-brand span{color:var(--gold);font-weight:400}
+    .portal-links{display:flex;gap:18px;flex-wrap:wrap}
+    .portal-links a{color:#dbe7ee;text-decoration:none;font-size:14.5px}
+    .portal-links a:hover{color:#fff;text-decoration:underline}
+    .hero { padding: 56px 0 36px; }
+    .chapter-mark { display:inline-flex;align-items:center;gap:10px;color:var(--navy); font:600 12px/1.2 "IBM Plex Mono",monospace;letter-spacing:.09em;text-transform:uppercase;margin-bottom:18px; }
+    .chapter-mark::before { content:"";width:42px;height:3px;background:var(--orange); }
+    h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.02; letter-spacing:-.03em; margin:0 0 14px; }
+    .lede { color: var(--muted); font-size: clamp(18px,2vw,22px); max-width: 64ch; margin:0 0 8px; }
+    .date-line { font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted); }
+    section.block { margin: 44px 0; }
+    h2 { font-size: 26px; letter-spacing:-.02em; margin:0 0 6px; display:flex;align-items:center;gap:12px; }
+    h2 .num { font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:var(--white); background:var(--navy);border-radius:999px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center; }
+    .sub { color:var(--muted); margin:0 0 18px; max-width: 68ch; }
+    .idea { font-size:21px;line-height:1.5;border-left:4px solid var(--teal);padding:6px 0 6px 20px;max-width:62ch; }
+    .idea strong { color:var(--navy); }
+    .mechanics { display:grid;gap:14px; }
+    .mech { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px 20px; display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start; }
+    .mech .mnum { font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--teal); background:var(--teal-soft);border-radius:10px;width:44px;height:44px;display:flex;align-items:center;justify-content:center; }
+    .mech h3 { margin:0 0 6px;font-size:18px; }
+    .mech p { margin:0;color:var(--muted);font-size:15.5px; }
+    table.traps { width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15.5px; }
+    table.traps th, table.traps td { text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top; }
+    table.traps th { background:var(--navy);color:#fff;font-weight:700; }
+    table.traps tr:last-child td { border-bottom:none; }
+    table.traps td:first-child { font-weight:600;color:var(--navy); }
+    details { border-top: 1px solid var(--line); }
+    details:last-child { border-bottom: 1px solid var(--line); }
+    summary { cursor: pointer; list-style: none; padding: 18px 4px; font-weight: 700; font-size: 18px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; float: right; color: var(--orange); font-family: "IBM Plex Mono"; }
+    details[open] summary::after { content: "−"; }
+    details p { max-width: 850px; color: var(--muted); padding: 0 4px 18px; margin-bottom: 0; }
+    .quiz-q { margin:0 0 6px; }
+    .quiz-q .qq { font-weight:700;font-size:17px;margin:0 0 4px; }
+    .back-link { display:inline-block;margin:8px 0 60px;font-weight:600;color:var(--teal);text-decoration:none;font-size:17px; }
+    .back-link:hover { text-decoration:underline; }
+  </style></head><body><nav class="portal-nav"><div class="shell portal-nav-inner"><a class="portal-brand" href="../index.html">AI Engineering <span>&middot; Learning Portal</span></a><div class="portal-links"><a href="../index.html#daily-topics">Daily topics</a><a href="index.html">Certifications</a><a href="../index.html#loop">Loop</a><a href="../index.html#graph">Graph</a><a href="../index.html#harness">Harness</a></div></div></nav>
+<div class="shell"><header class="hero"><div class="chapter-mark">AI-103 &middot; Lesson 2 &middot; Domain: Generative AI and agentic solutions (30–35%)</div><h1>Generative apps + RAG</h1><p class="lede">The biggest domain on the exam. RAG supplies facts at query time; fine-tuning teaches behaviour. If the knowledge is private, changes often, or needs citations, the exam answer is almost always RAG.</p><p class="date-line">Delivered Dec 16, 2026 &middot; Includes Claude session 1 (Claude 101 core)</p></header>
+
+<section class="block"><h2><span class="num">01</span> The one-idea version</h2><p class="idea"><strong>RAG supplies facts at query time; fine-tuning teaches behaviour.</strong> Private, fast-changing, or citation-demanding knowledge &rarr; RAG. Style, format, and tone learned from examples &rarr; fine-tuning. Live data or actions &rarr; tool calling. Mixing these up is the domain's favourite trap.</p></section>
+
+<section class="block"><h2><span class="num">02</span> The RAG pipeline, in order</h2><p class="sub">Exam questions love scrambling these four steps — learn the order cold.</p><div class="mechanics">
+<div class="mech"><div class="mnum">1</div><div><h3>Ingest</h3><p>Parse documents, chunk them, embed each chunk, load into an Azure AI Search index. Use the same embedding model on both sides (indexing and query) or similarity is meaningless.</p></div></div>
+<div class="mech"><div class="mnum">2</div><div><h3>Retrieve</h3><p>Query the index — keyword, vector, or <strong>hybrid</strong> (both), with the <strong>semantic ranker</strong> reranking on top. Hybrid + semantic is the enterprise default answer.</p></div></div>
+<div class="mech"><div class="mnum">3</div><div><h3>Augment</h3><p>Inject the retrieved chunks into the prompt with a grounding instruction: &ldquo;answer only from this context; if it's not there, say you don't know.&rdquo;</p></div></div>
+<div class="mech"><div class="mnum">4</div><div><h3>Generate</h3><p>The model answers with <strong>citations</strong> back to chunk metadata. Add security trimming (filter by group/ACL field) so users only retrieve what they are allowed to see.</p></div></div>
+</div></section>
+
+<section class="block"><h2><span class="num">03</span> Agents in Foundry</h2><p class="sub">An agent = model + instructions + tools + conversation state (threads). Foundry Agent Service is the managed runtime: persistent threads, built-in tools (file search, code interpreter, Azure AI Search grounding, Bing grounding), plus custom function calling.</p><p class="idea"><strong>The key trap: the model never executes anything.</strong> It returns a structured tool call (name + JSON arguments); your app/runtime executes it and returns the result.</p></section>
+
+<section class="block"><h2><span class="num">04</span> Exam traps</h2>
+<table class="traps"><tr><th>Scenario</th><th>Exam answer</th></tr>
+<tr><td>Handbook revised weekly, answers must cite it</td><td>RAG over Azure AI Search</td></tr>
+<tr><td>Match brand voice/format from past examples</td><td>Fine-tuning</td></tr>
+<tr><td>Fetch live data or take an action</td><td>Tool / function calling</td></tr>
+<tr><td>Guaranteed throughput under spikes</td><td>Provisioned (PTU)</td></tr>
+<tr><td>Deterministic, grounded answers</td><td>Low temperature, tight system message</td></tr>
+</table></section>
+
+<section class="block"><h2><span class="num">05</span> Claude session 1 — Claude 101 core</h2><p class="sub">The Claude Certified Architect framing rests on four ideas:</p><div class="mechanics">
+<div class="mech"><div class="mnum">C</div><div><h3>Context</h3><p>Everything in the window is the working memory — what you put in, and what you keep out, decides quality.</p></div></div>
+<div class="mech"><div class="mnum">P</div><div><h3>Projects</h3><p>Persistent context + instructions for a body of work.</p></div></div>
+<div class="mech"><div class="mnum">S</div><div><h3>Skills</h3><p>Packaged instructions/capabilities Claude loads when relevant.</p></div></div>
+<div class="mech"><div class="mnum">A</div><div><h3>Surfaces</h3><p>claude.ai, Claude Code, API / Agent SDK, and MCP for tools. The through-line: Claude is steered less by clever one-off prompts and more by well-designed context, tools, and guardrails — same lesson as Foundry agents, different vendor.</p></div></div>
+</div></section>
+
+<section class="block"><h2><span class="num">06</span> Quiz — with answer key</h2><p class="sub">Open each answer after you've committed to yours.</p>
+<div class="quiz-q"><p class="qq">1. Your HR handbook updates weekly and answers need citations. RAG or fine-tuning, and why?</p></div>
+<details><summary>Answer 1</summary><p><strong>RAG.</strong> The handbook changes weekly and answers need citations; RAG grounds at query time with no retraining, and chunks carry the metadata citations point to. Fine-tuning would bake in stale facts and can't cite sources.</p></details>
+<div class="quiz-q"><p class="qq">2. Retrieval quality is mediocre with pure vector search. What's the standard upgrade?</p></div>
+<details><summary>Answer 2</summary><p><strong>Hybrid search (keyword + vector together) with the semantic ranker reranking on top.</strong> Keyword catches exact terms vectors miss; the semantic ranker reorders by meaning.</p></details>
+<div class="quiz-q"><p class="qq">3. The model wants to check a live order status. Who actually makes that API call?</p></div>
+<details><summary>Answer 3</summary><p><strong>Your app/runtime.</strong> The model only returns a structured tool call (name + JSON arguments); it never executes anything itself. Your code runs the call and returns the result into the conversation.</p></details>
+<div class="quiz-q"><p class="qq">4. (Claude) In one line: what's the difference between a Project and a Skill?</p></div>
+<details><summary>Answer 4</summary><p><strong>A Project is persistent context + instructions for a body of work; a Skill is packaged, reusable instructions/capabilities Claude loads when relevant.</strong> Projects hold what the work is about; Skills hold how to do a kind of task, wherever it comes up.</p></details>
+</section>
+
+<a class="back-link" href="index.html">&larr; Back to Certifications</a>
+</div></body></html>

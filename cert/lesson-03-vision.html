@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 3 — Vision &middot; AI-103 &middot; AI Learning Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root { --ink: #14212b; --muted: #53636f; --paper: #f6f8f7; --white: #ffffff; --line: #cbd5d8; --navy: #163247; --navy-2: #21465e; --teal: #0b8174; --teal-soft: #dff2ee; --orange: #d66332; --orange-soft: #f8e4d8; --gold: #d8a524; --gold-soft: #f7edc8; --blue-soft: #e3eef4; --shadow: 0 18px 45px rgba(20, 33, 43, .09); --radius: 18px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: linear-gradient(rgba(20,33,43,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(20,33,43,.035) 1px, transparent 1px), var(--paper); background-size: 28px 28px; font-family: "Source Sans 3", sans-serif; font-size: 17px; line-height: 1.58; }
+    .shell { width: min(960px, calc(100% - 40px)); margin: 0 auto; }
+    .portal-nav{position:sticky;top:0;z-index:50;background:rgba(22,50,71,.97);border-bottom:1px solid rgba(255,255,255,.12)}
+    .portal-nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;flex-wrap:wrap}
+    .portal-brand{color:#fff;text-decoration:none;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px}
+    .portal-brand span{color:var(--gold);font-weight:400}
+    .portal-links{display:flex;gap:18px;flex-wrap:wrap}
+    .portal-links a{color:#dbe7ee;text-decoration:none;font-size:14.5px}
+    .portal-links a:hover{color:#fff;text-decoration:underline}
+    .hero { padding: 56px 0 36px; }
+    .chapter-mark { display:inline-flex;align-items:center;gap:10px;color:var(--navy); font:600 12px/1.2 "IBM Plex Mono",monospace;letter-spacing:.09em;text-transform:uppercase;margin-bottom:18px; }
+    .chapter-mark::before { content:"";width:42px;height:3px;background:var(--orange); }
+    h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.02; letter-spacing:-.03em; margin:0 0 14px; }
+    .lede { color: var(--muted); font-size: clamp(18px,2vw,22px); max-width: 64ch; margin:0 0 8px; }
+    .date-line { font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted); }
+    section.block { margin: 44px 0; }
+    h2 { font-size: 26px; letter-spacing:-.02em; margin:0 0 6px; display:flex;align-items:center;gap:12px; }
+    h2 .num { font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:var(--white); background:var(--navy);border-radius:999px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center; }
+    .sub { color:var(--muted); margin:0 0 18px; max-width: 68ch; }
+    .idea { font-size:21px;line-height:1.5;border-left:4px solid var(--teal);padding:6px 0 6px 20px;max-width:62ch; }
+    .idea strong { color:var(--navy); }
+    .mechanics { display:grid;gap:14px; }
+    .mech { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px 20px; display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start; }
+    .mech .mnum { font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--teal); background:var(--teal-soft);border-radius:10px;width:44px;height:44px;display:flex;align-items:center;justify-content:center; }
+    .mech h3 { margin:0 0 6px;font-size:18px; }
+    .mech p { margin:0;color:var(--muted);font-size:15.5px; }
+    ul.tight { margin:0 0 18px;padding-left:20px;color:var(--muted); }
+    ul.tight li { margin-bottom:6px; }
+    table.traps { width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15.5px; }
+    table.traps th, table.traps td { text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top; }
+    table.traps th { background:var(--navy);color:#fff;font-weight:700; }
+    table.traps tr:last-child td { border-bottom:none; }
+    table.traps td:first-child { font-weight:600;color:var(--navy); }
+    details { border-top: 1px solid var(--line); }
+    details:last-child { border-bottom: 1px solid var(--line); }
+    summary { cursor: pointer; list-style: none; padding: 18px 4px; font-weight: 700; font-size: 18px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; float: right; color: var(--orange); font-family: "IBM Plex Mono"; }
+    details[open] summary::after { content: "−"; }
+    details p { max-width: 850px; color: var(--muted); padding: 0 4px 18px; margin-bottom: 0; }
+    .quiz-q { margin:0 0 6px; }
+    .quiz-q .qq { font-weight:700;font-size:17px;margin:0 0 4px; }
+    .back-link { display:inline-block;margin:8px 0 60px;font-weight:600;color:var(--teal);text-decoration:none;font-size:17px; }
+    .back-link:hover { text-decoration:underline; }
+  </style></head><body><nav class="portal-nav"><div class="shell portal-nav-inner"><a class="portal-brand" href="../index.html">AI Engineering <span>&middot; Learning Portal</span></a><div class="portal-links"><a href="../index.html#daily-topics">Daily topics</a><a href="index.html">Certifications</a><a href="../index.html#loop">Loop</a><a href="../index.html#graph">Graph</a><a href="../index.html#harness">Harness</a></div></div></nav>
+<div class="shell"><header class="hero"><div class="chapter-mark">AI-103 &middot; Lesson 3 &middot; Domain: Computer vision (10–15%)</div><h1>Vision solutions</h1><p class="lede">Use prebuilt Vision when the task is generic (describe, tag, read text, detect common objects/people); train Custom Vision only when the labels and objects are yours and prebuilt doesn't know them.</p><p class="date-line">Delivered Dec 16, 2026 &middot; Includes Claude session 2 (Tools &amp; MCP)</p></header>
+
+<section class="block"><h2><span class="num">01</span> Azure AI Vision — Image Analysis</h2><p class="sub">The prebuilt workhorse, in Microsoft Foundry Tools. Capabilities the exam names explicitly:</p>
+<ul class="tight">
+<li><strong>Captions / dense captions</strong> — a sentence for the whole image; dense captions add region-level descriptions with bounding boxes</li>
+<li><strong>Tags</strong> — labels with confidence scores</li>
+<li><strong>Objects</strong> — common objects + bounding boxes</li>
+<li><strong>People</strong> — people detection + bounding boxes</li>
+<li><strong>Smart cropping</strong> — thumbnails centred on the salient region / requested aspect ratio</li>
+<li><strong>Read (OCR)</strong> — printed and handwritten text in images/photos, with line/word positions</li>
+</ul>
+<p class="idea"><strong>Trap:</strong> Image Analysis is synchronous and for images. For video, think Azure AI Video Indexer (insights: faces, labels, OCR, scenes, transcript) — don't answer &ldquo;Image Analysis&rdquo; for a video scenario.</p></section>
+
+<section class="block"><h2><span class="num">02</span> Custom Vision — when prebuilt isn't enough</h2><div class="mechanics">
+<div class="mech"><div class="mnum">1</div><div><h3>Classification vs object detection</h3><p><strong>Classification</strong> = one (or multiple) tags for the <em>whole image</em> (&ldquo;defective / not defective&rdquo;). <strong>Object detection</strong> = <em>which objects, where</em> — a bounding box per instance.</p></div></div>
+<div class="mech"><div class="mnum">2</div><div><h3>The workflow, in order</h3><p>Create project &rarr; upload + tag images &rarr; train (an <em>iteration</em>) &rarr; evaluate (precision / recall / mAP for detection) &rarr; publish the iteration to a <strong>prediction resource</strong> &rarr; call the prediction endpoint. An unpublished iteration cannot be called by your app — a favourite exam trap.</p></div></div>
+<div class="mech"><div class="mnum">3</div><div><h3>Improving the model</h3><p>More and better varied training images improve the model; you retrain a <em>new iteration</em>, you don't edit the old one.</p></div></div>
+</div></section>
+
+<section class="block"><h2><span class="num">03</span> Face service — powerful, and deliberately restricted</h2><div class="mechanics">
+<div class="mech"><div class="mnum">F</div><div><h3>Detection &ne; identification</h3><p><strong>Detection</strong> gives face rectangles + attributes (head pose, blur, occlusion, glasses). <strong>Identification / verification</strong> — matching a face to a person — is <strong>Limited Access</strong>: it requires Microsoft approval under Responsible AI policy. If a scenario asks for employee identity verification from faces with no approval mentioned, the correct answer flags the Limited Access requirement, not just the API call. Many scenarios only need detection/counting, which avoids the restricted capability entirely.</p></div></div>
+</div></section>
+
+<section class="block"><h2><span class="num">04</span> Pick the right reader</h2>
+<table class="traps"><tr><th>Scenario</th><th>Exam answer</th></tr>
+<tr><td>Text in a photo / street sign / whiteboard</td><td>AI Vision Read (OCR)</td></tr>
+<tr><td>Structured data from an invoice, receipt, form, ID</td><td>Document Intelligence (Lesson 5)</td></tr>
+<tr><td>Describe an image / generate alt-text for accessibility</td><td>Image Analysis caption</td></tr>
+<tr><td>Your own product/defect labels on your own images</td><td>Custom Vision classification</td></tr>
+<tr><td>Locate each item on a shelf, with boxes</td><td>Custom Vision object detection</td></tr>
+<tr><td>Count people / find people in an image</td><td>Image Analysis — people detection</td></tr>
+<tr><td>Face identity matching</td><td>Face service — Limited Access approval first</td></tr>
+</table></section>
+
+<section class="block"><h2><span class="num">05</span> Responsible AI + practical traps</h2>
+<ul class="tight">
+<li>Confidence scores matter: low-confidence predictions route to human review, not auto-action.</li>
+<li>Content Safety can screen user-uploaded images for harmful content — a separate service from Vision analysis itself.</li>
+<li>Vision lives under Foundry Tools; secure it the same way as Lesson 1 (Entra ID / managed identity over keys, private networking where required).</li>
+</ul></section>
+
+<section class="block"><h2><span class="num">06</span> Claude session 2 — Tools &amp; MCP</h2><p class="sub">How Claude acts on the world. A <em>tool</em> is a function Claude can ask to call — Claude returns a structured tool call (name + JSON arguments), your runtime executes it, and the result goes back into context. It's exactly the Foundry function-calling trap from Lesson 2, same pattern, different vendor.</p><p class="idea"><strong>MCP (Model Context Protocol)</strong> is the standard that packages tools + resources + prompts into a <em>server</em> any MCP client (Claude, Claude Code, other agents) can connect to — build the integration once as an MCP server instead of wiring custom code per app. Good tool design = narrow, clearly named tools, tight JSON schemas, and descriptions Claude can reason from; vague mega-tools are an anti-pattern.</p></section>
+
+<section class="block"><h2><span class="num">07</span> Quiz — answer key inside</h2><p class="sub">Open each answer after you've committed to yours.</p>
+<div class="quiz-q"><p class="qq">1. You need a bounding box around every one of your own branded products on a shelf photo. Classification, object detection, or prebuilt Image Analysis — and why?</p></div>
+<details><summary>Answer 1</summary><p><strong>Custom Vision object detection.</strong> You need a box per instance (detection, not whole-image classification), and the products are <em>yours</em> — prebuilt Image Analysis only knows common objects, not your branded SKUs.</p></details>
+<div class="quiz-q"><p class="qq">2. A user uploads a photo of a handwritten sign and you need the text, with word positions. Which feature?</p></div>
+<details><summary>Answer 2</summary><p><strong>AI Vision Read (OCR).</strong> Read handles printed and handwritten text in photos and returns line/word positions — it is not a document-extraction job, so Document Intelligence is the wrong tool.</p></details>
+<div class="quiz-q"><p class="qq">3. Your app must verify employees by matching faces to enrolled identities. What's the non-technical gate you must clear first?</p></div>
+<details><summary>Answer 3</summary><p><strong>Limited Access approval.</strong> Face identification/verification is a restricted capability under Microsoft's Responsible AI policy — you need Microsoft's approval before the API is available to you at all.</p></details>
+<div class="quiz-q"><p class="qq">4. (Claude) In one line: what does MCP standardise, and why does that beat a custom integration per app?</p></div>
+<details><summary>Answer 4</summary><p><strong>MCP standardises how tools, resources, and prompts are packaged into a server that any MCP client can connect to</strong> — so the integration is built once and reused by every client, instead of re-wired custom code for each app.</p></details>
+</section>
+
+<a class="back-link" href="index.html">&larr; Back to Certifications</a>
+</div></body></html>
