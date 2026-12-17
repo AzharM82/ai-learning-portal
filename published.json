@@ -663,5 +663,12 @@
     "date": "2026-12-16",
     "summary": "Deploy is not release: ship code dark behind a flag, evaluate it locally from cached rules with a safe default, roll out by sticky percentage (internal to 1% to 25% to 100%) while watching error and business metrics, kill it in seconds if it hurts, and delete the flag when the rollout ends \u2014 so shipping becomes a dial, not a cliff.",
     "skill": "feature-flags-progressive-delivery"
+  },
+  {
+    "slug": "2026-12-17-chaos-engineering",
+    "title": "Chaos engineering: breaking systems on purpose to prove resilience",
+    "date": "2026-12-17",
+    "summary": "Resilience is a claim until you test it: define steady state as measurable output, hypothesize it holds, inject one real-world fault at the smallest blast radius with an automatic abort, compare control vs experiment, fix what breaks \u2014 then automate the experiment so the proof stays true.",
+    "skill": "chaos-engineering"
   }
 ]

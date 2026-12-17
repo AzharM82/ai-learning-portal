@@ -1,0 +1,9 @@
+{
+  "id": "1a27fe7373ab2f83",
+  "labelIds": [
+    "SENT"
+  ],
+  "threadId": "1a27fe7373ab2f83"
+}
+Final sent message (supersedes the original request): {"from":null,"to":["reachazhar@hotmail.com"],"cc":["mazhar@microsoft.com"],"bcc":[],"subject":"Today's AI topic: Feature flags and progressive delivery: shipping without the big bang","body":"<p>Today's AI learning portal topic is live:</p><p><strong><a href=\"https://azharm82.github.io/ai-learning-portal/topics/2026-12-16-feature-flags-progressive-delivery.html\">Feature flags and progressive delivery: shipping without the big bang</a></strong></p><p>Deploy is not release. This lesson covers shipping code dark behind a named, owned flag with a safe default, sticky percentage rollouts (internal to 1% to 25% to 100%) gated on error, latency and business metrics, a tested kill switch for instant reversal, and deleting the flag at 100% so flag debt never compounds. For an AI/software engineer, this is how risky features, model changes and migrations ship frequently without big-bang launch risk.</p><p>The next topic arrives tomorrow.</p>","attachments":[],"user_edited":false}
+Sent to reachazhar@hotmail.com, mazhar@microsoft.com. Tell the user who it went to and the subject. Keep Gmail message, thread and draft IDs out of your reply unless the user asked for them.
