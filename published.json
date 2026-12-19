@@ -677,5 +677,12 @@
     "date": "2026-12-17",
     "summary": "A backup you have never restored is a hope, not a plan: set RPO (how much data you can lose, looking backwards) and RTO (how long you can be down, looking forwards) per workload with the business, pick the cheapest of the four strategies that meets both \u2014 backup and restore, pilot light, warm standby, active-active \u2014 keep point-in-time backups under every strategy because replication copies corruption too, automate failover and failback, and prove the numbers with restore drills.",
     "skill": "disaster-recovery"
+  },
+  {
+    "slug": "2026-12-19-backpressure-load-shedding-graceful-degradation",
+    "title": "Backpressure, load shedding, and graceful degradation: keeping systems alive under overload",
+    "date": "2026-12-19",
+    "summary": "Accepting every request is how a busy service serves no one: bound every queue by size and age, limit concurrency, tag criticality and shed lowest first, propagate deadlines, serve degraded answers before errors, and cap retries \u2014 so goodput stays on its plateau past capacity.",
+    "skill": "backpressure-load-shedding"
   }
 ]

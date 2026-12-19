@@ -1,0 +1,9 @@
+{
+  "id": "1a2850f68dbe7609",
+  "labelIds": [
+    "SENT"
+  ],
+  "threadId": "1a2850f68dbe7609"
+}
+Final sent message (supersedes the original request): {"from":null,"to":["reachazhar@hotmail.com"],"cc":["mazhar@microsoft.com"],"bcc":[],"subject":"Today's AI topic: Disaster recovery: RPO, RTO, and the four strategies that trade cost for speed","body":"<p>Today's AI learning portal topic is live:</p><p><strong><a href=\"https://azharm82.github.io/ai-learning-portal/topics/2026-12-17-disaster-recovery-rpo-rto.html\">Disaster recovery: RPO, RTO, and the four strategies that trade cost for speed</a></strong></p><p>A backup you have never restored is a hope, not a plan. This lesson covers setting RPO (how much data you can lose) and RTO (how long you can be down) per workload with the business, choosing the cheapest of the four strategies that meets both — backup and restore, pilot light, warm standby, active-active — and why point-in-time backups must sit under replication, which copies corruption as faithfully as good data. For an AI/software engineer, this is the discipline that turns recovery from improvisation during a regional outage into a drilled, timed, automated runbook — including the failback most plans forget.</p><p>The next topic arrives tomorrow.</p>","attachments":[],"user_edited":false}
+Sent to reachazhar@hotmail.com, mazhar@microsoft.com. Tell the user who it went to and the subject. Keep Gmail message, thread and draft IDs out of your reply unless the user asked for them.
