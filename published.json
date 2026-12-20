@@ -691,5 +691,54 @@
     "date": "2026-12-20",
     "summary": "A slow dependency holds your threads until unrelated features run out too: bound the wait with a per-dependency timeout from its p99.9, bound the resources with a bulkhead pool per dependency, and bound the traffic with a breaker that opens on failure rate, probes half-open, and fails fast into a fallback.",
     "skill": "circuit-breakers-bulkheads-timeouts"
+  },
+  {
+    "slug": "2026-12-20-in-your-own-words-intent-gate",
+    "title": "In Your Own Words: the intent gate before an agent writes code",
+    "date": "2026-12-20",
+    "summary": "Agents are capable; intent is the bottleneck. Before Copilot CLI edits a file, it restates goal, scope in/out, non-goals, and its verification plan in its own words, flags ambiguity, and stops \u2014 a 30-second gate that kills the most expensive agent failure: a perfectly executed PR for the wrong problem.",
+    "skill": "in-your-own-words"
+  },
+  {
+    "slug": "2026-12-20-ban-list-audit-learn-first",
+    "title": "Ban List Audit: eliminate agent slop by design \u2014 learn first, ban second",
+    "date": "2026-12-20",
+    "summary": "Patterns that need nuance turn into agent slop: mine your own review history, run a learn-first Phase 0 (baseline, hand-read hits, wrapper check, exit criteria \u2014 no ban is a valid outcome), build the wrapper, then enforce in the build with BannedApiAnalyzers, ESLint, or Azure Policy.",
+    "skill": "ban-list-audit"
+  },
+  {
+    "slug": "2026-12-20-comment-ban-no-narration",
+    "title": "Comment Ban: no narration as a substitute for doing it right",
+    "date": "2026-12-20",
+    "summary": "Agents used comments to justify not doing the work, so Tan's team cut 45,024 comments to 1,229. Learn first with a Phase 0, classify every comment keep-vs-delete, keep the honest 1% (why, constraints, /// API docs), and gate PR-added lines in CI against excuse vocabulary and untracked TODOs.",
+    "skill": "comment-ban"
+  },
+  {
+    "slug": "2026-12-20-dynamic-eval-harness",
+    "title": "Dynamic Eval Harness: learn from agent failures, don't just score them",
+    "date": "2026-12-20",
+    "summary": "Frozen eval sets give a score, not a diagnosis. Wrap them in Setup/Rule/Link layers (EnvHarness), log trajectories, hand-classify failures in Phase 0, let a designer loop in Copilot CLI generate variants aimed at one weakness \u2014 and count improvement only when it transfers back to the untouched frozen set.",
+    "skill": "dynamic-eval-harness"
+  },
+  {
+    "slug": "2026-12-20-feature-map-verification",
+    "title": "Feature maps and verification: the skill behind the PRs is checking, not the model",
+    "date": "2026-12-20",
+    "summary": "Tan shipped ~2,500 PRs in a month because her agents could check their own work against a feature map. Build the map and per-feature checks once with create-verification (human-approved), then run verify after every task: walk everything touched and downstream, report pass/fail per feature with evidence, and say 'unverified' out loud when a check cannot run.",
+    "skill": "feature-map-verification"
+  },
+  {
+    "slug": "2026-12-20-delusional-prompt",
+    "title": "The Delusional Prompt: aim 10x\u2013100x higher \u2014 with an invariant and a proof bar",
+    "date": "2026-12-20",
+    "summary": "A tame target gets a tame fix. Rewrite the prompt to aim 10x\u2013100x higher \u2014 but only after naming the tame ceiling, the measurable lever, the hard invariant that may never be broken, and the proof bar \u2014 then stop for review and hand off into the intent gate and verification chain.",
+    "skill": "delusional-prompt"
+  },
+  {
+    "slug": "2026-12-20-skills-over-degrees-ai-careers",
+    "title": "Skills over degrees: what actually gets an AI engineer hired",
+    "date": "2026-12-20",
+    "summary": "From @nemblagojevic's 'don't get a masters pt. 2': a degree is a claim about exposure, a shipped project is inspectable evidence. Weighed neutrally \u2014 price the opportunity cost, build job-shaped projects in public, use one or two aimed certifications as focused proof, and respect the doors that do hard-require a credential.",
+    "skill": "skills-over-degrees"
   }
 ]
