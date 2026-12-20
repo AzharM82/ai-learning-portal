@@ -1,0 +1,9 @@
+{
+  "id": "1a28f59cb636ca62",
+  "labelIds": [
+    "SENT"
+  ],
+  "threadId": "1a28f59cb636ca62"
+}
+Final sent message (supersedes the original request): {"from":null,"to":["reachazhar@hotmail.com"],"cc":["mazhar@microsoft.com"],"bcc":[],"subject":"Today's AI topic: Backpressure, load shedding, and graceful degradation: keeping systems alive under overload","body":"<p>Today's AI learning portal topic is live:</p><p><strong><a href=\"https://azharm82.github.io/ai-learning-portal/topics/2026-12-19-backpressure-load-shedding-graceful-degradation.html\">Backpressure, load shedding, and graceful degradation: keeping systems alive under overload</a></strong></p><p>Accepting every request is how a busy service serves no one. This lesson covers bounding every queue by size and age, limiting concurrency, tagging criticality and shedding the lowest first, propagating deadlines, serving degraded answers before errors, and capping retries — grounded in Google SRE Handling Overload, the Amazon Builders' Library load-shedding article, and AWS Well-Architected REL05. For an AI/software engineer, this is the overload discipline that keeps agent loops, inference services, and APIs producing goodput instead of collapsing into retry storms when traffic spikes.</p><p>The next topic arrives tomorrow.</p>","attachments":[],"user_edited":false}
+Sent to reachazhar@hotmail.com, mazhar@microsoft.com. Tell the user who it went to and the subject. Keep Gmail message, thread and draft IDs out of your reply unless the user asked for them.

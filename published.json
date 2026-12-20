@@ -684,5 +684,12 @@
     "date": "2026-12-19",
     "summary": "Accepting every request is how a busy service serves no one: bound every queue by size and age, limit concurrency, tag criticality and shed lowest first, propagate deadlines, serve degraded answers before errors, and cap retries \u2014 so goodput stays on its plateau past capacity.",
     "skill": "backpressure-load-shedding"
+  },
+  {
+    "slug": "2026-12-20-circuit-breakers-bulkheads-timeouts",
+    "title": "Circuit breakers, bulkheads, and timeouts: stopping cascades before they spread",
+    "date": "2026-12-20",
+    "summary": "A slow dependency holds your threads until unrelated features run out too: bound the wait with a per-dependency timeout from its p99.9, bound the resources with a bulkhead pool per dependency, and bound the traffic with a breaker that opens on failure rate, probes half-open, and fails fast into a fallback.",
+    "skill": "circuit-breakers-bulkheads-timeouts"
   }
 ]
