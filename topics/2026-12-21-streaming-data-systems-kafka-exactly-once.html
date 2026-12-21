@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Streaming data systems: Kafka, event pipelines, and exactly-once delivery &middot; AI Learning Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root { --ink: #14212b; --muted: #53636f; --paper: #f6f8f7; --white: #ffffff; --line: #cbd5d8; --navy: #163247; --navy-2: #21465e; --teal: #0b8174; --teal-soft: #dff2ee; --orange: #d66332; --orange-soft: #f8e4d8; --gold: #d8a524; --gold-soft: #f7edc8; --blue-soft: #e3eef4; --red: #b3402e; --red-soft: #f9e3de; --green: #1e7a3c; --green-soft: #e2f2e6; --shadow: 0 18px 45px rgba(20, 33, 43, .09); --radius: 18px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: linear-gradient(rgba(20,33,43,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(20,33,43,.035) 1px, transparent 1px), var(--paper); background-size: 28px 28px; font-family: "Source Sans 3", sans-serif; font-size: 17px; line-height: 1.58; }
+    .shell { width: min(960px, calc(100% - 40px)); margin: 0 auto; }
+    .portal-nav{position:sticky;top:0;z-index:50;background:rgba(22,50,71,.97);border-bottom:1px solid rgba(255,255,255,.12)}
+    .portal-nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;flex-wrap:wrap}
+    .portal-brand{color:#fff;text-decoration:none;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px}
+    .portal-brand span{color:var(--gold);font-weight:400}
+    .portal-links{display:flex;gap:18px;flex-wrap:wrap}
+    .portal-links a{color:#dbe7ee;text-decoration:none;font-size:14.5px}
+    .portal-links a:hover{color:#fff;text-decoration:underline}
+    .hero { padding: 56px 0 36px; }
+    .chapter-mark { display:inline-flex;align-items:center;gap:10px;color:var(--navy); font:600 12px/1.2 "IBM Plex Mono",monospace;letter-spacing:.09em;text-transform:uppercase;margin-bottom:18px; }
+    .chapter-mark::before { content:"";width:42px;height:3px;background:var(--orange); }
+    h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.02; letter-spacing:-.03em; margin:0 0 14px; }
+    .lede { color: var(--muted); font-size: clamp(18px,2vw,22px); max-width: 64ch; margin:0 0 8px; }
+    .date-line { font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted); }
+    section.block { margin: 44px 0; }
+    h2 { font-size: 26px; letter-spacing:-.02em; margin:0 0 6px; display:flex;align-items:center;gap:12px; }
+    h2 .num { font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:var(--white); background:var(--navy);border-radius:999px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center; }
+    .sub { color:var(--muted); margin:0 0 18px; max-width: 68ch; }
+    .skill-card { background:var(--navy);color:#eaf2f7;border-radius:var(--radius);padding:22px 24px; font-family:"IBM Plex Mono",monospace;font-size:14.5px;overflow-x:auto;box-shadow:var(--shadow); }
+    .skill-card .k { color:var(--gold); }
+    .idea { font-size:21px;line-height:1.5;border-left:4px solid var(--teal);padding:6px 0 6px 20px;max-width:62ch; }
+    .idea strong { color:var(--navy); }
+    .mechanics { display:grid;gap:14px; }
+    .mech { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px 20px; display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start; }
+    .mech .mnum { font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--teal); background:var(--teal-soft);border-radius:10px;width:44px;height:44px;display:flex;align-items:center;justify-content:center; }
+    .mech h3 { margin:0 0 6px;font-size:18px; }
+    .mech p { margin:0;color:var(--muted);font-size:15.5px; }
+    .mech code, .inline-code { font-family:"IBM Plex Mono",monospace;font-size:.88em;background:var(--blue-soft); padding:2px 7px;border-radius:6px;color:var(--navy); }
+    pre.code { background:#0f2233;color:#e8f1f5;border-radius:14px;padding:20px 22px;overflow-x:auto; font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.6;margin:0; }
+    pre.code .c { color:#8ba3b0; } pre.code .s { color:#ffd479; } pre.code .k { color:#7fd6c2; }
+    .fail { border-left:4px solid var(--orange); }
+    .fail h3 .fix { display:block;margin-top:8px;font-size:15px;font-weight:500;color:var(--green); }
+    .ref-list { display:grid;gap:12px; }
+    .ref { display:flex;gap:14px;align-items:flex-start;background:var(--white);border:1px solid var(--line); border-radius:14px;padding:16px 18px;text-decoration:none;color:inherit; }
+    .ref:hover { border-color:var(--teal); }
+    .ref .badge { flex:none;font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.06em; padding:5px 10px;border-radius:999px;text-transform:uppercase; }
+    .badge.doc { background:var(--blue-soft);color:var(--navy); }
+    .badge.vid { background:var(--orange-soft);color:var(--orange); }
+    .ref h3 { margin:0 0 4px;font-size:17px; }
+    .ref p { margin:0;color:var(--muted);font-size:14.5px; }
+    .prompt-block { background:#0f2233;border-radius:var(--radius);overflow:hidden;margin-bottom:18px;box-shadow:var(--shadow); }
+    .prompt-top { display:flex;justify-content:space-between;align-items:center;gap:12px; padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.12); }
+    .prompt-top strong { color:#fff;font-size:13px;letter-spacing:.06em;font-family:"IBM Plex Mono",monospace; }
+    .copy-btn { border:1px solid #6c8796;background:transparent;color:#fff;border-radius:6px;padding:7px 11px; cursor:pointer;font-weight:700;font-size:14px; }
+    .copy-btn:hover { background:rgba(255,255,255,.1); }
+    .copy-btn:focus-visible { outline:2px solid var(--gold);outline-offset:2px; }
+    .prompt-text { color:#e8f1f5;font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.65; padding:18px;white-space:pre-wrap;margin:0; }
+    .sr-only { position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0); }
+    .quiz-q { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px; }
+    .quiz-q .qq { font-weight:700;margin:0 0 12px;font-size:18px; }
+    .qopts { display:grid;gap:8px; }
+    .qopt { text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:10px; padding:12px 14px;cursor:pointer;font-size:15.5px;color:var(--ink); }
+    .qopt:hover:not(:disabled) { border-color:var(--navy); }
+    .qopt:disabled { cursor:default;opacity:.85; }
+    .qopt.correct { background:var(--green-soft);border-color:var(--green); }
+    .qopt.wrong { background:var(--red-soft);border-color:var(--red); }
+    .qexp { margin:12px 0 0;font-size:15px;color:var(--muted); }
+    .qexp strong.ok { color:var(--green); } .qexp strong.no { color:var(--red); }
+    #quiz-score { display:none;margin-top:8px;background:var(--navy);color:#fff;border-radius:14px; padding:20px 24px;font-size:19px; }
+    #quiz-score strong { color:var(--gold); }
+    .fgrid { display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px; }
+    .fcard { perspective:900px;cursor:pointer;min-height:170px; }
+    .fcard-inner { position:relative;width:100%;height:100%;min-height:170px;transform-style:preserve-3d;transition:transform .45s; }
+    .fcard.flipped .fcard-inner { transform:rotateY(180deg); }
+    .fface { position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden; border-radius:14px;padding:18px;display:flex;align-items:center;justify-content:center;text-align:center; border:1px solid var(--line);background:var(--white);box-shadow:var(--shadow);font-size:15.5px; }
+    .fface.front { font-weight:700;color:var(--navy); }
+    .fface.back { transform:rotateY(180deg);background:var(--teal-soft);color:var(--ink);font-size:14.5px; }
+    .fcard:focus-visible { outline:2px solid var(--teal);outline-offset:3px;border-radius:14px; }
+    .triggers { display:grid;gap:10px; }
+    .trigger { background:var(--gold-soft);border-radius:12px;padding:14px 18px;font-size:16px; }
+    .trigger strong { color:var(--navy); }
+    .back-link { display:inline-block;margin:8px 0 60px;font-weight:600;color:var(--teal);text-decoration:none;font-size:17px; }
+    .back-link:hover { text-decoration:underline; }
+    .fig { background:var(--white);border:1px solid var(--line);border-radius:var(--radius); padding:12px;box-shadow:var(--shadow);overflow-x:auto; }
+    .fig svg { display:block;width:100%;height:auto; }
+    @media (prefers-reduced-motion: reduce) { .fcard-inner{transition:none;} }
+  </style></head><body>
+<nav class="portal-nav"><div class="shell portal-nav-inner"><a class="portal-brand" href="../index.html">AI Engineering <span>· Learning Portal</span></a><div class="portal-links"><a href="../index.html#daily-topics">Daily topics</a><a href="../cert/index.html">Certifications</a><a href="../index.html#loop">Loop</a><a href="../index.html#graph">Graph</a><a href="../index.html#harness">Harness</a></div></div></nav>
+
+<div class="shell"><header class="hero"><div class="chapter-mark">Daily topic · Streaming data systems</div><h1>Streaming data systems: Kafka, event pipelines, and exactly-once delivery</h1><p class="lede">A queue deletes on delivery; a log keeps the record. Kafka is that log at scale — partitioned, replicated, replayable — and exactly-once is not magic delivery, it is at-least-once plus dedup, transactions, and read_committed, scoped strictly inside Kafka.</p><p class="date-line">2026-12-21 &middot; Streaming data systems</p></header>
+<section class="block"><h2><span class="num">01</span> The skill card</h2><p class="sub">Every topic on this portal is designed like a Codex skill: a name, a trigger, and concrete steps.</p><div class="skill-card"><pre style="margin:0">---
+<span class="k">name:</span> streaming-data-systems-kafka
+<span class="k">description:</span> Reach for this when events must survive, replay, and scale:
+  model them as a partitioned log in Kafka, key for per-key order,
+  commit offsets only after processing, and use idempotent producers
+  + transactions + read_committed for exactly-once inside Kafka.
+---</pre></div></section>
+<section class="block"><h2><span class="num">02</span> The one-idea version</h2><p class="idea"><strong>Kafka is a durable, partitioned commit log, not a queue: producers append records to topics, partitions give order and parallelism, and consumers track their own offset — so reading never deletes.</strong> Exactly-once semantics means the <em>effect</em> happens once: deliver at-least-once, deduplicate producer retries, commit output and input offsets in one transaction, and let downstream read only committed records. Outside Kafka, you must supply your own idempotency.</p></section>
+<section class="block"><h2><span class="num">03</span> The picture: a read-process-write transaction</h2><p class="sub">Input, output, and offset move together — or none of them move.</p><div class="fig"><svg viewBox="0 0 960 320" role="img" aria-label="Diagram: producer to Kafka topic partitions, consumer group, transactional read-process-write to output topic" style="width:100%;height:auto">
+<rect x="30" y="110" width="170" height="90" rx="14" fill="#e3eef4" stroke="#163247" stroke-width="2"/><text x="115" y="145" text-anchor="middle" font-family="IBM Plex Mono" font-size="16" fill="#163247">PRODUCER</text><text x="115" y="170" text-anchor="middle" font-size="12" fill="#53636f">idempotent, keyed</text>
+<rect x="290" y="60" width="240" height="60" rx="10" fill="#dff2ee" stroke="#0b8174" stroke-width="2"/><text x="410" y="95" text-anchor="middle" font-size="13" fill="#163247">topic: orders · partition 0</text>
+<rect x="290" y="140" width="240" height="60" rx="10" fill="#dff2ee" stroke="#0b8174" stroke-width="2"/><text x="410" y="175" text-anchor="middle" font-size="13" fill="#163247">topic: orders · partition 1</text>
+<rect x="290" y="220" width="240" height="60" rx="10" fill="#dff2ee" stroke="#0b8174" stroke-width="2"/><text x="410" y="255" text-anchor="middle" font-size="13" fill="#163247">topic: orders · partition 2</text>
+<rect x="620" y="110" width="170" height="90" rx="14" fill="#f7edc8" stroke="#d8a524" stroke-width="2"/><text x="705" y="145" text-anchor="middle" font-family="IBM Plex Mono" font-size="15" fill="#163247">PROCESSOR</text><text x="705" y="170" text-anchor="middle" font-size="12" fill="#53636f">txn: output + offsets</text>
+<rect x="830" y="110" width="110" height="90" rx="14" fill="#f8e4d8" stroke="#d66332" stroke-width="2"/><text x="885" y="145" text-anchor="middle" font-family="IBM Plex Mono" font-size="14" fill="#163247">OUTPUT</text><text x="885" y="170" text-anchor="middle" font-size="12" fill="#53636f">read_committed</text>
+<path d="M200 155 L290 155" stroke="#163247" stroke-width="2" marker-end="url(#a)"/><path d="M530 155 L620 155" stroke="#163247" stroke-width="2" marker-end="url(#a)"/><path d="M790 155 L830 155" stroke="#163247" stroke-width="2" marker-end="url(#a)"/>
+<text x="480" y="305" text-anchor="middle" font-size="12" fill="#0b8174">commit marker → output visible + offset advances · abort → neither happens</text>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#163247"/></marker></defs>
+</svg></div></section>
+<section class="block"><h2><span class="num">04</span> How it works</h2><p class="sub">Seven mechanics. Imperative, in pipeline order.</p><div class="mechanics">
+<div class="mech"><div class="mnum">1</div><div><h3>Model events as an append-only log in topics</h3><p>Publish immutable facts — <code>OrderPlaced</code>, not commands — to a named topic. Retain by time or size, replay from any offset, and let many independent consumer groups read the same stream at their own pace. Deleting on read is a queue; Kafka deliberately does not do that.</p></div></div>
+<div class="mech"><div class="mnum">2</div><div><h3>Partition by key, and accept that order is per-partition only</h3><p>The producer hashes the record key to a partition, so all records for one key stay in order. Partition count is your parallelism ceiling: one partition can be read by only one consumer in a group at a time. Choose a key with enough distinct values to spread load, never a low-cardinality or null key by accident.</p></div></div>
+<div class="mech"><div class="mnum">3</div><div><h3>Replicate and require acks that match your durability promise</h3><p>Use replication factor 3, <code>min.insync.replicas=2</code>, and <code>acks=all</code> for durable pipelines, so a record is committed only when in-sync replicas hold it. Weaker acks trade durability for latency — name that trade explicitly per topic, do not inherit it silently.</p></div></div>
+<div class="mech"><div class="mnum">4</div><div><h3>Commit offsets after processing, never before</h3><p>Disable auto-commit in processing code. Process the record, then commit its offset: that is at-least-once — a crash before commit replays the record, a crash before processing loses nothing. Committing first gives at-most-once and silent loss. Design handlers to survive replay.</p></div></div>
+<div class="mech"><div class="mnum">5</div><div><h3>Turn on the idempotent producer to kill retry duplicates</h3><p>With <code>enable.idempotence=true</code> (default since Kafka 3.0), the broker assigns a producer ID and each batch carries a per-partition sequence number; a retried batch the broker already saw is acknowledged but not appended again. This covers one producer session and one partition — not a restarted app re-sending the same business event.</p></div></div>
+<div class="mech"><div class="mnum">6</div><div><h3>Wrap read-process-write in a transaction</h3><p>Give the processor a stable <code>transactional.id</code>, call <code>initTransactions()</code> (which fences any zombie predecessor by bumping its epoch), then per batch: begin, produce outputs, <code>sendOffsetsToTransaction</code>, and commit. Output and input offset become visible together, or the transaction aborts and neither does. In Kafka Streams, set <code>processing.guarantee=exactly_once_v2</code> and Streams wires this for you.</p></div></div>
+<div class="mech"><div class="mnum">7</div><div><h3>Read committed downstream, and make external sinks idempotent</h3><p>Set downstream consumers to <code>isolation.level=read_committed</code> so aborted transactions are invisible; the default <code>read_uncommitted</code> breaks the guarantee. At the Kafka boundary the transaction ends: a database write, email, or API call needs its own dedup — an upsert by event ID, a unique constraint, or a transactional outbox.</p></div></div>
+</div></section>
+<section class="block"><h2><span class="num">05</span> Code sketch</h2><p class="sub">A Python sketch of the shapes: idempotent produce, process-then-commit, and a dedup sink. Real transactional code uses the Java/Streams APIs or a transactional client.</p><pre class="code"><span class="c"># pipeline.py — at-least-once + idempotent effect (the practical core of EOS)</span>
+<span class="k">from</span> confluent_kafka <span class="k">import</span> Producer, Consumer
+
+producer = Producer({
+    <span class="s">"bootstrap.servers"</span>: <span class="s">"localhost:9092"</span>,
+    <span class="s">"enable.idempotence"</span>: True,   <span class="c"># PID + sequence per partition</span>
+    <span class="s">"acks"</span>: <span class="s">"all"</span>,
+})
+consumer = Consumer({
+    <span class="s">"bootstrap.servers"</span>: <span class="s">"localhost:9092"</span>,
+    <span class="s">"group.id"</span>: <span class="s">"ledger-processor"</span>,
+    <span class="s">"enable.auto.commit"</span>: False,  <span class="c"># commit only after processing</span>
+    <span class="s">"isolation.level"</span>: <span class="s">"read_committed"</span>,
+})
+consumer.subscribe([<span class="s">"orders"</span>])
+seen = set()  <span class="c"># in production: a unique constraint / dedup table in the sink</span>
+
+<span class="k">while</span> True:
+    msg = consumer.poll(1.0)
+    <span class="k">if</span> msg <span class="k">is</span> None <span class="k">or</span> msg.error(): <span class="k">continue</span>
+    event = parse(msg.value())          <span class="c"># key = order_id, for per-order order</span>
+    <span class="k">if</span> event.id <span class="k">not in</span> seen:        <span class="c"># replay is harmless</span>
+        producer.produce(<span class="s">"ledger-entries"</span>, key=event.order_id, value=to_entry(event))
+        producer.flush()
+        seen.add(event.id)
+    consumer.commit(msg)                <span class="c"># offset advances only after the effect</span>
+</pre></section>
+<section class="block"><h2><span class="num">06</span> Failure modes</h2><p class="sub">Five ways streaming pipelines fail in practice — each with its fix.</p><div class="mechanics">
+<div class="mech fail"><div class="mnum">!</div><div><h3>Committing the offset before processing<span class="fix">Fix: Process first, commit after. Accept replay and make the handler idempotent — never trade replay for silent loss.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Expecting global order across partitions<span class="fix">Fix: Order is per-partition only. Key by the entity whose order matters (order_id, account_id) and design cross-key logic to tolerate interleaving.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Claiming exactly-once into an external system<span class="fix">Fix: Kafka transactions stop at Kafka. Give the sink a unique event ID with an upsert/unique constraint, or use an outbox / exactly-once Connect sink.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Downstream reading with read_uncommitted<span class="fix">Fix: Set isolation.level=read_committed on every consumer of transactional output, or aborted records leak into results.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Poison record blocking a partition forever<span class="fix">Fix: Bound retries with backoff, then route the record to a dead-letter topic with its headers and offset, alert on it, and keep the partition moving.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Too few partitions, then a hot key<span class="fix">Fix: Size partitions for peak parallelism up front (increasing them changes key-to-partition mapping), monitor per-partition lag, and split or salt a genuinely hot key deliberately.</span></h3></div></div>
+</div></section>
+<section class="block"><h2><span class="num">07</span> Go deeper</h2><p class="sub">Verified references — every link opened and checked before publishing.</p><div class="ref-list">
+<a class="ref" href="https://kafka.apache.org/38/design/design/"><span class="badge doc">Doc</span><span><h3>Apache Kafka — Design documentation (Message Delivery Semantics)</h3><p>Why this one: the primary source — the log design, idempotent producer, transactions, and exactly-once in Streams, including the read_committed vs read_uncommitted distinction.</p></span></a>
+<a class="ref" href="https://docs.confluent.io/kafka/design/delivery-semantics.html"><span class="badge doc">Doc</span><span><h3>Confluent — Kafka Message Delivery Guarantees</h3><p>Why this one: the clearest producer- and consumer-side walk through at-most-once, at-least-once, and exactly-once, and what each setting actually commits you to.</p></span></a>
+<a class="ref" href="https://docs.confluent.io/platform/7.5/streams/concepts.html"><span class="badge doc">Doc</span><span><h3>Confluent — Kafka Streams Basics: processing guarantees</h3><p>Why this one: how Streams builds on topics and partitions, stream-table duality, and enabling exactly-once with processing.guarantee=exactly_once_v2.</p></span></a>
+<a class="ref" href="https://www.youtube.com/watch?v=KboJPcUG5yA"><span class="badge vid">Video</span><span><h3>Apache Kafka Explained: From Zero to Internals — Runtime Ethos (YouTube)</h3><p>Why this one: zero to internals for Kafka 4.x — partitions, replication, ISR and acks, offsets and delivery guarantees, with the cheat sheet: commit after processing is at-least-once, transactions are exactly-once.</p></span></a>
+<a class="ref" href="https://www.youtube.com/watch?v=Cz8niqz3mmk"><span class="badge vid">Video</span><span><h3>Spring Boot + Kafka Complete: Retries, DLT, Transactions (YouTube)</h3><p>Why this one: the failure catalogue in code — duplicates and idempotent consumers, dead-letter topics, poison pills, and transactions with commit vs abort and read_committed.</p></span></a>
+</div></section>
+<section class="block"><h2><span class="num">08</span> Sample prompts</h2><p class="sub">Copy one into your AI assistant and apply it to your own work.</p><p id="live-status" class="sr-only" role="status"></p>
+<div class="prompt-block"><div class="prompt-top"><strong>DESIGN MY KAFKA PIPELINE</strong><button class="copy-btn" data-copy="p1">Copy</button></div><p class="prompt-text" id="p1">Design a Kafka pipeline for this workload: [describe events, volume, consumers]. Specify: topics, partition count and the key for each topic (with the ordering it guarantees), replication and acks/min.insync.replicas, consumer groups, and offset-commit strategy. Name the delivery guarantee each choice gives and where it stops.</p></div>
+<div class="prompt-block"><div class="prompt-top"><strong>AUDIT MY EXACTLY-ONCE CLAIM</strong><button class="copy-btn" data-copy="p2">Copy</button></div><p class="prompt-text" id="p2">Here is my Kafka pipeline config and processing code: [paste]. Audit the exactly-once claim end to end: is the producer idempotent, are output and offsets committed in one transaction with a stable transactional.id, do downstream consumers use read_committed, and what happens at every external sink? List each gap with the exact duplicate or loss it allows.</p></div>
+<div class="prompt-block"><div class="prompt-top"><strong>MAKE THIS CONSUMER SAFE TO REPLAY</strong><button class="copy-btn" data-copy="p3">Copy</button></div><p class="prompt-text" id="p3">Rewrite this consumer so it is safe under at-least-once delivery: [paste code]. Requirements: disable auto-commit, commit only after successful processing, make the sink write idempotent (upsert by event ID or a dedup table), bound retries with backoff, route poison records to a dead-letter topic with original headers, and emit lag and DLQ metrics. Show the changed code and a crash-at-each-step walkthrough.</p></div>
+</section>
+<section class="block"><h2><span class="num">09</span> Quiz</h2><p class="sub">Five questions. Click an answer — you get the explanation right away.</p><div id="quiz">
+<div class="quiz-q" data-answer="1"><p class="qq">1. A consumer crashes after processing a record but before committing its offset. On restart, what happens — and what is that guarantee called?</p><div class="qopts"><button class="qopt" data-i="0">The record is lost; at-most-once</button><button class="qopt" data-i="1">The record is redelivered and processed again; at-least-once — so the handler must be idempotent</button><button class="qopt" data-i="2">Kafka deletes the record automatically</button><button class="qopt" data-i="3">Nothing — offsets are irrelevant after a crash</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="2"><p class="qq">2. What does the idempotent producer actually prevent?</p><div class="qopts"><button class="qopt" data-i="0">All duplicates from any source, forever</button><button class="qopt" data-i="1">Consumer rebalancing</button><button class="qopt" data-i="2">Duplicate log entries from that producer's own retries, via producer ID + per-partition sequence numbers</button><button class="qopt" data-i="3">Records arriving out of order across partitions</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="1"><p class="qq">3. In a transactional read-process-write job, what does sendOffsetsToTransaction buy you?</p><div class="qopts"><button class="qopt" data-i="0">Faster commits</button><button class="qopt" data-i="1">Output records and the input offset commit atomically — both become visible, or neither does on abort</button><button class="qopt" data-i="2">Offsets are stored in the database instead</button><button class="qopt" data-i="3">Consumers never need to commit again</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="2"><p class="qq">4. Your pipeline writes its result to a Postgres table. Does Kafka exactly-once cover that write?</p><div class="qopts"><button class="qopt" data-i="0">Yes — transactions cover every downstream system</button><button class="qopt" data-i="1">Yes, if the producer is idempotent</button><button class="qopt" data-i="2">No — the transaction ends at Kafka; the sink needs its own idempotency (upsert by event ID, unique constraint, or outbox)</button><button class="qopt" data-i="3">No writes to databases are ever allowed</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="0"><p class="qq">5. A topic has 4 partitions. What is the maximum useful parallelism for one consumer group, and what ordering is guaranteed?</p><div class="qopts"><button class="qopt" data-i="0">4 consumers in parallel; order is guaranteed within each partition, not across partitions</button><button class="qopt" data-i="1">Unlimited consumers; global order across the topic</button><button class="qopt" data-i="2">1 consumer; order across all partitions</button><button class="qopt" data-i="3">4 consumers; no ordering at all</button></div><p class="qexp" hidden></p></div>
+</div><div id="quiz-score"></div></section>
+<section class="block"><h2><span class="num">10</span> Flashcards</h2><p class="sub">Click a card (or focus it and press Enter / Space) to flip it.</p><div class="fgrid">
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Topic and partition</div><div class="fface back">A topic is a named stream; a partition is one ordered, append-only log slice of it. Partitions give scale and parallelism; order is guaranteed only inside a partition.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Offset</div><div class="fface back">A record's sequential position in a partition, and a consumer group's saved reading position. Committing an offset says: everything up to here is done.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Consumer group</div><div class="fface back">Consumers that share a topic's partitions — each partition goes to exactly one member, so group size is capped by partition count, and each group reads independently.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">At-least-once</div><div class="fface back">Never lost, may be redelivered. You get it by processing first and committing the offset after — and you pay for it with idempotent handlers.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Idempotent producer</div><div class="fface back">enable.idempotence=true: the broker assigns a producer ID and tracks per-partition sequence numbers, so a retried batch is acknowledged but not appended twice.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Transactional.id and zombie fencing</div><div class="fface back">A stable ID for a transactional producer across restarts. initTransactions() bumps its epoch, fencing any still-running old instance (a zombie) so its writes are rejected.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">read_committed</div><div class="fface back">Consumer isolation level that returns only records from committed transactions (up to the last stable offset). The default, read_uncommitted, also returns aborted records and breaks EOS.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Exactly-once semantics (EOS)</div><div class="fface back">Inside Kafka: idempotent producer + transactions (output + offsets atomic) + read_committed. In Streams: processing.guarantee=exactly_once_v2. It does not cover external side effects.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Dead-letter topic</div><div class="fface back">Where a record that repeatedly fails processing is routed — with its key, headers, and original offset — so one poison record cannot block a partition forever.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Transactional outbox</div><div class="fface back">Write the event to an outbox table in the same database transaction as the state change, then relay it to Kafka — bridging exactly-once across the database/Kafka boundary.</div></div></div>
+</div></section>
+<section class="block"><h2><span class="num">11</span> Reach for this when&hellip;</h2><div class="triggers"><div class="trigger"><strong>Services must react to facts without calling each other</strong> — publish the event once to a topic and let every interested system subscribe, replay, and catch up at its own pace.</div><div class="trigger"><strong>A pipeline feeds money, inventory, or billing and duplicates would double-count</strong> — idempotent producers, transactions, read_committed, and idempotent sinks are the price of a defensible count.</div><div class="trigger"><strong>You need to reprocess history or add a new consumer of old events</strong> — a retained log replays; a queue that deleted on delivery cannot.</div></div><p style="margin-top:28px"><a class="back-link" href="../index.html#daily-topics">&larr; Back to all daily topics</a></p></section>
+</div>
+<script>
+const status=document.getElementById('live-status');
+document.querySelectorAll('.copy-btn').forEach(b=>{b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.copy);try{await navigator.clipboard.writeText(t.innerText);const o=b.textContent;b.textContent='Copied';status.textContent='Prompt copied.';setTimeout(()=>b.textContent=o,1600);}catch{const r=document.createRange();r.selectNodeContents(t);const s=window.getSelection();s.removeAllRanges();s.addRange(r);status.textContent='Prompt selected.';}});});
+const explanations=[["Committing before processing would lose it — here the offset never moved, so loss is not the outcome.","Correct. No commit means redelivery: at-least-once. The second processing must be harmless, which is why handlers and sinks are idempotent.","Reading never deletes in Kafka; retention, not consumption, removes records.","The uncommitted offset is exactly what the new consumer resumes from."],["Idempotence is scoped to one producer session and partition; app-level re-sends still duplicate.","Rebalancing is a consumer-group mechanism, unrelated to producer retries.","Correct. PID + sequence number per partition lets the broker drop a retry it has already appended.","Ordering across partitions was never promised; the key controls per-partition order."],["Speed is not the point; atomicity is.","Correct. Offsets ride inside the transaction, so a crash or abort replays the input and hides the output — together.","Offsets remain Kafka records; that is precisely what makes the atomic commit possible.","Consumers still commit — through the transaction instead of a separate commit."],["Transactions are a Kafka protocol; Postgres never joined it.","Producer idempotence dedups log appends, not database writes.","Correct. EOS stops at the Kafka boundary. External effects need dedup keys, upserts, unique constraints, or an outbox.","Database sinks are normal — they just need their own idempotency design."],["Correct. One partition, one consumer per group at a time — and order only within that partition.","Parallelism is capped by partitions, and there is no cross-partition order.","One consumer can read all 4 partitions; the cap is 4, not 1.","Per-partition order is Kafka's core guarantee when records are keyed consistently."]];
+const questions=[...document.querySelectorAll('.quiz-q')];let score=0,answered=0;
+questions.forEach((q,qi)=>{const correct=parseInt(q.dataset.answer,10);const exp=q.querySelector('.qexp');q.querySelectorAll('.qopt').forEach(btn=>{btn.addEventListener('click',()=>{if(q.dataset.done)return;q.dataset.done="1";const chosen=parseInt(btn.dataset.i,10);const ok=chosen===correct;q.querySelectorAll('.qopt').forEach(x=>{x.disabled=true;if(parseInt(x.dataset.i,10)===correct)x.classList.add('correct');});if(!ok)btn.classList.add('wrong');else score++;answered++;exp.hidden=false;exp.innerHTML=ok?"<strong class=\"ok\">Correct.</strong> "+explanations[qi][chosen]:"<strong class=\"no\">Not quite.</strong> "+explanations[qi][chosen];if(answered===questions.length){const box=document.getElementById('quiz-score');box.style.display="block";box.innerHTML="You scored <strong>"+score+" / "+questions.length+"</strong>."+(score===questions.length?" Clean sweep — log, key, commit after processing, and dedup at the boundary.":score>=3?" Solid — re-read the mechanic you missed.":" Worth a re-read of sections 04 and 06 before your next pipeline review.");}});});});
+document.querySelectorAll('.fcard').forEach(c=>{const f=()=>c.classList.toggle('flipped');c.addEventListener('click',f);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f();}});});
+</script></body></html>

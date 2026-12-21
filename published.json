@@ -740,5 +740,12 @@
     "date": "2026-12-20",
     "summary": "From @nemblagojevic's 'don't get a masters pt. 2': a degree is a claim about exposure, a shipped project is inspectable evidence. Weighed neutrally \u2014 price the opportunity cost, build job-shaped projects in public, use one or two aimed certifications as focused proof, and respect the doors that do hard-require a credential.",
     "skill": "skills-over-degrees"
+  },
+  {
+    "slug": "2026-12-21-streaming-data-systems-kafka-exactly-once",
+    "title": "Streaming data systems: Kafka, event pipelines, and exactly-once delivery",
+    "date": "2026-12-21",
+    "summary": "Kafka is a partitioned, replicated log, not a queue: key for per-partition order, commit offsets only after processing, and build exactly-once inside Kafka from an idempotent producer, transactions that commit output and offsets together, and read_committed consumers \u2014 with your own idempotency at every external sink.",
+    "skill": "streaming-data-systems-kafka"
   }
 ]

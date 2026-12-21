@@ -1,0 +1,9 @@
+{
+  "id": "1a29222c659b8683",
+  "labelIds": [
+    "SENT"
+  ],
+  "threadId": "1a29222c659b8683"
+}
+Final sent message (supersedes the original request): {"from":null,"to":["reachazhar@hotmail.com"],"cc":["mazhar@microsoft.com"],"bcc":[],"subject":"Today's AI topic: Circuit breakers, bulkheads, and timeouts: stopping cascades before they spread","body":"<p>Today's AI learning portal topic is live:</p><p><strong><a href=\"https://azharm82.github.io/ai-learning-portal/topics/2026-12-20-circuit-breakers-bulkheads-timeouts.html\">Circuit breakers, bulkheads, and timeouts: stopping cascades before they spread</a></strong></p><p>A slow dependency does not stay in one place — it holds threads and connections until unrelated features run out too. This lesson covers setting a per-dependency timeout from measured p99.9 latency, giving each dependency its own bulkhead pool, and wrapping calls in a breaker that opens on failure rate, probes half-open, and fails fast into a fallback — grounded in the Microsoft Azure Circuit Breaker and Bulkhead patterns and the Amazon Builders' Library article on timeouts, retries, and backoff with jitter. For an AI/software engineer, this is how an outage at a model provider, payment service, or partner API stays their outage, not yours.</p><p>The next topic arrives tomorrow.</p>","attachments":[],"user_edited":false}
+Sent to reachazhar@hotmail.com, mazhar@microsoft.com. Tell the user who it went to and the subject. Keep Gmail message, thread and draft IDs out of your reply unless the user asked for them.
