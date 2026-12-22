@@ -1,0 +1,9 @@
+{
+  "id": "1a29ecbbeece8ce7",
+  "labelIds": [
+    "SENT"
+  ],
+  "threadId": "1a29ecbbeece8ce7"
+}
+Final sent message (supersedes the original request): {"from":null,"to":["reachazhar@hotmail.com"],"cc":["mazhar@microsoft.com"],"bcc":[],"subject":"Today's AI topic: Fine-tuning and post-training: SFT, RLHF, and preference data","body":"<html><body style=\"font-family:Arial,sans-serif;color:#14212b;line-height:1.5\">\n<h2 style=\"color:#163247\">Today's AI topic: <a href=\"https://azharm82.github.io/ai-learning-portal/topics/2026-12-22-fine-tuning-post-training-sft-rlhf-preference-data.html\">Fine-tuning and post-training: SFT, RLHF, and preference data</a></h2>\n<p>Pretraining teaches a model to continue text; post-training is what turns it into an assistant you can actually ship. This lesson separates the two jobs cleanly: SFT imitates demonstrations to lock in format and task behaviour, while preference data — chosen vs rejected answers to the same prompt — teaches judgement, via a reward model plus PPO in RLHF or a direct margin loss in DPO.</p>\n<p>For an AI/software engineer it matters because most model-behaviour bugs are stage bugs: trying to fix a preference problem with more SFT data, or trusting training reward instead of held-out human eval. The page includes the TRL code shape for both stages, five failure modes (reward hacking, likelihood displacement, length bias, forgetting, over-refusal), a quiz, and flashcards.</p>\n<p style=\"color:#53636f\">The next topic arrives tomorrow.</p>\n</body></html>","attachments":[],"user_edited":false}
+Sent to reachazhar@hotmail.com, mazhar@microsoft.com. Tell the user who it went to and the subject. Keep Gmail message, thread and draft IDs out of your reply unless the user asked for them.
