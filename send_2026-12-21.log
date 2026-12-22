@@ -1,0 +1,9 @@
+{
+  "id": "1a299a5dcf4e78cc",
+  "labelIds": [
+    "SENT"
+  ],
+  "threadId": "1a299a5dcf4e78cc"
+}
+Final sent message (supersedes the original request): {"from":null,"to":["reachazhar@hotmail.com"],"cc":["mazhar@microsoft.com"],"bcc":[],"subject":"Today's AI topic: Streaming data systems: Kafka, event pipelines, and exactly-once delivery","body":"<p>Today's AI learning portal topic is live:</p><p><strong><a href=\"https://azharm82.github.io/ai-learning-portal/topics/2026-12-21-streaming-data-systems-kafka-exactly-once.html\">Streaming data systems: Kafka, event pipelines, and exactly-once delivery</a></strong></p><p>Kafka underpins the event pipelines behind pricing, procurement, and AI systems — and its exactly-once promise is widely misunderstood. This lesson separates the real guarantee (idempotent producer + transactions + read_committed, inside Kafka only) from the myth, and shows why every external sink still needs its own idempotency. That distinction is exactly what keeps event-driven systems from double-counting money, inventory, or usage.</p><p>The next topic arrives tomorrow.</p>","attachments":[],"user_edited":false}
+Sent to reachazhar@hotmail.com, mazhar@microsoft.com. Tell the user who it went to and the subject. Keep Gmail message, thread and draft IDs out of your reply unless the user asked for them.

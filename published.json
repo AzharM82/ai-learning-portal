@@ -747,5 +747,12 @@
     "date": "2026-12-21",
     "summary": "Kafka is a partitioned, replicated log, not a queue: key for per-partition order, commit offsets only after processing, and build exactly-once inside Kafka from an idempotent producer, transactions that commit output and offsets together, and read_committed consumers \u2014 with your own idempotency at every external sink.",
     "skill": "streaming-data-systems-kafka"
+  },
+  {
+    "slug": "2026-12-22-fine-tuning-post-training-sft-rlhf-preference-data",
+    "title": "Fine-tuning and post-training: SFT, RLHF, and preference data",
+    "date": "2026-12-22",
+    "summary": "Pretraining teaches a model to continue text; post-training teaches it to be an assistant: SFT on demonstrations for format and task, preference data as chosen/rejected pairs, then RLHF (reward model + PPO under a KL leash) or DPO (direct margin loss against a frozen reference) \u2014 gated by held-out human eval, never by training reward.",
+    "skill": "fine-tuning-post-training"
   }
 ]
