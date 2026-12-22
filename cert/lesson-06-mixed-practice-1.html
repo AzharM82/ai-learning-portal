@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 6 — Mixed practice 1: Plan &amp; Manage + Generative AI / RAG &middot; AI-103 &middot; AI Learning Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root { --ink: #14212b; --muted: #53636f; --paper: #f6f8f7; --white: #ffffff; --line: #cbd5d8; --navy: #163247; --navy-2: #21465e; --teal: #0b8174; --teal-soft: #dff2ee; --orange: #d66332; --orange-soft: #f8e4d8; --gold: #d8a524; --gold-soft: #f7edc8; --blue-soft: #e3eef4; --shadow: 0 18px 45px rgba(20, 33, 43, .09); --radius: 18px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: linear-gradient(rgba(20,33,43,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(20,33,43,.035) 1px, transparent 1px), var(--paper); background-size: 28px 28px; font-family: "Source Sans 3", sans-serif; font-size: 17px; line-height: 1.58; }
+    .shell { width: min(960px, calc(100% - 40px)); margin: 0 auto; }
+    .portal-nav{position:sticky;top:0;z-index:50;background:rgba(22,50,71,.97);border-bottom:1px solid rgba(255,255,255,.12)}
+    .portal-nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;flex-wrap:wrap}
+    .portal-brand{color:#fff;text-decoration:none;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px}
+    .portal-brand span{color:var(--gold);font-weight:400}
+    .portal-links{display:flex;gap:18px;flex-wrap:wrap}
+    .portal-links a{color:#dbe7ee;text-decoration:none;font-size:14.5px}
+    .portal-links a:hover{color:#fff;text-decoration:underline}
+    .hero { padding: 56px 0 36px; }
+    .chapter-mark { display:inline-flex;align-items:center;gap:10px;color:var(--navy); font:600 12px/1.2 "IBM Plex Mono",monospace;letter-spacing:.09em;text-transform:uppercase;margin-bottom:18px; }
+    .chapter-mark::before { content:"";width:42px;height:3px;background:var(--orange); }
+    h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.02; letter-spacing:-.03em; margin:0 0 14px; }
+    .lede { color: var(--muted); font-size: clamp(18px,2vw,22px); max-width: 64ch; margin:0 0 8px; }
+    .date-line { font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted); }
+    section.block { margin: 44px 0; }
+    h2 { font-size: 26px; letter-spacing:-.02em; margin:0 0 6px; display:flex;align-items:center;gap:12px; }
+    h2 .num { font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:var(--white); background:var(--navy);border-radius:999px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center; }
+    .sub { color:var(--muted); margin:0 0 18px; max-width: 68ch; }
+    .idea { font-size:21px;line-height:1.5;border-left:4px solid var(--teal);padding:6px 0 6px 20px;max-width:62ch; }
+    .idea strong { color:var(--navy); }
+    .mechanics { display:grid;gap:14px; }
+    .mech { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px 20px; }
+    .mech h3 { margin:0 0 6px;font-size:18px; }
+    .mech p { margin:0;color:var(--muted);font-size:15.5px; }
+    ul.tight { margin:0 0 18px;padding-left:20px;color:var(--muted); }
+    ul.tight li { margin-bottom:8px; }
+    table.traps { width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15.5px; }
+    table.traps th, table.traps td { text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top; }
+    table.traps th { background:var(--navy);color:#fff;font-weight:700; }
+    table.traps tr:last-child td { border-bottom:none; }
+    table.traps td:first-child { font-weight:600;color:var(--navy); }
+    details { border-top: 1px solid var(--line); }
+    details:last-child { border-bottom: 1px solid var(--line); }
+    summary { cursor: pointer; list-style: none; padding: 18px 4px; font-weight: 700; font-size: 18px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; float: right; color: var(--orange); font-family: "IBM Plex Mono"; }
+    details[open] summary::after { content: "−"; }
+    details p { max-width: 850px; color: var(--muted); padding: 0 4px 18px; margin-bottom: 0; }
+    .quiz-q { margin:0 0 6px; }
+    .quiz-q .qq { font-weight:700;font-size:17px;margin:0 0 4px; }
+    .back-link { display:inline-block;margin:8px 0 60px;font-weight:600;color:var(--teal);text-decoration:none;font-size:17px; }
+    .back-link:hover { text-decoration:underline; }
+  </style></head><body><nav class="portal-nav"><div class="shell portal-nav-inner"><a class="portal-brand" href="../index.html">AI Engineering <span>&middot; Learning Portal</span></a><div class="portal-links"><a href="../index.html#daily-topics">Daily topics</a><a href="index.html">Certifications</a><a href="../index.html#loop">Loop</a><a href="../index.html#graph">Graph</a><a href="../index.html#harness">Harness</a></div></div></nav>
+<div class="shell"><header class="hero"><div class="chapter-mark">AI-103 &middot; Lesson 6 &middot; Mixed practice 1 &middot; Dec 22–27, Day 1</div><h1>Mixed practice 1: Plan &amp; Manage + Generative AI / RAG</h1><p class="lede">The two heaviest domains together are 55–65% of the exam. Most marks lost here are not knowledge gaps — they are picking a plausible service when the scenario contains one discriminating phrase.</p><p class="date-line">Dec 22, 2026 &middot; Includes the Lesson 5 answer key (brief) and Claude session 4 (Context management &amp; reliability) &middot; ~30–45 minutes</p></header>
+
+<section class="block"><h2><span class="num">00</span> Lesson 5 answer key — brief</h2><p class="sub">The Lesson 5 quiz was unanswered in chat, so here is the key before we move on (full self-check answers are on the Lesson 5 page):</p>
+<ul class="tight">
+<li><strong>1. Prebuilt Invoice</strong> — vendor, totals and line items as fields; a field at 0.62 confidence goes to <strong>human review</strong>.</li>
+<li><strong>2. Custom template + custom neural + prebuilt Contract</strong>, combined in one <strong>custom composed</strong> model behind a single endpoint; it classifies and routes each document.</li>
+<li><strong>3. Async pattern</strong> — POST returns an <strong>Operation-Location</strong> header; poll with GET until succeeded, then read the result JSON.</li>
+<li><strong>4. Document Intelligence, not Vision Read</strong> — Vision Read returns unstructured text; the Receipt model returns named fields with confidence. Regex over OCR is brittle and has no confidence routing.</li>
+<li><strong>5. (Claude) Schema = contract</strong> — a forced tool call with a strict schema is enforced and validated; &ldquo;reply only in JSON&rdquo; is an unenforced request that drifts.</li>
+</ul></section>
+
+<section class="block"><h2><span class="num">01</span> Practice set — commit, then open the answer</h2><p class="sub">Ten scenario questions across Plan &amp; Manage (25–30%) and Generative AI / agents (30–35%). Say your answer out loud before opening each one.</p>
+
+<div class="quiz-q"><p class="qq">1. A team must ground a chat app in its own PDFs, with citations, and the PDFs update daily. Fine-tune or RAG?</p></div>
+<details><summary>Answer 1</summary><p><strong>RAG.</strong> The knowledge changes daily and citations are required. Fine-tuning bakes knowledge into weights — it goes stale and cannot cite a source document.</p></details>
+<div class="quiz-q"><p class="qq">2. A RAG app&rsquo;s answers are vague and miss specifics that are in the documents. What is the first lever to check?</p></div>
+<details><summary>Answer 2</summary><p><strong>Chunking and the search index</strong> — chunk size and overlap, the embedding model, and whether hybrid search + semantic ranking are on. Fix retrieval before touching the prompt or swapping the model: if the right chunks never reach the model, nothing downstream can save the answer.</p></details>
+<div class="quiz-q"><p class="qq">3. A predictable, high-volume, latency-sensitive production workload needs reserved throughput. Which deployment choice?</p></div>
+<details><summary>Answer 3</summary><p><strong>Provisioned Throughput (PTU).</strong> Reserved capacity fits predictable high volume; pay-as-you-go token pricing fits spiky, low, or dev/test volume.</p></details>
+<div class="quiz-q"><p class="qq">4. An app inside a VNet must call Foundry with no keys in code. What does the exam want?</p></div>
+<details><summary>Answer 4</summary><p><strong>Managed identity + Entra ID / RBAC, with a private endpoint</strong> — and key authentication disabled where possible. Keys in code or config are the trap answer.</p></details>
+<div class="quiz-q"><p class="qq">5. A generative app must block harmful output and keep prompts auditable. Prompt wording, content filters, or both — and what else?</p></div>
+<details><summary>Answer 5</summary><p><strong>Content filters</strong> (Azure AI Content Safety / Foundry guardrails) configured on the deployment, <strong>plus diagnostic logging and monitoring</strong> for the audit trail. Prompt wording alone is not a control.</p></details>
+<div class="quiz-q"><p class="qq">6. A multi-step task where the model must choose its tools dynamically, based on each step&rsquo;s result. Agent or fixed workflow?</p></div>
+<details><summary>Answer 6</summary><p><strong>A Foundry agent with tools.</strong> Dynamic tool choice is the agent pattern. If the steps are predetermined, a fixed workflow/pipeline is simpler and is the right answer instead.</p></details>
+<div class="quiz-q"><p class="qq">7. Before go-live, how do you prove a grounded app is actually grounded?</p></div>
+<details><summary>Answer 7</summary><p><strong>Run a Foundry evaluation on a test set</strong> — groundedness, relevance and retrieval metrics — not manual spot checks. Evaluation is a measured gate, not a vibe.</p></details>
+<div class="quiz-q"><p class="qq">8. RAG content must stay in your own storage and refresh incrementally as documents change. Design the index side.</p></div>
+<details><summary>Answer 8</summary><p><strong>Azure AI Search over your own Blob / Data Lake source</strong>, with an indexer and integrated vectorization for incremental updates. Your storage stays the source of truth; the index is derived from it.</p></details>
+<div class="quiz-q"><p class="qq">9. In a RAG app, users must only ever retrieve documents they are allowed to see. Where is that enforced?</p></div>
+<details><summary>Answer 9</summary><p><strong>In the search index, with document-level security filters</strong> tied to Entra ID identity/groups. Once content is retrieved into the prompt, the model cannot be trusted to withhold it — filtering must happen before retrieval returns it.</p></details>
+<div class="quiz-q"><p class="qq">10. A summarisation agent needs the cheapest model that still passes its evals. How is the model chosen?</p></div>
+<details><summary>Answer 10</summary><p><strong>Start small, evaluate, escalate only on measured gaps.</strong> Model selection is an evaluation result, not a default to the largest model.</p></details>
+</section>
+
+<section class="block"><h2><span class="num">02</span> Hands-on lab (~30 min)</h2>
+<p class="sub">In Foundry / Microsoft Learn (free): create an Azure AI Search index from sample documents, wire it as the grounding source for a Foundry chat deployment, and ask a question that requires a citation. Then deliberately ask an out-of-corpus question and confirm the app says it does not know instead of inventing an answer. Note three things: the chunk settings used, whether hybrid search was on, and the groundedness behaviour on the out-of-corpus question.</p></section>
+
+<section class="block"><h2><span class="num">03</span> Exam traps</h2>
+<table class="traps"><tr><th>Scenario phrase</th><th>Exam answer</th></tr>
+<tr><td>Knowledge changes often / citations required</td><td>RAG, not fine-tuning</td></tr>
+<tr><td>Behaviour or format must change; knowledge is static</td><td>Prompt engineering first, then fine-tuning</td></tr>
+<tr><td>Reserved, predictable throughput</td><td>PTU</td></tr>
+<tr><td>No keys in code; VNet</td><td>Managed identity + private endpoint</td></tr>
+<tr><td>Users see only their own documents in RAG</td><td>Document-level security filters in AI Search</td></tr>
+<tr><td>Block harmful output + audit prompts</td><td>Content filters + logging, not prompt alone</td></tr>
+<tr><td>Model chooses tools step by step</td><td>Agent; predetermined steps = workflow</td></tr>
+</table></section>
+
+<section class="block"><h2><span class="num">04</span> Claude session 4 — Context management &amp; reliability</h2>
+<p class="sub">Claude track (CCAR-F domain: Context Management &amp; Reliability, 15%).</p>
+<ul class="tight">
+<li><strong>Context is a budget</strong> — system prompt, tool definitions, history and retrieved content compete for the same window. Curate, summarise and drop stale turns instead of appending forever.</li>
+<li><strong>Durable instructions live in project context</strong> — CLAUDE.md / project files, not repeated in every prompt.</li>
+<li><strong>Reliability is engineered</strong> — evals, validation with retry, and graceful fallback when a tool fails; not a longer prompt hoping variance goes away.</li>
+<li><strong>Checkpoint long tasks outside the conversation</strong> — state on disk, so a fresh session can resume where the last one stopped.</li>
+</ul>
+<p class="idea"><strong>The pattern:</strong> the same discipline as RAG — what enters the context is a retrieval and filtering decision, and it is made before the model ever sees it.</p></section>
+
+<section class="block"><h2><span class="num">05</span> Quiz — answer these in the chat</h2><p class="sub">Four questions, no answers on this page — the key opens the next lesson.</p>
+<div class="quiz-q"><p class="qq">1. A RAG app returns answers drawn from documents the signed-in user has no permission to read. Where is the fix — prompt, model, or index — and why?</p></div>
+<div class="quiz-q"><p class="qq">2. A workload is spiky and low-volume in dev, but must reserve capacity in production. Which deployment/pricing choice fits production, and what changes from dev?</p></div>
+<div class="quiz-q"><p class="qq">3. A team wants to fine-tune so the model &ldquo;knows&rdquo; prices that change weekly. Why will the exam mark that wrong, and what pattern replaces it?</p></div>
+<div class="quiz-q"><p class="qq">4. (Claude) A long agent session starts giving inconsistent answers after many tool calls. Name two context-management fixes to try before changing the model.</p></div>
+<p class="sub" style="margin-top:16px">Next (Dec 23): Mixed practice 2 — Vision + Text analysis. Dec 28: timed practice assessment. Dec 29: gaps only. Exam target Dec 30 — booking only with your explicit approval; nothing is booked.</p>
+</section>
+
+<a class="back-link" href="index.html">&larr; Back to Certifications</a>
+</div></body></html>
