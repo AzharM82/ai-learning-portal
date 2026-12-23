@@ -754,5 +754,12 @@
     "date": "2026-12-22",
     "summary": "Pretraining teaches a model to continue text; post-training teaches it to be an assistant: SFT on demonstrations for format and task, preference data as chosen/rejected pairs, then RLHF (reward model + PPO under a KL leash) or DPO (direct margin loss against a frozen reference) \u2014 gated by held-out human eval, never by training reward.",
     "skill": "fine-tuning-post-training"
+  },
+  {
+    "slug": "2026-12-23-prompt-caching-prefix-reuse",
+    "title": "Prompt caching: prefix reuse, cache breakpoints, and cost control",
+    "date": "2026-12-23",
+    "summary": "Stop paying full prefill price for the same prefix on every request: order tools, system, and reference stable-first, mark the breakpoint at the last stable block, respect the minimum and TTL, and verify the hit in cache_read / cached_tokens \u2014 not in hope.",
+    "skill": "prompt-caching"
   }
 ]
