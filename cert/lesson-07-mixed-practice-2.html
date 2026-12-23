@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 7 — Mixed practice 2: Vision + Text analysis &middot; AI-103 &middot; AI Learning Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root { --ink: #14212b; --muted: #53636f; --paper: #f6f8f7; --white: #ffffff; --line: #cbd5d8; --navy: #163247; --navy-2: #21465e; --teal: #0b8174; --teal-soft: #dff2ee; --orange: #d66332; --orange-soft: #f8e4d8; --gold: #d8a524; --gold-soft: #f7edc8; --blue-soft: #e3eef4; --shadow: 0 18px 45px rgba(20, 33, 43, .09); --radius: 18px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: linear-gradient(rgba(20,33,43,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(20,33,43,.035) 1px, transparent 1px), var(--paper); background-size: 28px 28px; font-family: "Source Sans 3", sans-serif; font-size: 17px; line-height: 1.58; }
+    .shell { width: min(960px, calc(100% - 40px)); margin: 0 auto; }
+    .portal-nav{position:sticky;top:0;z-index:50;background:rgba(22,50,71,.97);border-bottom:1px solid rgba(255,255,255,.12)}
+    .portal-nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;flex-wrap:wrap}
+    .portal-brand{color:#fff;text-decoration:none;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px}
+    .portal-brand span{color:var(--gold);font-weight:400}
+    .portal-links{display:flex;gap:18px;flex-wrap:wrap}
+    .portal-links a{color:#dbe7ee;text-decoration:none;font-size:14.5px}
+    .portal-links a:hover{color:#fff;text-decoration:underline}
+    .hero { padding: 56px 0 36px; }
+    .chapter-mark { display:inline-flex;align-items:center;gap:10px;color:var(--navy); font:600 12px/1.2 "IBM Plex Mono",monospace;letter-spacing:.09em;text-transform:uppercase;margin-bottom:18px; }
+    .chapter-mark::before { content:"";width:42px;height:3px;background:var(--orange); }
+    h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.02; letter-spacing:-.03em; margin:0 0 14px; }
+    .lede { color: var(--muted); font-size: clamp(18px,2vw,22px); max-width: 64ch; margin:0 0 8px; }
+    .date-line { font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted); }
+    section.block { margin: 44px 0; }
+    h2 { font-size: 26px; letter-spacing:-.02em; margin:0 0 6px; display:flex;align-items:center;gap:12px; }
+    h2 .num { font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:var(--white); background:var(--navy);border-radius:999px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center; }
+    .sub { color:var(--muted); margin:0 0 18px; max-width: 68ch; }
+    .idea { font-size:21px;line-height:1.5;border-left:4px solid var(--teal);padding:6px 0 6px 20px;max-width:62ch; }
+    .idea strong { color:var(--navy); }
+    .mechanics { display:grid;gap:14px; }
+    .mech { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px 20px; }
+    .mech h3 { margin:0 0 6px;font-size:18px; }
+    .mech p { margin:0;color:var(--muted);font-size:15.5px; }
+    ul.tight { margin:0 0 18px;padding-left:20px;color:var(--muted); }
+    ul.tight li { margin-bottom:8px; }
+    table.traps { width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15.5px; }
+    table.traps th, table.traps td { text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top; }
+    table.traps th { background:var(--navy);color:#fff;font-weight:700; }
+    table.traps tr:last-child td { border-bottom:none; }
+    table.traps td:first-child { font-weight:600;color:var(--navy); }
+    details { border-top: 1px solid var(--line); }
+    details:last-child { border-bottom: 1px solid var(--line); }
+    summary { cursor: pointer; list-style: none; padding: 18px 4px; font-weight: 700; font-size: 18px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; float: right; color: var(--orange); font-family: "IBM Plex Mono"; }
+    details[open] summary::after { content: "−"; }
+    details p { max-width: 850px; color: var(--muted); padding: 0 4px 18px; margin-bottom: 0; }
+    .quiz-q { margin:0 0 6px; }
+    .quiz-q .qq { font-weight:700;font-size:17px;margin:0 0 4px; }
+    .back-link { display:inline-block;margin:8px 0 60px;font-weight:600;color:var(--teal);text-decoration:none;font-size:17px; }
+    .back-link:hover { text-decoration:underline; }
+  </style></head><body><nav class="portal-nav"><div class="shell portal-nav-inner"><a class="portal-brand" href="../index.html">AI Engineering <span>&middot; Learning Portal</span></a><div class="portal-links"><a href="../index.html#daily-topics">Daily topics</a><a href="index.html">Certifications</a><a href="../index.html#loop">Loop</a><a href="../index.html#graph">Graph</a><a href="../index.html#harness">Harness</a></div></div></nav>
+<div class="shell"><header class="hero"><div class="chapter-mark">AI-103 &middot; Lesson 7 &middot; Mixed practice 2 &middot; Dec 22–27, Day 2</div><h1>Mixed practice 2: Vision + Text analysis</h1><p class="lede">Vision (10–15%) and Text analysis (10–15%) are dense with near-identical options. The discriminator is almost always: prebuilt vs custom, generic vs your own labels, and detection vs identification.</p><p class="date-line">Dec 23, 2026 &middot; Includes the Lesson 6 answer key (brief) &middot; No Claude section today — next Claude session is in the next mixed-practice lesson &middot; ~30–45 minutes</p></header>
+
+<section class="block"><h2><span class="num">00</span> Lesson 6 answer key — brief</h2><p class="sub">The Lesson 6 quiz was unanswered in chat, so here is the key before we move on:</p>
+<ul class="tight">
+<li><strong>1. Fix in the index</strong> — document-level security filters in Azure AI Search tied to Entra ID identity/groups. Once content is retrieved into the prompt, the model cannot be trusted to withhold it.</li>
+<li><strong>2. Provisioned Throughput (PTU) in production</strong> — reserved capacity replaces pay-as-you-go token pricing; dev stays spiky, low-volume pay-as-you-go.</li>
+<li><strong>3. RAG, not fine-tuning</strong> — fine-tuning bakes in knowledge that goes stale and cannot cite sources; weekly-changing prices belong in RAG over a refreshed index.</li>
+<li><strong>4. (Claude) Fix context first</strong> — curate / summarise / drop stale turns to free the context budget, and move durable instructions and state into project context / checkpointed files (CLAUDE.md) instead of appending forever.</li>
+</ul></section>
+
+<section class="block"><h2><span class="num">01</span> Practice set — commit, then open the answer</h2><p class="sub">Ten scenario questions across Computer vision (10–15%) and Text analysis (10–15%). Say your answer out loud before opening each one.</p>
+
+<div class="quiz-q"><p class="qq">1. A site needs alt-text for accessibility on generic product and lifestyle photos. Custom Vision or prebuilt?</p></div>
+<details><summary>Answer 1</summary><p><strong>Image Analysis caption (prebuilt).</strong> Generic describe/tag work is the prebuilt workhorse. Custom Vision is only for labels prebuilt does not know.</p></details>
+<div class="quiz-q"><p class="qq">2. A retailer needs a bounding box around every one of its own branded products on a shelf photo. Which approach?</p></div>
+<details><summary>Answer 2</summary><p><strong>Custom Vision object detection.</strong> A box per instance means detection, not whole-image classification — and the products are yours, so prebuilt Image Analysis does not know the branded SKUs.</p></details>
+<div class="quiz-q"><p class="qq">3. A photo of a handwritten sign — you need the text, with word positions. Which feature?</p></div>
+<details><summary>Answer 3</summary><p><strong>AI Vision Read (OCR).</strong> Read handles printed and handwritten text in photos and returns line/word positions. It is not a structured-document job, so Document Intelligence is the wrong tool.</p></details>
+<div class="quiz-q"><p class="qq">4. An app must verify employees by matching faces to enrolled identities. What comes first?</p></div>
+<details><summary>Answer 4</summary><p><strong>Limited Access approval.</strong> Face identification/verification is restricted under Responsible AI policy and needs Microsoft approval before the API is available. Detection / counting people avoids the restricted capability entirely.</p></details>
+<div class="quiz-q"><p class="qq">5. A team needs faces, labels, OCR, scenes and a transcript from recorded video. Image Analysis?</p></div>
+<details><summary>Answer 5</summary><p><strong>Azure AI Video Indexer.</strong> Image Analysis is synchronous and for images. Video insights — faces, labels, OCR, scenes, transcript — are Video Indexer.</p></details>
+<div class="quiz-q"><p class="qq">6. Reviews say &ldquo;great battery, terrible screen.&rdquo; Product wants which aspects drive praise and complaints. Plain sentiment?</p></div>
+<details><summary>Answer 6</summary><p><strong>Opinion mining.</strong> Plain sentiment returns overall tone per document/sentence (here: mixed) and never says what the tone is about. Opinion mining extracts aspect + opinion pairs: battery positive, screen negative.</p></details>
+<div class="quiz-q"><p class="qq">7. Text mentions &ldquo;Washington&rdquo; — the exam wants to know whether it is the person, the state, or the capital. NER or entity linking?</p></div>
+<details><summary>Answer 7</summary><p><strong>Entity linking.</strong> NER finds the entity; linking disambiguates it to a specific knowledge-base entry, which is exactly the person-vs-place distinction.</p></details>
+<div class="quiz-q"><p class="qq">8. Before support transcripts are stored for analytics, card numbers and phone numbers must be removed. Which feature, and when?</p></div>
+<details><summary>Answer 8</summary><p><strong>PII detection + redaction, at ingest — before storage.</strong> Scrub before text is stored or sent downstream, not after analytics has already seen it.</p></details>
+<div class="quiz-q"><p class="qq">9. A compliance summary must keep the source document&rsquo;s exact sentences. Extractive or abstractive?</p></div>
+<details><summary>Answer 9</summary><p><strong>Extractive summarization.</strong> It selects the most important sentences verbatim and never invents wording. Abstractive generates new text — better reading, wrong for an exact-wording requirement.</p></details>
+<div class="quiz-q"><p class="qq">10. You must extract your company&rsquo;s internal project codenames from email. Prebuilt NER or Custom NER — and what must happen before the app can call it?</p></div>
+<details><summary>Answer 10</summary><p><strong>Custom NER, deployed.</strong> Codenames are your own entity types. Workflow: create project &rarr; label &rarr; train &rarr; evaluate (precision/recall/F1) &rarr; deploy &rarr; call the deployment endpoint. An undeployed model cannot be called — the same trap shape as Custom Vision&rsquo;s unpublished iteration.</p></details>
+</section>
+
+<section class="block"><h2><span class="num">02</span> Hands-on lab (~30 min)</h2>
+<p class="sub">In Foundry / Microsoft Learn (free): (1) Run Image Analysis on a photo — capture the caption, tags with confidence, and objects with boxes. (2) Run AI Language on a mixed review — capture sentiment, opinion-mining aspect pairs, key phrases, and PII redaction on a sentence containing a phone number. Note two things: one low-confidence result that should route to human review, and one phrase in a scenario that would change your service choice.</p></section>
+
+<section class="block"><h2><span class="num">03</span> Exam traps</h2>
+<table class="traps"><tr><th>Scenario phrase</th><th>Exam answer</th></tr>
+<tr><td>Generic describe / tag / alt-text</td><td>Image Analysis (prebuilt)</td></tr>
+<tr><td>Your own labels / defects</td><td>Custom Vision</td></tr>
+<tr><td>Box per instance</td><td>Object detection, not classification</td></tr>
+<tr><td>Text in a photo / sign / whiteboard</td><td>Vision Read (OCR)</td></tr>
+<tr><td>Structured fields from a form / invoice</td><td>Document Intelligence</td></tr>
+<tr><td>Video insights</td><td>Video Indexer, not Image Analysis</td></tr>
+<tr><td>Face identity matching</td><td>Face — Limited Access approval first</td></tr>
+<tr><td>Which aspects praised / complained about</td><td>Opinion mining</td></tr>
+<tr><td>Same name, person vs place</td><td>Entity linking</td></tr>
+<tr><td>Scrub personal data before storage</td><td>PII detection + redaction at ingest</td></tr>
+<tr><td>Summary in exact original sentences</td><td>Extractive summarization</td></tr>
+<tr><td>Your own entity types / codenames</td><td>Custom NER (deploy before calling)</td></tr>
+<tr><td>Chatbot intents + entities; LUIS mentioned</td><td>CLU</td></tr>
+<tr><td>Translate documents</td><td>Azure AI Translator, not AI Language</td></tr>
+</table></section>
+
+<section class="block"><h2><span class="num">04</span> Quiz — answer these in the chat</h2><p class="sub">Four questions, no answers on this page — the key opens the next lesson.</p>
+<div class="quiz-q"><p class="qq">1. A retailer needs a box around every one of its own branded products in shelf photos. Classification, object detection, or prebuilt Image Analysis — and why?</p></div>
+<div class="quiz-q"><p class="qq">2. Reviews are mixed overall, but product wants the specific features customers praise and complain about. Which Language feature, and why isn&rsquo;t plain sentiment enough?</p></div>
+<div class="quiz-q"><p class="qq">3. An app must match employee faces to enrolled identities. What non-technical gate comes first, and what capability avoids it if the app only needs a headcount?</p></div>
+<div class="quiz-q"><p class="qq">4. Support transcripts must be stored with card numbers and phone numbers removed, and a summary must quote the transcript&rsquo;s exact sentences. Name both features and the pipeline point for the first.</p></div>
+<p class="sub" style="margin-top:16px">Next (Dec 24): Mixed practice 3 — Information extraction + cross-domain scenarios. Dec 28: timed practice assessment. Dec 29: gaps only. Exam target Dec 30 — booking only with your explicit approval; nothing is booked.</p>
+</section>
+
+<a class="back-link" href="index.html">&larr; Back to Certifications</a>
+</div></body></html>
