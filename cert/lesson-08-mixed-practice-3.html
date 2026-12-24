@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 8 — Mixed practice 3: Information extraction + cross-domain scenarios &middot; AI-103 &middot; AI Learning Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root { --ink: #14212b; --muted: #53636f; --paper: #f6f8f7; --white: #ffffff; --line: #cbd5d8; --navy: #163247; --navy-2: #21465e; --teal: #0b8174; --teal-soft: #dff2ee; --orange: #d66332; --orange-soft: #f8e4d8; --gold: #d8a524; --gold-soft: #f7edc8; --blue-soft: #e3eef4; --shadow: 0 18px 45px rgba(20, 33, 43, .09); --radius: 18px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: linear-gradient(rgba(20,33,43,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(20,33,43,.035) 1px, transparent 1px), var(--paper); background-size: 28px 28px; font-family: "Source Sans 3", sans-serif; font-size: 17px; line-height: 1.58; }
+    .shell { width: min(960px, calc(100% - 40px)); margin: 0 auto; }
+    .portal-nav{position:sticky;top:0;z-index:50;background:rgba(22,50,71,.97);border-bottom:1px solid rgba(255,255,255,.12)}
+    .portal-nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;flex-wrap:wrap}
+    .portal-brand{color:#fff;text-decoration:none;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px}
+    .portal-brand span{color:var(--gold);font-weight:400}
+    .portal-links{display:flex;gap:18px;flex-wrap:wrap}
+    .portal-links a{color:#dbe7ee;text-decoration:none;font-size:14.5px}
+    .portal-links a:hover{color:#fff;text-decoration:underline}
+    .hero { padding: 56px 0 36px; }
+    .chapter-mark { display:inline-flex;align-items:center;gap:10px;color:var(--navy); font:600 12px/1.2 "IBM Plex Mono",monospace;letter-spacing:.09em;text-transform:uppercase;margin-bottom:18px; }
+    .chapter-mark::before { content:"";width:42px;height:3px;background:var(--orange); }
+    h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.02; letter-spacing:-.03em; margin:0 0 14px; }
+    .lede { color: var(--muted); font-size: clamp(18px,2vw,22px); max-width: 64ch; margin:0 0 8px; }
+    .date-line { font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted); }
+    section.block { margin: 44px 0; }
+    h2 { font-size: 26px; letter-spacing:-.02em; margin:0 0 6px; display:flex;align-items:center;gap:12px; }
+    h2 .num { font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:var(--white); background:var(--navy);border-radius:999px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center; }
+    .sub { color:var(--muted); margin:0 0 18px; max-width: 68ch; }
+    .idea { font-size:21px;line-height:1.5;border-left:4px solid var(--teal);padding:6px 0 6px 20px;max-width:62ch; }
+    .idea strong { color:var(--navy); }
+    .mechanics { display:grid;gap:14px; }
+    .mech { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px 20px; }
+    .mech h3 { margin:0 0 6px;font-size:18px; }
+    .mech p { margin:0;color:var(--muted);font-size:15.5px; }
+    ul.tight { margin:0 0 18px;padding-left:20px;color:var(--muted); }
+    ul.tight li { margin-bottom:8px; }
+    table.traps { width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15.5px; }
+    table.traps th, table.traps td { text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top; }
+    table.traps th { background:var(--navy);color:#fff;font-weight:700; }
+    table.traps tr:last-child td { border-bottom:none; }
+    table.traps td:first-child { font-weight:600;color:var(--navy); }
+    details { border-top: 1px solid var(--line); }
+    details:last-child { border-bottom: 1px solid var(--line); }
+    summary { cursor: pointer; list-style: none; padding: 18px 4px; font-weight: 700; font-size: 18px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; float: right; color: var(--orange); font-family: "IBM Plex Mono"; }
+    details[open] summary::after { content: "−"; }
+    details p { max-width: 850px; color: var(--muted); padding: 0 4px 18px; margin-bottom: 0; }
+    .quiz-q { margin:0 0 6px; }
+    .quiz-q .qq { font-weight:700;font-size:17px;margin:0 0 4px; }
+    .back-link { display:inline-block;margin:8px 0 60px;font-weight:600;color:var(--teal);text-decoration:none;font-size:17px; }
+    .back-link:hover { text-decoration:underline; }
+  </style></head><body><nav class="portal-nav"><div class="shell portal-nav-inner"><a class="portal-brand" href="../index.html">AI Engineering <span>&middot; Learning Portal</span></a><div class="portal-links"><a href="../index.html#daily-topics">Daily topics</a><a href="index.html">Certifications</a><a href="../index.html#loop">Loop</a><a href="../index.html#graph">Graph</a><a href="../index.html#harness">Harness</a></div></div></nav>
+<div class="shell"><header class="hero"><div class="chapter-mark">AI-103 &middot; Lesson 8 &middot; Mixed practice 3 &middot; Dec 22–27, Day 3</div><h1>Mixed practice 3: Information extraction + cross-domain scenarios</h1><p class="lede">Information extraction is where AI-103 scenarios stop being single-service. A typical stem chains: ingest a document &rarr; extract fields &rarr; route low-confidence fields to a human &rarr; store / index the result &rarr; answer questions over it. The marks are in the joins, not in naming one service.</p><p class="date-line">Dec 24, 2026 &middot; Includes the Lesson 7 answer key (brief) and Claude session 5 (Structured output &amp; tool use) &middot; ~30–45 minutes</p></header>
+
+<section class="block"><h2><span class="num">00</span> Lesson 7 answer key — brief</h2><p class="sub">The Lesson 7 quiz was unanswered in chat, so here is the key before we move on:</p>
+<ul class="tight">
+<li><strong>1. Custom Vision object detection</strong> — a box per instance, trained on the retailer&rsquo;s own branded products. Classification gives one label for the whole image (no boxes); prebuilt Image Analysis does not know the retailer&rsquo;s own labels.</li>
+<li><strong>2. Opinion mining</strong> — it returns aspect-level pairs (feature + sentiment + opinion text), e.g. battery: positive, screen: negative. Plain sentiment gives only an overall/document/sentence score and cannot say which feature drove it.</li>
+<li><strong>3. Gate first: Face identification is Limited Access</strong> — Microsoft approval / eligibility must be obtained before building identity matching. If the app only needs a headcount, use Face detection (count faces, no identification), which avoids the identification gate.</li>
+<li><strong>4. PII detection + redaction at ingest</strong>, before storage/downstream use; and <strong>extractive summarization</strong>, because it keeps the transcript&rsquo;s exact sentences (abstractive rewrites in new words).</li>
+</ul></section>
+
+<section class="block"><h2><span class="num">01</span> Practice set — commit, then open the answer</h2><p class="sub">Ten scenario questions on Information extraction (Document Intelligence + Custom NER / custom extraction, ~10–15% with Language) and its cross-domain partners. Say your answer out loud before opening each one.</p>
+
+<div class="quiz-q"><p class="qq">1. 40 suppliers send invoices in 40 layouts; you need vendor, total, and line items. Prebuilt, custom template, or custom neural?</p></div>
+<details><summary>Answer 1</summary><p><strong>Prebuilt Invoice first; if fields are missing, train a custom neural model</strong> (varied layouts). Custom template is for one fixed layout — it breaks when the layout moves.</p></details>
+<div class="quiz-q"><p class="qq">2. Invoices, receipts, and contracts arrive in one stream and each needs a different model — behind one endpoint. What do you build?</p></div>
+<details><summary>Answer 2</summary><p><strong>A custom composed model:</strong> a classifier routes each document to the right underlying model behind a single endpoint. Do not build three endpoints and hand-route in app code if the stem asks for one endpoint.</p></details>
+<div class="quiz-q"><p class="qq">3. A 200-page PDF is submitted for extraction. Synchronous or asynchronous call — and what does the flow look like?</p></div>
+<details><summary>Answer 3</summary><p><strong>Asynchronous call:</strong> POST returns an Operation-Location header; poll GET until status = succeeded, then read the result JSON. A synchronous call is for small, single documents / real-time paths.</p></details>
+<div class="quiz-q"><p class="qq">4. An extracted total field returns confidence 0.62. Accept it, reject the document, or something else?</p></div>
+<details><summary>Answer 4</summary><p><strong>Route that field to human review.</strong> Do not accept it silently, and do not reject the whole document — field-level confidence is exactly for field-level routing.</p></details>
+<div class="quiz-q"><p class="qq">5. A team regexes totals out of Vision Read output and misses fields, with no confidence score to route on. What is the right tool?</p></div>
+<details><summary>Answer 5</summary><p><strong>Document Intelligence.</strong> It returns named fields with confidence; Vision Read returns unstructured text + positions only.</p></details>
+<div class="quiz-q"><p class="qq">6. You must extract internal project codenames and vendor aliases that no prebuilt model knows. Which feature, and what is the full workflow?</p></div>
+<details><summary>Answer 6</summary><p><strong>Custom NER (Language):</strong> create project &rarr; label examples &rarr; train &rarr; evaluate (precision/recall/F1) &rarr; deploy &rarr; call the deployment endpoint. An undeployed model cannot be called — same trap as an unpublished Custom Vision iteration.</p></details>
+<div class="quiz-q"><p class="qq">7. Extracted contract clauses must be searchable with citations. Extraction alone enough?</p></div>
+<details><summary>Answer 7</summary><p><strong>No — chain it:</strong> extract with Document Intelligence, write structured output to storage, index it in Azure AI Search, and ground answers with RAG. Extraction alone does not make content retrievable with citations.</p></details>
+<div class="quiz-q"><p class="qq">8. Contracts in the pipeline contain personal phone numbers that must not be stored. Where does PII handling go?</p></div>
+<details><summary>Answer 8</summary><p><strong>PII detection + redaction at ingest, before storage/indexing</strong> — not after indexing, when the data is already copied into the index.</p></details>
+<div class="quiz-q"><p class="qq">9. A photo of a whiteboard vs a scanned multi-page loan form. Same tool for both?</p></div>
+<details><summary>Answer 9</summary><p><strong>No.</strong> Whiteboard photo = Vision Read (OCR, text + positions). Loan form = Document Intelligence (structured fields, tables, key-value pairs, confidence).</p></details>
+<div class="quiz-q"><p class="qq">10. Extraction volume is predictable and high, and latency-sensitive. What capacity/processing choices does the stem want?</p></div>
+<details><summary>Answer 10</summary><p><strong>Reserved / provisioned capacity and batch/async processing</strong> rather than per-call synchronous pay-as-you-go alone; match the processing pattern (async batch) to the volume in the stem.</p></details>
+</section>
+
+<section class="block"><h2><span class="num">02</span> Hands-on lab (30 min)</h2>
+<p class="sub">In Foundry / Microsoft Learn (free): (1) Run prebuilt Invoice (or Receipt) in Document Intelligence Studio on a sample — note three fields and their confidences, and pick one field you would route to human review. (2) Take the extracted JSON and write one sentence describing how you would index it in Azure AI Search for cited Q&amp;A. (3) Run the same document through Vision Read and list what you lose (named fields, confidence, tables as structure). Note: the composed-model routing decision you would make if a second document type were added.</p></section>
+
+<section class="block"><h2><span class="num">03</span> Exam traps</h2>
+<table class="traps"><tr><th>Scenario phrase</th><th>Exam answer</th></tr>
+<tr><td>Varied layouts, same document type</td><td>Custom neural model</td></tr>
+<tr><td>One fixed layout, fields never move</td><td>Custom template model</td></tr>
+<tr><td>Many document types, single endpoint</td><td>Custom composed model (classifier routes)</td></tr>
+<tr><td>Long / multi-page document extraction</td><td>Async: Operation-Location &rarr; poll &rarr; result</td></tr>
+<tr><td>Field confidence is low (e.g. 0.62)</td><td>Human review for that field</td></tr>
+<tr><td>Totals regexed from OCR text</td><td>Wrong tool — Document Intelligence gives fields + confidence</td></tr>
+<tr><td>Own entity types / codenames</td><td>Custom NER — deploy before calling</td></tr>
+<tr><td>Extract, then answer questions with citations</td><td>Document Intelligence &rarr; storage &rarr; AI Search index &rarr; RAG</td></tr>
+<tr><td>Personal data in documents to be stored</td><td>PII redaction at ingest, before storage/index</td></tr>
+<tr><td>Photo of text / whiteboard</td><td>Vision Read (OCR)</td></tr>
+<tr><td>Structured fields from a form</td><td>Document Intelligence, not Vision Read</td></tr>
+<tr><td>Undeployed / unpublished model in a stem</td><td>It cannot be called — deploy/publish first</td></tr>
+</table></section>
+
+<section class="block"><h2><span class="num">04</span> Claude session 5 — Structured output &amp; tool use in practice</h2><p class="sub">Anthropic Academy framing, four points:</p>
+<ul class="tight">
+<li><strong>Structured output is a contract</strong> — prefer a forced tool call / strict schema (types, required fields, enums) over &ldquo;reply only in JSON&rdquo; in the prompt; the schema is validated, the prompt request is not.</li>
+<li><strong>Tool use:</strong> give Claude tools with clear names, narrow inputs, and idempotent effects where possible; the model chooses the tool and arguments, your code executes and returns the result — validate arguments before acting.</li>
+<li><strong>Projects / Skills carry durable instructions</strong> and reference material so you do not re-paste them every session; keep the per-turn prompt for what is specific to this task.</li>
+<li><strong>Reliability:</strong> on a failed tool call, return a clear error result the model can react to, rather than crashing the loop silently.</li>
+</ul>
+<p class="sub">Claude quiz (also Q4 below): Why is a strict-schema tool call a stronger guarantee of machine-readable output than instructing the model to &ldquo;reply only in JSON&rdquo;?</p></section>
+
+<section class="block"><h2><span class="num">05</span> Quiz — answer these in the chat</h2><p class="sub">Four questions, no answers on this page — the key opens the next lesson.</p>
+<div class="quiz-q"><p class="qq">1. Invoices arrive in 40 different layouts and, in the same stream, receipts that need a different model — but the app may call only one endpoint. Name the two model choices and how the single endpoint works.</p></div>
+<div class="quiz-q"><p class="qq">2. An extracted invoice total has confidence 0.62, and the same contracts must later be searchable with citations and must not store personal phone numbers. Give the three pipeline decisions, in order.</p></div>
+<div class="quiz-q"><p class="qq">3. A team is regexing amounts from Vision Read output for loan forms. What do they lose versus Document Intelligence, and which service should they use?</p></div>
+<div class="quiz-q"><p class="qq">4. (Claude) Why is a strict-schema tool call a stronger guarantee of machine-readable output than &ldquo;reply only in JSON&rdquo;?</p></div>
+<p class="sub" style="margin-top:16px">Next (Dec 25–27): Mixed practice continues. Dec 28: timed practice assessment. Dec 29: gaps only. Exam target Dec 30 — booking only with your explicit approval; nothing is booked.</p>
+</section>
+
+<a class="back-link" href="index.html">&larr; Back to Certifications</a>
+</div></body></html>
