@@ -1,0 +1,9 @@
+{
+  "id": "1a2a919893e8930f",
+  "labelIds": [
+    "SENT"
+  ],
+  "threadId": "1a2a919893e8930f"
+}
+Final sent message (supersedes the original request): {"from":null,"to":["reachazhar@hotmail.com"],"cc":["mazhar@microsoft.com"],"bcc":[],"subject":"Today's AI topic: Tokenization in depth: BPE, byte-level encodings, and token budgets","body":"<p>Today's AI topic is live:</p>\n<h2 style=\"margin:8px 0\"><a href=\"https://azharm82.github.io/ai-learning-portal/topics/2026-12-24-tokenization-bpe-token-budgets.html\">Tokenization in depth: BPE, byte-level encodings, and token budgets</a></h2>\n<p>The model never reads your text — it reads integers produced by a separate trained tokenizer, and those token boundaries decide what fits in the context window, what you pay, and why models miscount letters and stumble on arithmetic. This lesson covers byte-level BPE merge training, why counts differ between models and languages, and how to budget the whole request (tools, history, output, and reasoning tokens) instead of just the prose.</p>\n<p>The lesson includes a Python budget-gate sketch with tiktoken, five failure modes with fixes, a 5-question quiz, and flashcards.</p>\n<p style=\"color:#53636f\">The next topic arrives tomorrow.</p>","attachments":[],"user_edited":false}
+Sent to reachazhar@hotmail.com, mazhar@microsoft.com. Tell the user who it went to and the subject. Keep Gmail message, thread and draft IDs out of your reply unless the user asked for them.
