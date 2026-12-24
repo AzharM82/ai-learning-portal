@@ -761,5 +761,12 @@
     "date": "2026-12-23",
     "summary": "Stop paying full prefill price for the same prefix on every request: order tools, system, and reference stable-first, mark the breakpoint at the last stable block, respect the minimum and TTL, and verify the hit in cache_read / cached_tokens \u2014 not in hope.",
     "skill": "prompt-caching"
+  },
+  {
+    "slug": "2026-12-24-tokenization-bpe-token-budgets",
+    "title": "Tokenization in depth: BPE, byte-level encodings, and token budgets",
+    "date": "2026-12-24",
+    "summary": "The model never reads text \u2014 it reads integers from a learned compression dictionary: byte-level BPE merges the most frequent pairs into tokens, and those boundaries decide context, cost, and a surprising share of model mistakes. Count with the target model's tokenizer and budget the whole request.",
+    "skill": "tokenization"
   }
 ]

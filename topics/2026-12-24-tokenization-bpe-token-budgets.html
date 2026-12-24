@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tokenization in depth: BPE, byte-level encodings, and token budgets &middot; AI Learning Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root { --ink: #14212b; --muted: #53636f; --paper: #f6f8f7; --white: #ffffff; --line: #cbd5d8; --navy: #163247; --navy-2: #21465e; --teal: #0b8174; --teal-soft: #dff2ee; --orange: #d66332; --orange-soft: #f8e4d8; --gold: #d8a524; --gold-soft: #f7edc8; --blue-soft: #e3eef4; --red: #b3402e; --red-soft: #f9e3de; --green: #1e7a3c; --green-soft: #e2f2e6; --shadow: 0 18px 45px rgba(20, 33, 43, .09); --radius: 18px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: linear-gradient(rgba(20,33,43,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(20,33,43,.035) 1px, transparent 1px), var(--paper); background-size: 28px 28px; font-family: "Source Sans 3", sans-serif; font-size: 17px; line-height: 1.58; }
+    .shell { width: min(960px, calc(100% - 40px)); margin: 0 auto; }
+    .portal-nav{position:sticky;top:0;z-index:50;background:rgba(22,50,71,.97);border-bottom:1px solid rgba(255,255,255,.12)}
+    .portal-nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;flex-wrap:wrap}
+    .portal-brand{color:#fff;text-decoration:none;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px}
+    .portal-brand span{color:var(--gold);font-weight:400}
+    .portal-links{display:flex;gap:18px;flex-wrap:wrap}
+    .portal-links a{color:#dbe7ee;text-decoration:none;font-size:14.5px}
+    .portal-links a:hover{color:#fff;text-decoration:underline}
+    .hero { padding: 56px 0 36px; }
+    .chapter-mark { display:inline-flex;align-items:center;gap:10px;color:var(--navy); font:600 12px/1.2 "IBM Plex Mono",monospace;letter-spacing:.09em;text-transform:uppercase;margin-bottom:18px; }
+    .chapter-mark::before { content:"";width:42px;height:3px;background:var(--orange); }
+    h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.02; letter-spacing:-.03em; margin:0 0 14px; }
+    .lede { color: var(--muted); font-size: clamp(18px,2vw,22px); max-width: 64ch; margin:0 0 8px; }
+    .date-line { font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted); }
+    section.block { margin: 44px 0; }
+    h2 { font-size: 26px; letter-spacing:-.02em; margin:0 0 6px; display:flex;align-items:center;gap:12px; }
+    h2 .num { font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:var(--white); background:var(--navy);border-radius:999px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center; }
+    .sub { color:var(--muted); margin:0 0 18px; max-width: 68ch; }
+    .skill-card { background:var(--navy);color:#eaf2f7;border-radius:var(--radius);padding:22px 24px; font-family:"IBM Plex Mono",monospace;font-size:14.5px;overflow-x:auto;box-shadow:var(--shadow); }
+    .skill-card .k { color:var(--gold); }
+    .idea { font-size:21px;line-height:1.5;border-left:4px solid var(--teal);padding:6px 0 6px 20px;max-width:62ch; }
+    .idea strong { color:var(--navy); }
+    .mechanics { display:grid;gap:14px; }
+    .mech { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px 20px; display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start; }
+    .mech .mnum { font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--teal); background:var(--teal-soft);border-radius:10px;width:44px;height:44px;display:flex;align-items:center;justify-content:center; }
+    .mech h3 { margin:0 0 6px;font-size:18px; }
+    .mech p { margin:0;color:var(--muted);font-size:15.5px; }
+    .mech code, .inline-code { font-family:"IBM Plex Mono",monospace;font-size:.88em;background:var(--blue-soft); padding:2px 7px;border-radius:6px;color:var(--navy); }
+    pre.code { background:#0f2233;color:#e8f1f5;border-radius:14px;padding:20px 22px;overflow-x:auto; font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.6;margin:0; }
+    pre.code .c { color:#8ba3b0; } pre.code .s { color:#ffd479; } pre.code .k { color:#7fd6c2; }
+    .fail { border-left:4px solid var(--orange); }
+    .fail h3 .fix { display:block;margin-top:8px;font-size:15px;font-weight:500;color:var(--green); }
+    .ref-list { display:grid;gap:12px; }
+    .ref { display:flex;gap:14px;align-items:flex-start;background:var(--white);border:1px solid var(--line); border-radius:14px;padding:16px 18px;text-decoration:none;color:inherit; }
+    .ref:hover { border-color:var(--teal); }
+    .ref .badge { flex:none;font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.06em; padding:5px 10px;border-radius:999px;text-transform:uppercase; }
+    .badge.doc { background:var(--blue-soft);color:var(--navy); }
+    .badge.vid { background:var(--orange-soft);color:var(--orange); }
+    .ref h3 { margin:0 0 4px;font-size:17px; }
+    .ref p { margin:0;color:var(--muted);font-size:14.5px; }
+    .prompt-block { background:#0f2233;border-radius:var(--radius);overflow:hidden;margin-bottom:18px;box-shadow:var(--shadow); }
+    .prompt-top { display:flex;justify-content:space-between;align-items:center;gap:12px; padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.12); }
+    .prompt-top strong { color:#fff;font-size:13px;letter-spacing:.06em;font-family:"IBM Plex Mono",monospace; }
+    .copy-btn { border:1px solid #6c8796;background:transparent;color:#fff;border-radius:6px;padding:7px 11px; cursor:pointer;font-weight:700;font-size:14px; }
+    .copy-btn:hover { background:rgba(255,255,255,.1); }
+    .copy-btn:focus-visible { outline:2px solid var(--gold);outline-offset:2px; }
+    .prompt-text { color:#e8f1f5;font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.65; padding:18px;white-space:pre-wrap;margin:0; }
+    .sr-only { position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0); }
+    .quiz-q { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px; }
+    .quiz-q .qq { font-weight:700;margin:0 0 12px;font-size:18px; }
+    .qopts { display:grid;gap:8px; }
+    .qopt { text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:10px; padding:12px 14px;cursor:pointer;font-size:15.5px;color:var(--ink); }
+    .qopt:hover:not(:disabled) { border-color:var(--navy); }
+    .qopt:disabled { cursor:default;opacity:.85; }
+    .qopt.correct { background:var(--green-soft);border-color:var(--green); }
+    .qopt.wrong { background:var(--red-soft);border-color:var(--red); }
+    .qexp { margin:12px 0 0;font-size:15px;color:var(--muted); }
+    .qexp strong.ok { color:var(--green); } .qexp strong.no { color:var(--red); }
+    #quiz-score { display:none;margin-top:8px;background:var(--navy);color:#fff;border-radius:14px; padding:20px 24px;font-size:19px; }
+    #quiz-score strong { color:var(--gold); }
+    .fgrid { display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px; }
+    .fcard { perspective:900px;cursor:pointer;min-height:170px; }
+    .fcard-inner { position:relative;width:100%;height:100%;min-height:170px;transform-style:preserve-3d;transition:transform .45s; }
+    .fcard.flipped .fcard-inner { transform:rotateY(180deg); }
+    .fface { position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden; border-radius:14px;padding:18px;display:flex;align-items:center;justify-content:center;text-align:center; border:1px solid var(--line);background:var(--white);box-shadow:var(--shadow);font-size:15.5px; }
+    .fface.front { font-weight:700;color:var(--navy); }
+    .fface.back { transform:rotateY(180deg);background:var(--teal-soft);color:var(--ink);font-size:14.5px; }
+    .fcard:focus-visible { outline:2px solid var(--teal);outline-offset:3px;border-radius:14px; }
+    .triggers { display:grid;gap:10px; }
+    .trigger { background:var(--gold-soft);border-radius:12px;padding:14px 18px;font-size:16px; }
+    .trigger strong { color:var(--navy); }
+    .back-link { display:inline-block;margin:8px 0 60px;font-weight:600;color:var(--teal);text-decoration:none;font-size:17px; }
+    .back-link:hover { text-decoration:underline; }
+    .fig { background:var(--white);border:1px solid var(--line);border-radius:var(--radius); padding:12px;box-shadow:var(--shadow);overflow-x:auto; }
+    .fig svg { display:block;width:100%;height:auto; }
+    @media (prefers-reduced-motion: reduce) { .fcard-inner{transition:none;} }
+  </style></head>
+
+
+<body>
+<nav class="portal-nav"><div class="shell portal-nav-inner"><a class="portal-brand" href="../index.html">AI Engineering <span>&middot; Learning Portal</span></a><div class="portal-links"><a href="../index.html#daily-topics">Daily topics</a><a href="../cert/index.html">Certifications</a><a href="../index.html#loop">Loop</a><a href="../index.html#graph">Graph</a><a href="../index.html#harness">Harness</a></div></div></nav>
+<div class="shell"><header class="hero"><div class="chapter-mark">Daily topic &middot; AI engineering</div><h1>Tokenization in depth: BPE, byte-level encodings, and token budgets</h1><p class="lede">The model never reads your text. It reads integers, produced by a separate, trained tokenizer that chops text into learned chunks. Those chunks decide what fits in the window, what you pay, how fast you run &mdash; and why the model miscounts letters in &ldquo;strawberry&rdquo;.</p><p class="date-line">2026-12-24 &middot; Tokenization</p></header>
+
+<section class="block"><h2><span class="num">01</span> The skill card</h2><p class="sub">Every topic on this portal is designed like a Codex skill: a name, a trigger, and concrete steps.</p><div class="skill-card"><pre style="margin:0">---
+<span class="k">name:</span> tokenization
+<span class="k">description:</span> Reach for this when cost, context limits, or a weird
+  model failure depends on how text is split: count with the target
+  model&#8217;s own tokenizer, budget the whole request, and inspect
+  the actual token boundaries before blaming the model.
+---</pre></div></section>
+
+<section class="block"><h2><span class="num">02</span> The one-idea version</h2><p class="idea"><strong>A tokenizer is a learned compression dictionary between text and integers.</strong> Byte-pair encoding trains it by starting from 256 raw bytes and repeatedly merging the most frequent adjacent pair, until common words are single tokens and rare words are spelled out from familiar pieces. The model only ever sees the resulting IDs &mdash; so token boundaries are the grain of everything downstream: context, cost, latency, and a surprising share of &ldquo;model&rdquo; mistakes.</p></section>
+
+<section class="block"><h2><span class="num">03</span> The picture: text in, integers out, merges in between</h2><p class="sub">One sentence through a byte-level BPE tokenizer, and the merge ladder that built its vocabulary.</p><div class="fig"><svg viewBox="0 0 960 330" role="img" aria-label="Diagram: the word unbelievable is pre-split, then tokenized into un, believ, able, mapped to integer IDs, and looked up in an embedding table" style="width:100%;height:auto">
+<rect x="20" y="30" width="200" height="56" rx="12" fill="#e3eef4" stroke="#163247" stroke-width="2"/><text x="120" y="55" text-anchor="middle" font-family="IBM Plex Mono" font-size="14" fill="#163247">TEXT</text><text x="120" y="75" text-anchor="middle" font-size="12" fill="#53636f">&#8220; unbelievable&#8221;</text>
+<text x="232" y="63" font-size="18" fill="#163247">&#8594;</text>
+<rect x="260" y="30" width="200" height="56" rx="12" fill="#f7edc8" stroke="#d8a524" stroke-width="2"/><text x="360" y="55" text-anchor="middle" font-family="IBM Plex Mono" font-size="14" fill="#163247">UTF-8 BYTES</text><text x="360" y="75" text-anchor="middle" font-size="12" fill="#53636f">256 possible byte tokens</text>
+<text x="472" y="63" font-size="18" fill="#163247">&#8594;</text>
+<rect x="500" y="30" width="200" height="56" rx="12" fill="#dff2ee" stroke="#0b8174" stroke-width="2"/><text x="600" y="55" text-anchor="middle" font-family="IBM Plex Mono" font-size="14" fill="#163247">MERGES APPLIED</text><text x="600" y="75" text-anchor="middle" font-size="12" fill="#53636f">in learned order, lowest rank first</text>
+<text x="712" y="63" font-size="18" fill="#163247">&#8594;</text>
+<rect x="740" y="30" width="200" height="56" rx="12" fill="#f8e4d8" stroke="#d66332" stroke-width="2"/><text x="840" y="55" text-anchor="middle" font-family="IBM Plex Mono" font-size="14" fill="#163247">TOKEN IDs</text><text x="840" y="75" text-anchor="middle" font-size="12" fill="#53636f">integers &#8594; embedding rows</text>
+<text x="20" y="135" font-family="IBM Plex Mono" font-size="14" fill="#163247">Tokens for &#8220; unbelievable&#8221; (illustrative split)</text>
+<rect x="20" y="150" width="130" height="40" rx="8" fill="#dff2ee" stroke="#0b8174"/><text x="85" y="175" text-anchor="middle" font-size="14">&#8220;&#8202;un&#8221;</text>
+<rect x="165" y="150" width="160" height="40" rx="8" fill="#dff2ee" stroke="#0b8174"/><text x="245" y="175" text-anchor="middle" font-size="14">&#8220;believ&#8221;</text>
+<rect x="340" y="150" width="130" height="40" rx="8" fill="#dff2ee" stroke="#0b8174"/><text x="405" y="175" text-anchor="middle" font-size="14">&#8220;able&#8221;</text>
+<text x="490" y="175" font-size="14" fill="#53636f">3 tokens, not 12 characters and not 1 word &mdash; and a different tokenizer may split it differently.</text>
+<text x="20" y="235" font-family="IBM Plex Mono" font-size="14" fill="#163247">How the vocabulary was trained (BPE merge ladder)</text>
+<text x="20" y="262" font-size="13" fill="#163247">bytes &#8594; merge most frequent pair (&#8220;u&#8221;+&#8220;g&#8221; &#8594; &#8220;ug&#8221;, 20&#215;) &#8594; merge next (&#8220;u&#8221;+&#8220;n&#8221; &#8594; &#8220;un&#8221;, 16&#215;) &#8594; &#8230; &#8594; vocab = 256 bytes + merges + special tokens</text>
+<text x="20" y="292" font-size="13" fill="#53636f">GPT-2: 50,257 tokens = 256 byte tokens + 50,000 merges + 1 special end-of-text token (Hugging Face, Tokenization algorithms).</text>
+<text x="20" y="315" font-size="13" fill="#53636f">Decoding is lossless: concatenate the token bytes and you get the exact original text back.</text>
+</svg></div></section>
+
+<section class="block"><h2><span class="num">04</span> How it works</h2><p class="sub">Six mechanics, in pipeline order.</p><div class="mechanics">
+<div class="mech"><div class="mnum">1</div><div><h3>The model never sees text &mdash; only IDs</h3><p>A tokenizer is a separate stage with its own training data and algorithm. It exposes exactly two functions: <code>encode(text) -&gt; list[int]</code> and <code>decode(ids) -&gt; text</code>. Each ID indexes one row of the model&#8217;s embedding table. A model and its tokenizer are a matched pair: feed it IDs from another tokenizer&#8217;s vocabulary and the numbers point at the wrong rows &mdash; fluent garbage, not an error message.</p></div></div>
+<div class="mech"><div class="mnum">2</div><div><h3>Pre-tokenize before any merging</h3><p>Production GPT tokenizers first split text with a regex into chunks of letters, numbers, punctuation, and whitespace, so merges never cross those category boundaries. That is why a leading space is part of the next word&#8217;s token (<code>&#8220; red&#8221;</code> differs from <code>&#8220;red&#8221;</code>), why capitalisation changes the split, and why long numbers are chunked into short digit groups instead of being read digit by digit.</p></div></div>
+<div class="mech"><div class="mnum">3</div><div><h3>Train BPE: merge the most frequent pair, repeat</h3><p>Start with the base vocabulary. Byte-level BPE uses the 256 possible UTF-8 bytes, so any text at all can be represented and there is no unknown token. Count every adjacent pair in the training corpus, merge the most frequent pair into a new token, record that merge rule, and repeat until the target size: <code>vocab = base + merges + special tokens</code>. Hugging Face&#8217;s worked example merges <code>u+g -&gt; ug</code> first (20 occurrences), then <code>u+n -&gt; un</code> (16). Frequency in the training mix is destiny: text like the training corpus tokenizes compactly; text unlike it fragments.</p></div></div>
+<div class="mech"><div class="mnum">4</div><div><h3>Encode by replaying merges in learned order</h3><p>To encode new text: pre-tokenize, drop to bytes, then apply the merge rules in the exact order they were learned (lowest rank first) until no rule applies. The result is deterministic &mdash; the same text and tokenizer always give the same IDs &mdash; and decoding is lossless, because tokens are byte strings that concatenate back to the original. Special tokens such as end-of-text bypass BPE entirely: they are reserved IDs matched as whole strings, which is why user text that literally contains a special-token string is a parsing hazard to handle explicitly.</p></div></div>
+<div class="mech"><div class="mnum">5</div><div><h3>Count with the target model&#8217;s tokenizer &mdash; never by words or characters</h3><p>OpenAI&#8217;s rule of thumb for English is roughly 1 token &#8776; 4 characters &#8776; &#190; of a word (100 tokens &#8776; 75 words) &mdash; an estimate for planning, never for a limit check. The same text yields different counts under different encodings (OpenAI&#8217;s <code>cl100k_base</code> vs <code>o200k_base</code>), different languages, and in code, JSON, and numbers. In code, use the real thing: <code>tiktoken.encoding_for_model(model)</code> for OpenAI models, the model&#8217;s own tokenizer for open models, or the provider&#8217;s token-counting endpoint where one exists.</p></div></div>
+<div class="mech"><div class="mnum">6</div><div><h3>Budget the whole request, not just the prose</h3><p>The context window must hold system prompt + tool definitions and schemas + conversation history + retrieved chunks + the user input + the output &mdash; including, on reasoning models, internal reasoning tokens that are billed as output but never shown. A plain-text count of your prompt undercounts the real request, because message structure and tool formatting add tokens too. Set an explicit budget per component, reserve output headroom first, and truncate or summarise history on token counts &mdash; never on character counts.</p></div></div>
+</div></section>
+
+<section class="block"><h2><span class="num">05</span> Code sketch</h2><p class="sub">A token budget gate with tiktoken: count with the model&#8217;s own encoding, reserve output, fail before the API does.</p><pre class="code"><span class="c"># token_budget.py — count like the model counts, before you send</span>
+<span class="k">import</span> tiktoken
+
+MODEL = <span class="s">"gpt-4o"</span>  <span class="c"># pick the encoding FOR the model, never a default</span>
+enc = tiktoken.encoding_for_model(MODEL)
+WINDOW, RESERVE_OUT = 128_000, 4_000
+
+<span class="k">def</span> count(text: str) -&gt; int:
+    <span class="k">return</span> len(enc.encode(text))
+
+<span class="k">def</span> fits(system: str, history: list[str], user: str) -&gt; bool:
+    parts = {<span class="s">"system"</span>: count(system),
+             <span class="s">"history"</span>: sum(count(h) <span class="k">for</span> h <span class="k">in</span> history),
+             <span class="s">"user"</span>: count(user)}
+    total = sum(parts.values())
+    print(parts, <span class="s">"total_in="</span>, total, <span class="s">"budget="</span>, WINDOW - RESERVE_OUT)
+    <span class="k">return</span> total &lt;= WINDOW - RESERVE_OUT  <span class="c"># tools/schemas add more — leave slack</span>
+
+<span class="k">assert</span> enc.decode(enc.encode(<span class="s">"Tokenization is lossless."</span>)) == <span class="s">"Tokenization is lossless."</span>
+</pre></section>
+
+<section class="block"><h2><span class="num">06</span> Failure modes</h2><p class="sub">Five ways tokenization bites in production &mdash; each with its fix.</p><div class="mechanics">
+<div class="mech fail"><div class="mnum">!</div><div><h3>Estimating size from words or characters, then blowing the context limit<span class="fix">Fix: The 4-characters-per-token rule is an English-prose average. Count with the target model&#8217;s tokenizer on representative real payloads &mdash; code, JSON, and non-English text all run far denser in tokens.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Counting with the wrong tokenizer or encoding<span class="fix">Fix: Token IDs and counts are encoding-specific. Use encoding_for_model / the model&#8217;s own tokenizer file, and re-count when you switch models &mdash; a count measured on one model does not transfer to another.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Budgeting only the visible prompt and forgetting tools, history, and reasoning<span class="fix">Fix: Budget every component: system, tool schemas, history, retrieval, input, plus a reserved output allowance that includes reasoning tokens. Plain-text counts undercount the structured request.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Truncating by characters or splitting text at arbitrary offsets<span class="fix">Fix: Truncate on token IDs (encode, slice, decode) and chunk documents on structural boundaries before tokenizing, so you never sever a chunk mid-idea or produce a half-character decode at the cut.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Blaming the model for spelling, letter-counting, and arithmetic quirks<span class="fix">Fix: Inspect the tokenization first. A model that receives &#8220;strawberry&#8221; as a few chunks cannot see its letters; spell the word out character-by-character (or add delimiters) when the task is about letters or digits, and verify with a tokenizer view before filing a &#8220;model bug&#8221;.</span></h3></div></div>
+</div></section>
+
+<section class="block"><h2><span class="num">07</span> Go deeper</h2><p class="sub">Verified references &mdash; every link opened and checked before publishing.</p><div class="ref-list">
+<a class="ref" href="https://huggingface.co/docs/transformers/en/tokenizer_summary"><span class="badge doc">Doc</span><span><h3>Hugging Face &mdash; Tokenization algorithms (Tokenizer summary)</h3><p>Why this one: the compact authoritative comparison &mdash; BPE, byte-level BPE, Unigram, WordPiece, and SentencePiece side by side, with the hug/pug merge example and GPT-2&#8217;s 50,257-token arithmetic.</p></span></a>
+<a class="ref" href="https://huggingface.co/learn/llm-course/chapter6/5"><span class="badge doc">Doc</span><span><h3>Hugging Face LLM Course &mdash; Byte-Pair Encoding tokenization (Chapter 6)</h3><p>Why this one: the full hands-on build &mdash; training algorithm, merge rules in order, and a from-scratch Python implementation you can run alongside the lesson.</p></span></a>
+<a class="ref" href="https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens"><span class="badge doc">Doc</span><span><h3>OpenAI &mdash; Understanding and counting tokens (Help Center)</h3><p>Why this one: the budgeting contract &mdash; the 4-characters / 75-words-per-100-tokens estimates and their limits, input vs output vs reasoning tokens, and counting a complete request rather than plain text.</p></span></a>
+<a class="ref" href="https://www.youtube.com/watch?v=zduSFxRajkE"><span class="badge vid">Video</span><span><h3>Let&#8217;s build the GPT Tokenizer &mdash; Andrej Karpathy (YouTube, 2h13)</h3><p>Why this one: builds byte-level BPE from an empty notebook, then traces the famous LLM quirks &mdash; letter counting, arithmetic, non-English cost &mdash; back to token boundaries.</p></span></a>
+<a class="ref" href="https://www.youtube.com/watch?v=HEikzVL-lZU"><span class="badge vid">Video</span><span><h3>Byte Pair Encoding Tokenization &mdash; Hugging Face Course (YouTube)</h3><p>Why this one: the short companion to the HF chapter &mdash; how BPE is trained on a corpus and then applied, in minutes rather than hours.</p></span></a>
+</div></section>
+
+<section class="block"><h2><span class="num">08</span> Sample prompts</h2><p class="sub">Copy one into your AI assistant and apply it to your own work.</p><p id="live-status" class="sr-only" role="status"></p>
+<div class="prompt-block"><div class="prompt-top"><strong>AUDIT MY TOKEN BUDGET</strong><button class="copy-btn" data-copy="p1">Copy</button></div><p class="prompt-text" id="p1">Here is a request my app sends: [paste system prompt, one tool schema, a sample history, and a sample user message], targeting [model name]. Break the request into components and estimate each component&#8217;s token count using that model&#8217;s tokenizer (state which encoding you assumed). Tell me the total against the model&#8217;s context window, how much headroom remains for output including reasoning tokens, and which component to shrink first if it does not fit.</p></div>
+<div class="prompt-block"><div class="prompt-top"><strong>EXPLAIN THIS TOKENIZATION SURPRISE</strong><button class="copy-btn" data-copy="p2">Copy</button></div><p class="prompt-text" id="p2">The model failed at this task: [describe it &mdash; e.g. counting letters in a word, adding long numbers, or costing far more in another language]. Before suggesting prompt fixes, reason about the tokenization: how would a byte-level BPE tokenizer likely split the key strings, what can the model therefore not &#8220;see&#8221;, and what input reformatting (spacing, delimiters, digit grouping) would make the task token-visible? Show the likely token split you are assuming.</p></div>
+<div class="prompt-block"><div class="prompt-top"><strong>MEASURE, DON&#8217;T ESTIMATE</strong><button class="copy-btn" data-copy="p3">Copy</button></div><p class="prompt-text" id="p3">Write me a small Python script using tiktoken that: (1) loads the encoding for [model name] via encoding_for_model, (2) reads the sample payloads in [folder or list], (3) reports tokens per payload and tokens-per-character for each, split by category [prose / code / JSON / non-English], and (4) flags any payload whose count exceeds [budget] tokens. Explain any category whose tokens-per-character is far from the 0.25 English-prose average.</p></div>
+</section>
+
+<section class="block"><h2><span class="num">09</span> Quiz</h2><p class="sub">Five questions. Click an answer &mdash; you get the explanation right away.</p><div id="quiz">
+<div class="quiz-q" data-answer="1"><p class="qq">1. How does byte-pair encoding build its vocabulary?</p><div class="qopts"><button class="qopt" data-i="0">It lists every word in the training corpus as one token</button><button class="qopt" data-i="1">It starts from base units (bytes or characters) and repeatedly merges the most frequent adjacent pair</button><button class="qopt" data-i="2">It splits text on whitespace and hashes each word</button><button class="qopt" data-i="3">It asks the language model which chunks it prefers</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="2"><p class="qq">2. Why does byte-level BPE (base = 256 bytes) have no unknown-token problem?</p><div class="qopts"><button class="qopt" data-i="0">Because its vocabulary contains every Unicode word</button><button class="qopt" data-i="1">Because unknown words are dropped before encoding</button><button class="qopt" data-i="2">Because any text is a sequence of bytes, and all 256 byte values are in the base vocabulary &mdash; anything can be spelled out</button><button class="qopt" data-i="3">Because it translates all input to English first</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="0"><p class="qq">3. The same document counts 8,000 tokens on one model and 9,600 on another. What is the most likely explanation?</p><div class="qopts"><button class="qopt" data-i="0">The models use different tokenizers / encodings, so the same text splits into a different number of tokens</button><button class="qopt" data-i="1">One model is padding the document with hidden content</button><button class="qopt" data-i="2">Token counts are random per request</button><button class="qopt" data-i="3">The second model counted the words twice</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="3"><p class="qq">4. Your prompt fits by a plain-text count, but the API rejects the request as too long. What did the plain-text count miss?</p><div class="qopts"><button class="qopt" data-i="0">Nothing &mdash; the API limit must be wrong</button><button class="qopt" data-i="1">The output tokens the model had already generated yesterday</button><button class="qopt" data-i="2">The tokenizer&#8217;s training corpus size</button><button class="qopt" data-i="3">Request structure &mdash; message formatting, tool definitions and schemas, plus the output (and reasoning) tokens that must also fit the window</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="1"><p class="qq">5. A model keeps miscounting the letters in &#8220;strawberry&#8221;. What is the tokenization-aware response?</p><div class="qopts"><button class="qopt" data-i="0">Raise the temperature so it tries harder</button><button class="qopt" data-i="1">Recognise the model receives the word as a few merged chunks, not letters &mdash; spell it out with separators (s-t-r-a-w-b-e-r-r-y) when the task is about letters</button><button class="qopt" data-i="2">Switch to a model with a larger context window</button><button class="qopt" data-i="3">Repeat the question in all caps</button></div><p class="qexp" hidden></p></div>
+</div><div id="quiz-score" style="display:none"></div></section>
+
+<section class="block"><h2><span class="num">10</span> Flashcards</h2><p class="sub">Click a card (or focus it and press Enter / Space) to flip it.</p><div class="fgrid">
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Token</div><div class="fface back">The unit a model actually reads and writes: a chunk of text &mdash; a character, part of a word, a whole word, or punctuation &mdash; represented by one integer ID. Context limits, prices, and rate limits are all counted in tokens, not words.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Byte-pair encoding (BPE)</div><div class="fface back">The dominant tokenizer training algorithm: start from base units, count adjacent pairs in a corpus, merge the most frequent pair into a new token, and repeat until the target vocabulary size. The ordered merge list IS the tokenizer.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Byte-level BPE</div><div class="fface back">BPE whose base vocabulary is the 256 possible UTF-8 bytes instead of characters. Any text can be represented, so there is no unknown token. GPT-2: 256 bytes + 50,000 merges + 1 special token = 50,257.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Merge rule / rank</div><div class="fface back">One learned pair-merge, e.g. (&#8220;u&#8221;, &#8220;g&#8221;) -&gt; &#8220;ug&#8221;. Encoding applies merges in learned order (lowest rank first), which is what makes tokenization deterministic for a given tokenizer.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Pre-tokenization</div><div class="fface back">The regex split applied before BPE in GPT-style tokenizers, separating letters, numbers, punctuation, and whitespace so merges never cross those boundaries &mdash; the reason &#8220; red&#8221; (with space) is a different token from &#8220;red&#8221;.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Special token</div><div class="fface back">A reserved ID added outside BPE &mdash; e.g. end-of-text or chat role markers. Matched as a whole string and never merged or split; adding one means extending the model&#8217;s embedding table.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Encoding (tiktoken sense)</div><div class="fface back">A named tokenizer configuration &mdash; vocabulary plus merges &mdash; tied to a model family, e.g. cl100k_base (GPT-4 / GPT-3.5 Turbo era) and o200k_base (GPT-4o and newer). Counts and IDs do not transfer between encodings.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">The 4-character rule</div><div class="fface back">OpenAI&#8217;s English-prose estimate: 1 token &#8776; 4 characters &#8776; &#190; word; 100 tokens &#8776; 75 words. Useful for planning, wrong often enough &mdash; code, JSON, numbers, and many languages run denser &mdash; that limits must be checked with the real tokenizer.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Token budget</div><div class="fface back">An explicit per-component allowance inside the context window: system + tools + history + retrieval + input + reserved output (including reasoning tokens). Reserve output first; shrink or summarise the rest to fit.</div></div></div>
+</div></section>
+
+<section class="block"><h2><span class="num">11</span> Reach for this when&hellip;</h2><div class="triggers"><div class="trigger"><strong>Cost or latency surprises you</strong> &mdash; a payload that is mostly code, JSON, or a non-English language is probably fragmenting into far more tokens than the word count suggests; measure it with the real tokenizer before optimising the prompt.</div><div class="trigger"><strong>A request hits the context limit despite &#8220;fitting&#8221; on paper</strong> &mdash; budget the whole request (tools, history, structure, reserved output and reasoning), not the prose you happened to count.</div><div class="trigger"><strong>The model fails at something that looks trivial</strong> &mdash; letter counting, digit arithmetic, reversing a string: look at the token boundaries first. Half of these &#8220;intelligence&#8221; failures are visibility failures, and reformatting the input fixes them.</div></div><p style="margin-top:28px"><a class="back-link" href="../index.html#daily-topics">&larr; Back to all daily topics</a></p></section>
+</div>
+<script>
+
+const status=document.getElementById('live-status');
+document.querySelectorAll('.copy-btn').forEach(b=>{b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.copy);try{await navigator.clipboard.writeText(t.innerText);const o=b.textContent;b.textContent='Copied';status.textContent='Prompt copied.';setTimeout(()=>b.textContent=o,1600);}catch{const r=document.createRange();r.selectNodeContents(t);const s=window.getSelection();s.removeAllRanges();s.addRange(r);status.textContent='Prompt selected.';}});});
+const explanations=[["Word-level vocabularies explode and cannot represent unseen words \u2014 that is the approach BPE replaced.", "Correct. BPE is a frequency-driven merge loop: the most common adjacent pair becomes a new token, over and over, until the vocabulary reaches its target size.", "Hashing would lose the byte sequence \u2014 decoding must reproduce the exact original text.", "The tokenizer is trained by counting, with no model in the loop. Its only learned artefacts are the vocabulary and the merge list."], ["No vocabulary contains every word \u2014 that is exactly the problem subword tokenization solves.", "Dropping unknowns would corrupt the text; byte-level BPE never needs to drop anything.", "Correct. UTF-8 encodes any character as 1\u20134 bytes, and all 256 byte values are base tokens, so any string can be spelled out byte by byte if no merge applies.", "No translation happens \u2014 the bytes of the original text are the input."], ["Correct. Different encodings have different vocabularies and merge lists, so the same text splits differently. OpenAI states this directly: a token count is not a word count, and it depends on the model, its encoding, and the language.", "There is no hidden padding \u2014 the difference is in how the text itself was split.", "Encoding is deterministic: same text plus same tokenizer always gives the same count.", "Word counting is the estimate, not the mechanism \u2014 and the two models were not counting words at all."], ["Limits are real; the gap is between what you counted and what the request actually contains.", "Yesterday's output is not in today's window \u2014 but today's reserved output allowance is.", "Corpus size shaped the vocabulary long ago; it adds no tokens to your request.", "Correct. Plain-text counts omit message structure and tool/schema tokens, and the window must also hold the output \u2014 including reasoning tokens on reasoning models."], ["Temperature changes sampling, not what the model can see. The letters were never in its input as letters.", "Correct. Merged chunks hide the letters inside them. Making each letter its own token (separators, spelling-out) makes the task visible to the model.", "A bigger window adds capacity, not letter visibility \u2014 the word still arrives as the same few chunks.", "Capitalisation changes the tokenization, but still into chunks \u2014 it does not reveal individual letters."]];
+const questions=[...document.querySelectorAll('.quiz-q')];let score=0,answered=0;
+questions.forEach((q,qi)=>{const correct=parseInt(q.dataset.answer,10);const exp=q.querySelector('.qexp');q.querySelectorAll('.qopt').forEach(btn=>{btn.addEventListener('click',()=>{if(q.dataset.done)return;q.dataset.done="1";const chosen=parseInt(btn.dataset.i,10);const ok=chosen===correct;q.querySelectorAll('.qopt').forEach(x=>{x.disabled=true;if(parseInt(x.dataset.i,10)===correct)x.classList.add('correct');});if(!ok)btn.classList.add('wrong');else score++;answered++;exp.hidden=false;exp.innerHTML=ok?"<strong class=\"ok\">Correct.</strong> "+explanations[qi][chosen]:"<strong class=\"no\">Not quite.</strong> "+explanations[qi][chosen];if(answered===questions.length){const box=document.getElementById('quiz-score');box.style.display="block";box.innerHTML="You scored <strong>"+score+" / "+questions.length+"</strong>."+(score===questions.length?" Clean sweep — count with the real tokenizer, budget the whole request.":score>=3?" Solid — re-read the mechanic you missed.":" Worth a re-read of sections 04 and 06 before your next token budget.");}});});});
+document.querySelectorAll('.fcard').forEach(c=>{const f=()=>c.classList.toggle('flipped');c.addEventListener('click',f);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f();}});});
+
+</script></body></html>
+</body></html>

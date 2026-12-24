@@ -1,0 +1,9 @@
+{
+  "id": "1a2a3fa4ac8c829f",
+  "labelIds": [
+    "SENT"
+  ],
+  "threadId": "1a2a3fa4ac8c829f"
+}
+Final sent message (supersedes the original request): {"from":null,"to":["reachazhar@hotmail.com"],"cc":["mazhar@microsoft.com"],"bcc":[],"subject":"Today's AI topic: Prompt caching: prefix reuse, cache breakpoints, and cost control","body":"<html><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#14212b\">\n<p>Today's AI topic is live:</p>\n<h2 style=\"margin:8px 0\"><a href=\"https://azharm82.github.io/ai-learning-portal/topics/2026-12-23-prompt-caching-prefix-reuse.html\">Prompt caching: prefix reuse, cache breakpoints, and cost control</a></h2>\n<p>Every agent loop and RAG app resends the same tools, system prompt, and reference material on each request — and pays full prefill price for it. Prompt caching reuses that processed prefix at a steep discount, but only if the prompt is laid out stable-first and the hit is verified in the usage counters. Getting this right is one of the cheapest cost and latency wins available to an AI engineer today.</p>\n<p>The lesson includes the write/read break-even maths, five silent failure modes, a working Python sketch, a 5-question quiz, and flashcards.</p>\n<p style=\"color:#53636f\">The next topic arrives tomorrow.</p>\n</body></html>","attachments":[],"user_edited":false}
+Sent to reachazhar@hotmail.com, mazhar@microsoft.com. Tell the user who it went to and the subject. Keep Gmail message, thread and draft IDs out of your reply unless the user asked for them.
