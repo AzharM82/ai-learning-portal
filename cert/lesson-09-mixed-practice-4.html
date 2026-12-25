@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 9 — Mixed practice 4: Agentic solutions, security & responsible AI &middot; AI-103 &middot; AI Learning Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root { --ink: #14212b; --muted: #53636f; --paper: #f6f8f7; --white: #ffffff; --line: #cbd5d8; --navy: #163247; --navy-2: #21465e; --teal: #0b8174; --teal-soft: #dff2ee; --orange: #d66332; --orange-soft: #f8e4d8; --gold: #d8a524; --gold-soft: #f7edc8; --blue-soft: #e3eef4; --shadow: 0 18px 45px rgba(20, 33, 43, .09); --radius: 18px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: linear-gradient(rgba(20,33,43,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(20,33,43,.035) 1px, transparent 1px), var(--paper); background-size: 28px 28px; font-family: "Source Sans 3", sans-serif; font-size: 17px; line-height: 1.58; }
+    .shell { width: min(960px, calc(100% - 40px)); margin: 0 auto; }
+    .portal-nav{position:sticky;top:0;z-index:50;background:rgba(22,50,71,.97);border-bottom:1px solid rgba(255,255,255,.12)}
+    .portal-nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;flex-wrap:wrap}
+    .portal-brand{color:#fff;text-decoration:none;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px}
+    .portal-brand span{color:var(--gold);font-weight:400}
+    .portal-links{display:flex;gap:18px;flex-wrap:wrap}
+    .portal-links a{color:#dbe7ee;text-decoration:none;font-size:14.5px}
+    .portal-links a:hover{color:#fff;text-decoration:underline}
+    .hero { padding: 56px 0 36px; }
+    .chapter-mark { display:inline-flex;align-items:center;gap:10px;color:var(--navy); font:600 12px/1.2 "IBM Plex Mono",monospace;letter-spacing:.09em;text-transform:uppercase;margin-bottom:18px; }
+    .chapter-mark::before { content:"";width:42px;height:3px;background:var(--orange); }
+    h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.02; letter-spacing:-.03em; margin:0 0 14px; }
+    .lede { color: var(--muted); font-size: clamp(18px,2vw,22px); max-width: 64ch; margin:0 0 8px; }
+    .date-line { font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted); }
+    section.block { margin: 44px 0; }
+    h2 { font-size: 26px; letter-spacing:-.02em; margin:0 0 6px; display:flex;align-items:center;gap:12px; }
+    h2 .num { font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:var(--white); background:var(--navy);border-radius:999px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center; }
+    .sub { color:var(--muted); margin:0 0 18px; max-width: 68ch; }
+    .idea { font-size:21px;line-height:1.5;border-left:4px solid var(--teal);padding:6px 0 6px 20px;max-width:62ch; }
+    .idea strong { color:var(--navy); }
+    .mechanics { display:grid;gap:14px; }
+    .mech { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px 20px; }
+    .mech h3 { margin:0 0 6px;font-size:18px; }
+    .mech p { margin:0;color:var(--muted);font-size:15.5px; }
+    ul.tight { margin:0 0 18px;padding-left:20px;color:var(--muted); }
+    ul.tight li { margin-bottom:8px; }
+    table.traps { width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15.5px; }
+    table.traps th, table.traps td { text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top; }
+    table.traps th { background:var(--navy);color:#fff;font-weight:700; }
+    table.traps tr:last-child td { border-bottom:none; }
+    table.traps td:first-child { font-weight:600;color:var(--navy); }
+    details { border-top: 1px solid var(--line); }
+    details:last-child { border-bottom: 1px solid var(--line); }
+    summary { cursor: pointer; list-style: none; padding: 18px 4px; font-weight: 700; font-size: 18px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; float: right; color: var(--orange); font-family: "IBM Plex Mono"; }
+    details[open] summary::after { content: "−"; }
+    details p { max-width: 850px; color: var(--muted); padding: 0 4px 18px; margin-bottom: 0; }
+    .quiz-q { margin:0 0 6px; }
+    .quiz-q .qq { font-weight:700;font-size:17px;margin:0 0 4px; }
+    .back-link { display:inline-block;margin:8px 0 60px;font-weight:600;color:var(--teal);text-decoration:none;font-size:17px; }
+    .back-link:hover { text-decoration:underline; }
+  </style></head><body><nav class="portal-nav"><div class="shell portal-nav-inner"><a class="portal-brand" href="../index.html">AI Engineering <span>&middot; Learning Portal</span></a><div class="portal-links"><a href="../index.html#daily-topics">Daily topics</a><a href="index.html">Certifications</a><a href="../index.html#loop">Loop</a><a href="../index.html#graph">Graph</a><a href="../index.html#harness">Harness</a></div></div></nav>
+<div class="shell"><header class="hero"><div class="chapter-mark">AI-103 &middot; Lesson 9 &middot; Mixed practice 4 &middot; Dec 22–27, Day 4</div><h1>Mixed practice 4: Agentic solutions, security &amp; responsible AI</h1><p class="lede">Lessons 6–8 drilled the service-picking domains. The remaining exam losses usually come from the wrapper around the model: which agent pattern, which identity, which safety control, and how you prove it worked. The marks are in choosing the control that matches the stated risk.</p><p class="date-line">Dec 25, 2026 &middot; Includes the Lesson 8 answer key (brief) &middot; No Claude section today — sessions 4 and 5 ran this week (Lessons 6 and 8); next Claude session is in Lesson 10 &middot; ~30–45 minutes</p></header>
+
+<section class="block"><h2><span class="num">00</span> Lesson 8 answer key — brief</h2><p class="sub">The Lesson 8 quiz was unanswered in chat, so here is the key before we move on:</p>
+<ul class="tight">
+<li><strong>1. Custom neural + custom composed:</strong> varied invoice layouts &rarr; custom neural model; mixed invoices + receipts behind one endpoint &rarr; custom composed model, whose classifier routes each document to the right underlying model.</li>
+<li><strong>2. In order:</strong> (1) confidence 0.62 &rarr; route that field to human review; (2) PII detection + redaction at ingest, before storage/indexing; (3) extract &rarr; store structured output &rarr; index in Azure AI Search &rarr; RAG with citations.</li>
+<li><strong>3. Vision Read loses named fields, field confidence, and tables as structure</strong> — it gives unstructured text + positions only. Use Document Intelligence for loan forms.</li>
+<li><strong>4. (Claude) A strict-schema tool call is validated</strong> against the schema (types, required fields, enums) before your code sees it; &ldquo;reply only in JSON&rdquo; is an unenforced prompt request the model can drift from, with no validation.</li>
+</ul></section>
+
+<section class="block"><h2><span class="num">01</span> Practice set — commit, then open the answer</h2><p class="sub">Ten scenario questions on agentic solutions, identity, content safety, and evaluation/monitoring. Say your answer out loud before opening each one.</p>
+
+<div class="quiz-q"><p class="qq">1. A support workflow must triage, look up an order, and draft a reply, each step with a different specialist prompt and tool set. Single agent or multi-agent?</p></div>
+<details><summary>Answer 1</summary><p><strong>Multi-agent / connected agents in Foundry Agent Service:</strong> a main agent delegates to specialist sub-agents. A single agent with one prompt blurs instructions and tool permissions.</p></details>
+<div class="quiz-q"><p class="qq">2. An agent must answer from current inventory, not its training data. Fine-tune it, or something else?</p></div>
+<details><summary>Answer 2</summary><p><strong>Give it a tool / function call (or an AI Search / MCP tool connection)</strong> so it retrieves at run time. Do not fine-tune for data that changes — same RAG-over-fine-tuning logic as Lesson 6.</p></details>
+<div class="quiz-q"><p class="qq">3. An app must call Azure OpenAI in Foundry with no key stored in code or config. How?</p></div>
+<details><summary>Answer 3</summary><p><strong>Managed identity + RBAC</strong> (e.g. Azure AI User / Cognitive Services OpenAI User on the resource); disable key auth where the stem requires it. API keys in app settings are the trap answer.</p></details>
+<div class="quiz-q"><p class="qq">4. An agent&rsquo;s tool can read orders but must never refund. Is a prompt instruction (&ldquo;never refund&rdquo;) enough?</p></div>
+<details><summary>Answer 4</summary><p><strong>No. Scope the tool/API permissions to read-only and enforce it server-side.</strong> A prompt instruction is not a security control.</p></details>
+<div class="quiz-q"><p class="qq">5. A public chat app must stop hate / violence / sexual / self-harm content, stricter for minors. Which control, configured how?</p></div>
+<details><summary>Answer 5</summary><p><strong>Azure AI Content Safety / Foundry content filters,</strong> configured per category and severity, with a stricter profile for the minors&rsquo; surface. Prompt wording alone does not filter.</p></details>
+<div class="quiz-q"><p class="qq">6. A RAG answer must be flagged when it is not supported by the retrieved passages. Does lowering temperature do this?</p></div>
+<details><summary>Answer 6</summary><p><strong>No — groundedness detection (Content Safety) / evaluation in Foundry,</strong> comparing the response against the grounding source. Lower temperature alone does not detect ungrounded output.</p></details>
+<div class="quiz-q"><p class="qq">7. Chat logs contain phone numbers that must not be retained. Nightly cleanup, or earlier?</p></div>
+<details><summary>Answer 7</summary><p><strong>PII detection + redaction before logging/storage, at ingest</strong> — not a nightly cleanup after logs are already stored and copied.</p></details>
+<div class="quiz-q"><p class="qq">8. Token spend spikes after launch with no per-model visibility. Is PTU the fix?</p></div>
+<details><summary>Answer 8</summary><p><strong>No — Foundry monitoring / Azure Monitor + cost management:</strong> track token usage, latency and errors per deployment, set alerts/budgets. PTU is a capacity/pricing choice, not a monitoring tool.</p></details>
+<div class="quiz-q"><p class="qq">9. A rewritten system prompt looks better in chat. Promote it?</p></div>
+<details><summary>Answer 9</summary><p><strong>Not yet. Run a Foundry evaluation on a fixed dataset</strong> (groundedness, relevance, coherence + safety metrics), compare against the current version, then promote — never on anecdotes.</p></details>
+<div class="quiz-q"><p class="qq">10. An agent drafts refund emails; policy says a person approves any refund over $500. What pattern?</p></div>
+<details><summary>Answer 10</summary><p><strong>Human in the loop:</strong> the agent drafts, the workflow pauses for human approval above the threshold before the send tool runs. Full autonomy is the trap when the stem states an approval policy.</p></details>
+</section>
+
+<section class="block"><h2><span class="num">02</span> Hands-on lab (30 min)</h2>
+<p class="sub">In Foundry / Microsoft Learn (free): (1) Open a Foundry project, note the managed identity and RBAC roles — write down which role lets an app call a model without a key. (2) Open Content Safety / content filters for a deployment and note the four harm categories and the severity levels you can set per category. (3) Sketch one agent workflow (triage &rarr; lookup &rarr; draft) and mark: which step is a tool call, where PII is redacted, and where a human approves. Note one control you would add before this could face the public.</p></section>
+
+<section class="block"><h2><span class="num">03</span> Exam traps</h2>
+<table class="traps"><tr><th>Scenario phrase</th><th>Exam answer</th></tr>
+<tr><td>Different specialist steps, different tools</td><td>Multi-agent / connected agents, not one mega-prompt</td></tr>
+<tr><td>Agent needs current / private data</td><td>Tool, function call, AI Search or MCP connection at run time</td></tr>
+<tr><td>No keys in code / config</td><td>Managed identity + RBAC; disable key auth if required</td></tr>
+<tr><td>Agent must never do X</td><td>Scope tool permissions server-side; a prompt is not a control</td></tr>
+<tr><td>Filter harmful prompts/completions</td><td>Content Safety / Foundry content filters, per category + severity</td></tr>
+<tr><td>Answer not supported by sources</td><td>Groundedness detection / Foundry evaluation</td></tr>
+<tr><td>Personal data in logs / transcripts</td><td>PII redaction before logging/storage, at ingest</td></tr>
+<tr><td>Token spend / latency visibility</td><td>Foundry monitoring + Azure Monitor, per deployment</td></tr>
+<tr><td>New prompt before promotion</td><td>Fixed-dataset evaluation, compare, then promote</td></tr>
+<tr><td>Policy requires approval above a threshold</td><td>Human-in-the-loop pause before the action tool runs</td></tr>
+<tr><td>Predictable high throughput</td><td>PTU / provisioned capacity — capacity, not monitoring</td></tr>
+<tr><td>Weekly-changing facts in answers</td><td>RAG over a refreshed index, not fine-tuning</td></tr>
+</table></section>
+
+<section class="block"><h2><span class="num">04</span> Quiz — answer these in the chat</h2><p class="sub">Four questions, no answers on this page — the key opens the next lesson.</p>
+<div class="quiz-q"><p class="qq">1. A support workflow has triage, order lookup, and reply drafting, each needing different tools. Single agent or multi-agent — and why?</p></div>
+<div class="quiz-q"><p class="qq">2. An app must call a Foundry model with no key in code, and its agent must never issue refunds. Name both controls, and say why a prompt instruction is not one of them.</p></div>
+<div class="quiz-q"><p class="qq">3. A public chat app for minors must block harmful content and flag RAG answers unsupported by their sources. Name both features.</p></div>
+<div class="quiz-q"><p class="qq">4. Chat logs contain phone numbers, and a new system prompt &ldquo;looks better&rdquo; in testing. Give the two decisions: where PII is handled, and what happens before the new prompt is promoted.</p></div>
+<p class="sub" style="margin-top:16px">Next (Dec 26–27): Mixed practice continues. Dec 28: timed practice assessment. Dec 29: gaps only. Exam target Dec 30 — booking only with your explicit approval; nothing is booked.</p>
+</section>
+
+<a class="back-link" href="index.html">&larr; Back to Certifications</a>
+</div></body></html>
