@@ -768,5 +768,12 @@
     "date": "2026-12-24",
     "summary": "The model never reads text \u2014 it reads integers from a learned compression dictionary: byte-level BPE merges the most frequent pairs into tokens, and those boundaries decide context, cost, and a surprising share of model mistakes. Count with the target model's tokenizer and budget the whole request.",
     "skill": "tokenization"
+  },
+  {
+    "slug": "2026-12-25-transformers-self-attention",
+    "title": "Transformers and self-attention: how attention actually computes",
+    "date": "2026-12-25",
+    "summary": "Attention is a data-dependent weighted average: project each token to query, key, and value, score with scaled dot products, mask, softmax, and mix values \u2014 per head, in parallel. The formula, the \u221ad_k scale, causal masks, multi-head, KV cache, and the O(T\u00b2) cost that shapes every LLM.",
+    "skill": "transformers-self-attention"
   }
 ]

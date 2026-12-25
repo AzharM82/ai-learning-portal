@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transformers and self-attention: how attention actually computes &middot; AI Learning Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root { --ink: #14212b; --muted: #53636f; --paper: #f6f8f7; --white: #ffffff; --line: #cbd5d8; --navy: #163247; --navy-2: #21465e; --teal: #0b8174; --teal-soft: #dff2ee; --orange: #d66332; --orange-soft: #f8e4d8; --gold: #d8a524; --gold-soft: #f7edc8; --blue-soft: #e3eef4; --red: #b3402e; --red-soft: #f9e3de; --green: #1e7a3c; --green-soft: #e2f2e6; --shadow: 0 18px 45px rgba(20, 33, 43, .09); --radius: 18px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: linear-gradient(rgba(20,33,43,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(20,33,43,.035) 1px, transparent 1px), var(--paper); background-size: 28px 28px; font-family: "Source Sans 3", sans-serif; font-size: 17px; line-height: 1.58; }
+    .shell { width: min(960px, calc(100% - 40px)); margin: 0 auto; }
+    .portal-nav{position:sticky;top:0;z-index:50;background:rgba(22,50,71,.97);border-bottom:1px solid rgba(255,255,255,.12)}
+    .portal-nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;flex-wrap:wrap}
+    .portal-brand{color:#fff;text-decoration:none;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px}
+    .portal-brand span{color:var(--gold);font-weight:400}
+    .portal-links{display:flex;gap:18px;flex-wrap:wrap}
+    .portal-links a{color:#dbe7ee;text-decoration:none;font-size:14.5px}
+    .portal-links a:hover{color:#fff;text-decoration:underline}
+    .hero { padding: 56px 0 36px; }
+    .chapter-mark { display:inline-flex;align-items:center;gap:10px;color:var(--navy); font:600 12px/1.2 "IBM Plex Mono",monospace;letter-spacing:.09em;text-transform:uppercase;margin-bottom:18px; }
+    .chapter-mark::before { content:"";width:42px;height:3px;background:var(--orange); }
+    h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.02; letter-spacing:-.03em; margin:0 0 14px; }
+    .lede { color: var(--muted); font-size: clamp(18px,2vw,22px); max-width: 64ch; margin:0 0 8px; }
+    .date-line { font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted); }
+    section.block { margin: 44px 0; }
+    h2 { font-size: 26px; letter-spacing:-.02em; margin:0 0 6px; display:flex;align-items:center;gap:12px; }
+    h2 .num { font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:var(--white); background:var(--navy);border-radius:999px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center; }
+    .sub { color:var(--muted); margin:0 0 18px; max-width: 68ch; }
+    .skill-card { background:var(--navy);color:#eaf2f7;border-radius:var(--radius);padding:22px 24px; font-family:"IBM Plex Mono",monospace;font-size:14.5px;overflow-x:auto;box-shadow:var(--shadow); }
+    .skill-card .k { color:var(--gold); }
+    .idea { font-size:21px;line-height:1.5;border-left:4px solid var(--teal);padding:6px 0 6px 20px;max-width:62ch; }
+    .idea strong { color:var(--navy); }
+    .mechanics { display:grid;gap:14px; }
+    .mech { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px 20px; display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start; }
+    .mech .mnum { font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--teal); background:var(--teal-soft);border-radius:10px;width:44px;height:44px;display:flex;align-items:center;justify-content:center; }
+    .mech h3 { margin:0 0 6px;font-size:18px; }
+    .mech p { margin:0;color:var(--muted);font-size:15.5px; }
+    .mech code, .inline-code { font-family:"IBM Plex Mono",monospace;font-size:.88em;background:var(--blue-soft); padding:2px 7px;border-radius:6px;color:var(--navy); }
+    pre.code { background:#0f2233;color:#e8f1f5;border-radius:14px;padding:20px 22px;overflow-x:auto; font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.6;margin:0; }
+    pre.code .c { color:#8ba3b0; } pre.code .s { color:#ffd479; } pre.code .k { color:#7fd6c2; }
+    .fail { border-left:4px solid var(--orange); }
+    .fail h3 .fix { display:block;margin-top:8px;font-size:15px;font-weight:500;color:var(--green); }
+    .ref-list { display:grid;gap:12px; }
+    .ref { display:flex;gap:14px;align-items:flex-start;background:var(--white);border:1px solid var(--line); border-radius:14px;padding:16px 18px;text-decoration:none;color:inherit; }
+    .ref:hover { border-color:var(--teal); }
+    .ref .badge { flex:none;font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.06em; padding:5px 10px;border-radius:999px;text-transform:uppercase; }
+    .badge.doc { background:var(--blue-soft);color:var(--navy); }
+    .badge.vid { background:var(--orange-soft);color:var(--orange); }
+    .ref h3 { margin:0 0 4px;font-size:17px; }
+    .ref p { margin:0;color:var(--muted);font-size:14.5px; }
+    .prompt-block { background:#0f2233;border-radius:var(--radius);overflow:hidden;margin-bottom:18px;box-shadow:var(--shadow); }
+    .prompt-top { display:flex;justify-content:space-between;align-items:center;gap:12px; padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.12); }
+    .prompt-top strong { color:#fff;font-size:13px;letter-spacing:.06em;font-family:"IBM Plex Mono",monospace; }
+    .copy-btn { border:1px solid #6c8796;background:transparent;color:#fff;border-radius:6px;padding:7px 11px; cursor:pointer;font-weight:700;font-size:14px; }
+    .copy-btn:hover { background:rgba(255,255,255,.1); }
+    .copy-btn:focus-visible { outline:2px solid var(--gold);outline-offset:2px; }
+    .prompt-text { color:#e8f1f5;font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.65; padding:18px;white-space:pre-wrap;margin:0; }
+    .sr-only { position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0); }
+    .quiz-q { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px; }
+    .quiz-q .qq { font-weight:700;margin:0 0 12px;font-size:18px; }
+    .qopts { display:grid;gap:8px; }
+    .qopt { text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:10px; padding:12px 14px;cursor:pointer;font-size:15.5px;color:var(--ink); }
+    .qopt:hover:not(:disabled) { border-color:var(--navy); }
+    .qopt:disabled { cursor:default;opacity:.85; }
+    .qopt.correct { background:var(--green-soft);border-color:var(--green); }
+    .qopt.wrong { background:var(--red-soft);border-color:var(--red); }
+    .qexp { margin:12px 0 0;font-size:15px;color:var(--muted); }
+    .qexp strong.ok { color:var(--green); } .qexp strong.no { color:var(--red); }
+    #quiz-score { display:none;margin-top:8px;background:var(--navy);color:#fff;border-radius:14px; padding:20px 24px;font-size:19px; }
+    #quiz-score strong { color:var(--gold); }
+    .fgrid { display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px; }
+    .fcard { perspective:900px;cursor:pointer;min-height:170px; }
+    .fcard-inner { position:relative;width:100%;height:100%;min-height:170px;transform-style:preserve-3d;transition:transform .45s; }
+    .fcard.flipped .fcard-inner { transform:rotateY(180deg); }
+    .fface { position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden; border-radius:14px;padding:18px;display:flex;align-items:center;justify-content:center;text-align:center; border:1px solid var(--line);background:var(--white);box-shadow:var(--shadow);font-size:15.5px; }
+    .fface.front { font-weight:700;color:var(--navy); }
+    .fface.back { transform:rotateY(180deg);background:var(--teal-soft);color:var(--ink);font-size:14.5px; }
+    .fcard:focus-visible { outline:2px solid var(--teal);outline-offset:3px;border-radius:14px; }
+    .triggers { display:grid;gap:10px; }
+    .trigger { background:var(--gold-soft);border-radius:12px;padding:14px 18px;font-size:16px; }
+    .trigger strong { color:var(--navy); }
+    .back-link { display:inline-block;margin:8px 0 60px;font-weight:600;color:var(--teal);text-decoration:none;font-size:17px; }
+    .back-link:hover { text-decoration:underline; }
+    .fig { background:var(--white);border:1px solid var(--line);border-radius:var(--radius); padding:12px;box-shadow:var(--shadow);overflow-x:auto; }
+    .fig svg { display:block;width:100%;height:auto; }
+    @media (prefers-reduced-motion: reduce) { .fcard-inner{transition:none;} }
+  </style></head>
+
+<body>
+<nav class="portal-nav"><div class="shell portal-nav-inner"><a class="portal-brand" href="../index.html">AI Engineering <span>&middot; Learning Portal</span></a><div class="portal-links"><a href="../index.html#daily-topics">Daily topics</a><a href="../cert/index.html">Certifications</a><a href="../index.html#loop">Loop</a><a href="../index.html#graph">Graph</a><a href="../index.html#harness">Harness</a></div></div></nav>
+<div class="shell"><header class="hero"><div class="chapter-mark">Daily topic &middot; AI engineering</div><h1>Transformers and self-attention: how attention actually computes</h1><p class="lede">Every LLM you use is, at its core, one operation repeated dozens of times: each token looks at the other tokens, scores how relevant each one is, and copies in a weighted blend of their information. That operation is attention &mdash; and once you can compute it by hand, the rest of the Transformer is plumbing.</p><p class="date-line">2026-12-25 &middot; Transformers &amp; Self-Attention</p></header>
+
+<section class="block"><h2><span class="num">01</span> The skill card</h2><p class="sub">Every topic on this portal is designed like a Codex skill: a name, a trigger, and concrete steps.</p><div class="skill-card"><pre style="margin:0">---
+<span class="k">name:</span> transformers-self-attention
+<span class="k">description:</span> Reach for this when you need to explain, debug, or
+  size a Transformer: project each token to query, key, and value,
+  score with scaled dot products, mask, softmax, and take the
+  weighted sum of values &mdash; per head, in parallel.
+---</pre></div></section>
+
+<section class="block"><h2><span class="num">02</span> The one-idea version</h2><p class="idea"><strong>Attention is a data-dependent weighted average.</strong> Each token emits a query (&ldquo;what I am looking for&rdquo;), a key (&ldquo;what I contain&rdquo;), and a value (&ldquo;what I will pass on if selected&rdquo;). Dot the query with every key to score relevance, divide by &#8730;d<sub>k</sub>, softmax the scores into weights that sum to 1, and output the weighted sum of values: <strong>Attention(Q,K,V) = softmax(QK<sup>T</sup>/&#8730;d<sub>k</sub>)V</strong>. The weights are not fixed parameters &mdash; they are computed fresh from the input, every forward pass.</p></section>
+
+<section class="block"><h2><span class="num">03</span> The picture: one token reading the whole sequence</h2><p class="sub">The token &ldquo;it&rdquo; queries the sequence, scores &ldquo;animal&rdquo; highest, and blends mostly that value into its new representation.</p><div class="fig"><svg viewBox="0 0 960 340" role="img" aria-label="Diagram: token embeddings projected to Q K V, scores computed, softmax weights, weighted sum of values" style="width:100%;height:auto">
+<rect x="20" y="30" width="170" height="54" rx="12" fill="#e3eef4" stroke="#163247" stroke-width="2"/><text x="105" y="54" text-anchor="middle" font-family="IBM Plex Mono" font-size="14" fill="#163247">EMBEDDINGS X</text><text x="105" y="73" text-anchor="middle" font-size="12" fill="#53636f">one vector per token</text>
+<text x="202" y="63" font-size="18" fill="#163247">&#8594;</text>
+<rect x="230" y="30" width="210" height="54" rx="12" fill="#f7edc8" stroke="#d8a524" stroke-width="2"/><text x="335" y="54" text-anchor="middle" font-family="IBM Plex Mono" font-size="14" fill="#163247">PROJECT: Q, K, V</text><text x="335" y="73" text-anchor="middle" font-size="12" fill="#53636f">Q=XWq  K=XWk  V=XWv</text>
+<text x="452" y="63" font-size="18" fill="#163247">&#8594;</text>
+<rect x="480" y="30" width="210" height="54" rx="12" fill="#dff2ee" stroke="#0b8174" stroke-width="2"/><text x="585" y="54" text-anchor="middle" font-family="IBM Plex Mono" font-size="14" fill="#163247">SCORE + SCALE</text><text x="585" y="73" text-anchor="middle" font-size="12" fill="#53636f">scores = QK^T / sqrt(d_k)</text>
+<text x="702" y="63" font-size="18" fill="#163247">&#8594;</text>
+<rect x="730" y="30" width="210" height="54" rx="12" fill="#f8e4d8" stroke="#d66332" stroke-width="2"/><text x="835" y="54" text-anchor="middle" font-family="IBM Plex Mono" font-size="14" fill="#163247">MASK, SOFTMAX, MIX</text><text x="835" y="73" text-anchor="middle" font-size="12" fill="#53636f">weights @ V</text>
+<text x="20" y="130" font-family="IBM Plex Mono" font-size="14" fill="#163247">Example: encoding &#8220;it&#8221; in &#8220;The animal didn&#8217;t cross the street because it was tired&#8221;</text>
+<rect x="20" y="148" width="120" height="38" rx="8" fill="#fff" stroke="#cbd5d8"/><text x="80" y="172" text-anchor="middle" font-size="14">animal &#183; 0.62</text>
+<rect x="155" y="148" width="120" height="38" rx="8" fill="#fff" stroke="#cbd5d8"/><text x="215" y="172" text-anchor="middle" font-size="14">tired &#183; 0.18</text>
+<rect x="290" y="148" width="120" height="38" rx="8" fill="#fff" stroke="#cbd5d8"/><text x="350" y="172" text-anchor="middle" font-size="14">it &#183; 0.11</text>
+<rect x="425" y="148" width="120" height="38" rx="8" fill="#fff" stroke="#cbd5d8"/><text x="485" y="172" text-anchor="middle" font-size="14">street &#183; 0.04</text>
+<rect x="560" y="148" width="380" height="38" rx="8" fill="#dff2ee" stroke="#0b8174"/><text x="750" y="172" text-anchor="middle" font-size="13">weights sum to 1 &#8594; output = &#931; weight &#215; value</text>
+<text x="20" y="225" font-family="IBM Plex Mono" font-size="14" fill="#163247">Why each step exists</text>
+<text x="20" y="252" font-size="13" fill="#163247">Scale: without /&#8730;d_k, large dot products push softmax to one-hot and gradients vanish. Mask: decoders set future scores to -&#8734; before softmax, so a token cannot peek ahead.</text>
+<text x="20" y="278" font-size="13" fill="#163247">Multi-head: run h copies with different Wq/Wk/Wv, concat the outputs, multiply by Wo. Cost: the score matrix is T&#215;T, so attention is O(T&#178;) in sequence length.</text>
+<text x="20" y="304" font-size="13" fill="#53636f">Self-attention: Q, K, V all come from the same sequence. Cross-attention: Q comes from the decoder, K and V from the encoder output.</text>
+<text x="20" y="326" font-size="13" fill="#53636f">Attention has no sense of order by itself &mdash; position must be added (positional embeddings / RoPE) or shuffled input gives the same set of outputs, shuffled.</text>
+</svg></div></section>
+
+<section class="block"><h2><span class="num">04</span> How it works</h2><p class="sub">Six mechanics, in forward-pass order.</p><div class="mechanics">
+<div class="mech"><div class="mnum">1</div><div><h3>Project every token three ways: Q, K, V</h3><p>Multiply the input matrix <code>X</code> (one embedding per token) by three learned matrices: <code>Q = XW<sup>Q</sup></code>, <code>K = XW<sup>K</sup></code>, <code>V = XW<sup>V</sup></code>. The query is what a token is looking for, the key is what it advertises, the value is the content it actually hands over when attended to. Keeping &ldquo;advertise&rdquo; (K) separate from &ldquo;hand over&rdquo; (V) is what lets a token be easy to find for one reason and useful for another.</p></div></div>
+<div class="mech"><div class="mnum">2</div><div><h3>Score by dot product, then scale by 1/&#8730;d<sub>k</sub></h3><p>Compute <code>scores = QK<sup>T</sup></code>: an T&#215;T matrix where entry (i, j) is how much token i should attend to token j. A dot product is large when query and key point the same way. Divide by <code>&#8730;d<sub>k</sub></code> (d<sub>k</sub> = key dimension, often 64 per head): as d<sub>k</sub> grows, unscaled dot products grow in magnitude, softmax saturates near 0/1, and gradients shrink to nothing. PyTorch documents the same default: <code>scale_factor = 1 / sqrt(query.size(-1))</code>.</p></div></div>
+<div class="mech"><div class="mnum">3</div><div><h3>Mask before softmax, never after</h3><p>Add the mask to the scores <em>before</em> softmax: set forbidden positions to <code>-inf</code> so softmax gives them exactly 0. A causal (decoder) mask forbids every future position &mdash; token i may only attend to j &#8804; i &mdash; which is what makes next-token training honest. A padding mask forbids pad tokens. In PyTorch SDPA, <code>is_causal=True</code> builds the lower-triangular mask for you, and boolean <code>attn_mask</code> semantics are <code>True = participate</code> &mdash; the inverse of <code>MultiheadAttention</code>&rsquo;s padding mask.</p></div></div>
+<div class="mech"><div class="mnum">4</div><div><h3>Softmax the rows, then mix values</h3><p>Apply softmax row-wise so each token&rsquo;s attention weights are positive and sum to 1, then compute <code>output = weights @ V</code>: each output row is a weighted average of value vectors. This is the whole formula: <code>softmax(QK<sup>T</sup>/&#8730;d<sub>k</sub>)V</code>. Nothing else in attention is learned at inference time &mdash; the weights themselves are a function of the input, which is why the same model attends differently on every sentence.</p></div></div>
+<div class="mech"><div class="mnum">5</div><div><h3>Run many heads in parallel, then recombine</h3><p>Split Q, K, V into <code>h</code> heads, each with dimension <code>d<sub>model</sub>/h</code> (e.g. 512/8 = 64 in the original paper), run attention independently in each head, concatenate the head outputs, and multiply by a learned output matrix <code>W<sup>O</sup></code>. Different heads can specialise &mdash; one tracking syntax, another coreference, another position &mdash; at roughly the same total compute as one full-dimension head. Modern variants share K/V across heads (MQA/GQA) to shrink the KV cache; PyTorch exposes GQA via <code>enable_gqa=True</code>.</p></div></div>
+<div class="mech"><div class="mnum">6</div><div><h3>Wrap it in a block: residual, norm, feed-forward</h3><p>Attention only moves information <em>between</em> positions; the per-token feed-forward network (MLP) is where each position processes what it gathered. A Transformer block is: <code>x = x + Attention(LN(x))</code>, then <code>x = x + MLP(LN(x))</code> (pre-norm form used by modern LLMs). Residual connections keep a clean gradient path through dozens of blocks, LayerNorm stabilises scale, and positional information (learned embeddings or RoPE) must be injected because attention alone is permutation-equivariant &mdash; it has no built-in sense of order. Stack blocks, and the final token&rsquo;s representation is what predicts the next token.</p></div></div>
+</div></section>
+
+<section class="block"><h2><span class="num">05</span> Code sketch</h2><p class="sub">Causal self-attention from scratch in PyTorch, then the one-line production version.</p><pre class="code"><span class="c"># attention.py — one causal self-attention head, spelled out</span>
+<span class="k">import</span> math, torch
+<span class="k">import</span> torch.nn.functional <span class="k">as</span> F
+
+<span class="k">class</span> Head(torch.nn.Module):
+    <span class="k">def</span> __init__(self, d_model: int, d_head: int):
+        super().__init__()
+        self.q = torch.nn.Linear(d_model, d_head, bias=False)
+        self.k = torch.nn.Linear(d_model, d_head, bias=False)
+        self.v = torch.nn.Linear(d_model, d_head, bias=False)
+        self.d_head = d_head
+
+    <span class="k">def</span> forward(self, x):  <span class="c"># x: (B, T, d_model)</span>
+        Q, K, V = self.q(x), self.k(x), self.v(x)
+        scores = Q @ K.transpose(-2, -1) / math.sqrt(self.d_head)  <span class="c"># (B, T, T)</span>
+        T = x.size(1)
+        mask = torch.ones(T, T, dtype=torch.bool, device=x.device).tril()
+        scores = scores.masked_fill(~mask, float(<span class="s">"-inf"</span>))  <span class="c"># no peeking ahead</span>
+        weights = F.softmax(scores, dim=-1)
+        <span class="k">return</span> weights @ V  <span class="c"># (B, T, d_head): weighted average of values</span>
+
+<span class="c"># Production code: same math, fused kernel (FlashAttention when available)</span>
+<span class="c"># out = F.scaled_dot_product_attention(Q, K, V, is_causal=True)</span>
+</pre></section>
+
+<section class="block"><h2><span class="num">06</span> Failure modes</h2><p class="sub">Five ways attention code bites &mdash; each with its fix.</p><div class="mechanics">
+<div class="mech fail"><div class="mnum">!</div><div><h3>Forgetting the 1/&#8730;d<sub>k</sub> scale<span class="fix">Fix: Always divide scores by sqrt(head_dim) before softmax. Without it, larger head dimensions saturate softmax at initialisation, attention collapses to one token, and gradients vanish.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Masking after softmax, or with 0 instead of -inf<span class="fix">Fix: Mask the scores before softmax by adding -inf (or a very large negative) at forbidden positions. Zeroing weights after softmax leaves rows that no longer sum to 1 and still leaks the masked values into the mix.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Assuming attention explains the model<span class="fix">Fix: Treat attention weights as a diagnostic, not an explanation. A high weight means that value was mixed in, not that it caused the prediction &mdash; validate with ablation or probing before claiming a head &ldquo;does&rdquo; something.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Ignoring the O(T&#178;) score matrix<span class="fix">Fix: Budget memory and latency as T squared per head per layer. For long contexts, use a fused kernel (SDPA / FlashAttention, which never materialises the full matrix), sliding-window or sparse attention, and a KV cache at inference instead of recomputing K/V for every new token.</span></h3></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Mixing up mask conventions between APIs<span class="fix">Fix: Check the semantics for the exact function you call. In PyTorch SDPA a boolean attn_mask True means &ldquo;participate&rdquo;; in nn.MultiheadAttention a True key_padding_mask means &ldquo;mask out&rdquo;. Invert when migrating, and unit-test with a padded batch.</span></h3></div></div>
+</div></section>
+
+<section class="block"><h2><span class="num">07</span> Go deeper</h2><p class="sub">Verified references &mdash; every link opened and checked before publishing.</p><div class="ref-list">
+<a class="ref" href="https://arxiv.org/abs/1706.03762"><span class="badge doc">Paper</span><span><h3>Attention Is All You Need &mdash; Vaswani et al. (arXiv:1706.03762)</h3><p>Why this one: the original 2017 paper &mdash; the scaled dot-product formula, multi-head attention with 8 heads of dimension 64, and positional encodings, in 15 pages.</p></span></a>
+<a class="ref" href="https://jalammar.github.io/illustrated-transformer/"><span class="badge doc">Article</span><span><h3>The Illustrated Transformer &mdash; Jay Alammar</h3><p>Why this one: the clearest visual walk-through &mdash; Q/K/V creation, scoring, scaling by 8 (&#8730;64), softmax, and the multi-head concat + Wo step, picture by picture.</p></span></a>
+<a class="ref" href="https://docs.pytorch.org/docs/main/generated/torch.nn.functional.scaled_dot_product_attention.html"><span class="badge doc">Doc</span><span><h3>PyTorch &mdash; torch.nn.functional.scaled_dot_product_attention</h3><p>Why this one: the production contract &mdash; the reference implementation in code, is_causal, mask semantics (True = participate), GQA, and the FlashAttention / memory-efficient backends it dispatches to.</p></span></a>
+<a class="ref" href="https://www.youtube.com/watch?v=eMlx5fFNoYc"><span class="badge vid">Video</span><span><h3>Attention in transformers, step-by-step &mdash; 3Blue1Brown (YouTube, Deep Learning Ch. 6)</h3><p>Why this one: animates the attention pattern as a grid of query-key dot products, then masking, values, cross-attention, and multi-head &mdash; with GPT-3 parameter counts to keep it concrete.</p></span></a>
+<a class="ref" href="https://www.youtube.com/watch?v=kCc8FmEb1nY"><span class="badge vid">Video</span><span><h3>Let&#8217;s build GPT: from scratch, in code, spelled out &mdash; Andrej Karpathy (YouTube, ~2h)</h3><p>Why this one: builds causal self-attention four ways &mdash; loops, matrix multiply, softmax, then Q/K/V &mdash; and grows it into a full multi-head Transformer block you can run.</p></span></a>
+</div></section>
+
+<section class="block"><h2><span class="num">08</span> Sample prompts</h2><p class="sub">Copy one into your AI assistant and apply it to your own work.</p><p id="live-status" class="sr-only" role="status"></p>
+<div class="prompt-block"><div class="prompt-top"><strong>TRACE ONE HEAD BY HAND</strong><button class="copy-btn" data-copy="p1">Copy</button></div><p class="prompt-text" id="p1">Take this tiny example: 4 tokens with 4-dimensional embeddings [paste vectors], one attention head, d_k = 4. Walk me through the computation step by step: project to Q, K, V using identity matrices, compute QK^T, divide by sqrt(d_k), apply a causal mask, softmax each row, and multiply by V. Show every intermediate matrix with numbers, and point out which row sums to 1 and why.</p></div>
+<div class="prompt-block"><div class="prompt-top"><strong>DEBUG MY ATTENTION BUG</strong><button class="copy-btn" data-copy="p2">Copy</button></div><p class="prompt-text" id="p2">Here is my self-attention implementation: [paste code]. The symptom is: [describe it — e.g. loss plateaus immediately / the model copies future tokens / padded positions change the output]. Check, in order: (1) is scaling by 1/sqrt(d_k) present, (2) is the mask applied before softmax with -inf, (3) do mask True/False semantics match this API, (4) are Q/K/V projections and head reshapes in the right order? Name the most likely bug first, show the corrected lines, and give me a 5-line unit test that would have caught it.</p></div>
+<div class="prompt-block"><div class="prompt-top"><strong>SIZE THE ATTENTION COST</strong><button class="copy-btn" data-copy="p3">Copy</button></div><p class="prompt-text" id="p3">For a model with [layers] layers, [heads] heads, d_model [value], and context length [T], estimate: (1) the size of one attention score matrix per layer, (2) total KV-cache memory per token and for a full context in [fp16/bf16], and (3) what changes if I switch to grouped-query attention with [kv heads] KV heads or to a fused SDPA/FlashAttention kernel. Show the arithmetic, state your assumptions, and tell me which term dominates as T grows.</p></div>
+</section>
+
+<section class="block"><h2><span class="num">09</span> Quiz</h2><p class="sub">Five questions. Click an answer &mdash; you get the explanation right away.</p><div id="quiz">
+<div class="quiz-q" data-answer="1"><p class="qq">1. What is the output of one attention head for a single token?</p><div class="qopts"><button class="qopt" data-i="0">The value vector of the single most similar token</button><button class="qopt" data-i="1">A weighted average of all value vectors, weighted by softmaxed scaled query-key dot products</button><button class="qopt" data-i="2">The token&#8217;s own embedding, unchanged</button><button class="qopt" data-i="3">A probability distribution over the vocabulary</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="2"><p class="qq">2. Why divide the scores by &#8730;d<sub>k</sub> before softmax?</p><div class="qopts"><button class="qopt" data-i="0">To make the weights sum to 1</button><button class="qopt" data-i="1">To save memory in the score matrix</button><button class="qopt" data-i="2">Because dot products grow in magnitude with d_k; unscaled, softmax saturates near 0/1 and gradients vanish</button><button class="qopt" data-i="3">To convert the scores into probabilities directly</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="0"><p class="qq">3. In a causal (decoder) model, how is &ldquo;no peeking at the future&rdquo; enforced?</p><div class="qopts"><button class="qopt" data-i="0">Future positions&#8217; scores are set to -inf before softmax, so their weights become 0</button><button class="qopt" data-i="1">Future tokens are deleted from the input</button><button class="qopt" data-i="2">The loss ignores future tokens</button><button class="qopt" data-i="3">Softmax is applied column-wise instead of row-wise</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="3"><p class="qq">4. What does multi-head attention add over a single head of the same total dimension?</p><div class="qopts"><button class="qopt" data-i="0">A larger context window</button><button class="qopt" data-i="1">Recurrence across positions</button><button class="qopt" data-i="2">Nothing &mdash; it is purely a speed optimisation</button><button class="qopt" data-i="3">Parallel attention in different learned representation subspaces, whose outputs are concatenated and mixed by Wo</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="1"><p class="qq">5. You double the context length T. What happens to the attention score matrix and its compute?</p><div class="qopts"><button class="qopt" data-i="0">It doubles</button><button class="qopt" data-i="1">It quadruples &mdash; the matrix is T&#215;T, so attention cost grows as O(T&#178;)</button><button class="qopt" data-i="2">It stays the same &mdash; attention is O(1) in T</button><button class="qopt" data-i="3">It halves, because softmax normalises</button></div><p class="qexp" hidden></p></div>
+</div><div id="quiz-score" style="display:none"></div></section>
+
+<section class="block"><h2><span class="num">10</span> Flashcards</h2><p class="sub">Click a card (or focus it and press Enter / Space) to flip it.</p><div class="fgrid">
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Attention formula</div><div class="fface back">Attention(Q,K,V) = softmax(QK^T / &#8730;d_k) V. Score with query-key dot products, scale, normalise to weights, and return the weighted sum of values.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Query, Key, Value</div><div class="fface back">Three learned projections of the same input: Q = what a token looks for, K = what it advertises (matched against queries), V = the content it passes on when attended to. Q=XWq, K=XWk, V=XWv.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Self- vs cross-attention</div><div class="fface back">Self-attention: Q, K, V all come from the same sequence. Cross-attention: Q comes from one sequence (the decoder) while K and V come from another (the encoder output).</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Causal mask</div><div class="fface back">A mask that sets scores for future positions to -inf before softmax, so each token can only attend to itself and earlier positions. It is what makes decoder training a valid next-token prediction task.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Multi-head attention</div><div class="fface back">Run h attention heads in parallel, each on a d_model/h slice with its own projections, concat the outputs, and multiply by Wo. Heads can specialise in different kinds of relationships at similar total compute.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Why &#8730;d_k?</div><div class="fface back">Dot products of d_k-dimensional vectors grow in magnitude with d_k. Large scores push softmax into saturated regions where gradients are tiny. Dividing by &#8730;d_k keeps score variance roughly constant.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">KV cache</div><div class="fface back">At inference, cache the K and V vectors of past tokens instead of recomputing them for each new token. Each step then computes one new query against the cached keys &mdash; the reason generation cost per token grows linearly, not quadratically, in practice.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Positional information</div><div class="fface back">Attention alone treats the input as a set: permute the tokens and the outputs permute identically. Order must be injected &mdash; originally sinusoidal / learned positional embeddings, in modern LLMs usually RoPE rotations applied to Q and K.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Transformer block</div><div class="fface back">Attention (mixes information between positions) + feed-forward MLP (processes each position independently), each wrapped in a residual connection and normalisation. Stacking blocks is the whole architecture.</div></div></div>
+</div></section>
+
+<section class="block"><h2><span class="num">11</span> Reach for this when&hellip;</h2><div class="triggers"><div class="trigger"><strong>Someone says &ldquo;the model pays attention to&hellip;&rdquo;</strong> &mdash; translate it into the mechanism: which query matched which key, in which head and layer, and remember the weight only shows mixing, not causation.</div><div class="trigger"><strong>Long-context cost or latency surprises you</strong> &mdash; do the T&#178; arithmetic first: score-matrix size, KV-cache bytes per token, and whether a fused kernel, GQA, or a shorter retrieved context is the right lever.</div><div class="trigger"><strong>You are debugging a from-scratch or fine-tuned model</strong> &mdash; check the attention invariants before anything exotic: scaling present, mask before softmax, mask semantics match the API, and no future leakage in a causal model.</div></div><p style="margin-top:28px"><a class="back-link" href="../index.html#daily-topics">&larr; Back to all daily topics</a></p></section>
+</div>
+<script>
+const status=document.getElementById('live-status');
+document.querySelectorAll('.copy-btn').forEach(b=>{b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.copy);try{await navigator.clipboard.writeText(t.innerText);const o=b.textContent;b.textContent='Copied';status.textContent='Prompt copied.';setTimeout(()=>b.textContent=o,1600);}catch{const r=document.createRange();r.selectNodeContents(t);const s=window.getSelection();s.removeAllRanges();s.addRange(r);status.textContent='Prompt selected.';}});});
+const explanations=[["Argmax would pick one token and lose the blend — attention is deliberately a soft, differentiable average.", "Correct. Softmax turns scaled scores into weights that sum to 1, and the output is weights @ V — a data-dependent weighted average.", "The embedding is the input to the projections, not the output — attention exists precisely to change it with context.", "Vocabulary probabilities come much later, from the final hidden state through the unembedding — not from an attention head."], ["Softmax itself makes the weights sum to 1 — scaling happens before softmax, for a different reason.", "The score matrix is T×T regardless of scaling — the division costs nothing in memory.", "Correct. Dot-product magnitude grows with dimension, pushing softmax to one-hot outputs with near-zero gradients. 1/√d_k keeps scores in softmax's sensitive range.", "Softmax converts scores to probabilities; scaling only controls how sharp that conversion is."], ["Correct. Adding -inf before softmax makes exp(score) = 0 for future positions, so they contribute nothing — while past positions renormalise to sum to 1.", "Future tokens stay in the sequence — later positions legitimately attend back to earlier ones. Only the attention into the future is blocked.", "The loss is ordinary next-token cross-entropy; honesty comes from the mask, not the loss.", "Row-wise softmax is what makes each token's outgoing weights sum to 1; direction of softmax is not the causal mechanism."], ["Heads do not change T — context length is set by training and positional scheme, not head count.", "Transformers famously have no recurrence — that is the point of the architecture.", "It is not just speed: separate projections let heads learn different matching criteria, which a single head cannot express as well.", "Correct. Each head attends in its own projected subspace; concat + Wo mixes the heads' findings back into one representation."], ["Doubling T doubles both dimensions of the T×T matrix — 2×2 = 4× entries.", "Correct. Scores are computed for every (query, key) pair, so compute and naive memory grow quadratically — the core long-context cost problem.", "Attention is the opposite of O(1) in T — every token interacts with every other token.", "Softmax normalises values, not counts — the matrix still has T² entries to compute."]];
+const questions=[...document.querySelectorAll('.quiz-q')];let score=0,answered=0;
+questions.forEach((q,qi)=>{const correct=parseInt(q.dataset.answer,10);const exp=q.querySelector('.qexp');q.querySelectorAll('.qopt').forEach(btn=>{btn.addEventListener('click',()=>{if(q.dataset.done)return;q.dataset.done="1";const chosen=parseInt(btn.dataset.i,10);const ok=chosen===correct;q.querySelectorAll('.qopt').forEach(x=>{x.disabled=true;if(parseInt(x.dataset.i,10)===correct)x.classList.add('correct');});if(!ok)btn.classList.add('wrong');else score++;answered++;exp.hidden=false;exp.innerHTML=ok?"<strong class=\"ok\">Correct.</strong> "+explanations[qi][chosen]:"<strong class=\"no\">Not quite.</strong> "+explanations[qi][chosen];if(answered===questions.length){const box=document.getElementById('quiz-score');box.style.display="block";box.innerHTML="You scored <strong>"+score+" / "+questions.length+"</strong>."+(score===questions.length?" Clean sweep — you can compute attention by hand and size it in production.":score>=3?" Solid — re-read the mechanic you missed.":" Worth a re-read of sections 04 and 06 before your next Transformer deep-dive.");}});});});
+document.querySelectorAll('.fcard').forEach(c=>{const f=()=>c.classList.toggle('flipped');c.addEventListener('click',f);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f();}});});
+</script></body></html>
