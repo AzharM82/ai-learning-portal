@@ -775,5 +775,12 @@
     "date": "2026-12-25",
     "summary": "Attention is a data-dependent weighted average: project each token to query, key, and value, score with scaled dot products, mask, softmax, and mix values \u2014 per head, in parallel. The formula, the \u221ad_k scale, causal masks, multi-head, KV cache, and the O(T\u00b2) cost that shapes every LLM.",
     "skill": "transformers-self-attention"
+  },
+  {
+    "slug": "2026-12-26-positional-encoding-rope",
+    "title": "Positional encoding and RoPE: how a Transformer knows word order",
+    "date": "2026-12-26",
+    "summary": "Attention is permutation-equivariant \u2014 shuffle the tokens and the outputs shuffle with them. Position must be injected: sinusoidal and learned embeddings add it at the input, ALiBi subtracts a distance penalty, and RoPE rotates Q and K pair-by-pair so the dot product depends only on the relative offset (n\u2212m) \u2014 plus rope_theta, the scaling family (linear, NTK, YaRN), and why running past trained length breaks.",
+    "skill": "positional-encoding-rope"
   }
 ]

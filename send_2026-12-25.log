@@ -1,0 +1,9 @@
+{
+  "id": "1a2ae3fa228e3cad",
+  "labelIds": [
+    "SENT"
+  ],
+  "threadId": "1a2ae3fa228e3cad"
+}
+Final sent message (supersedes the original request): {"from":null,"to":["reachazhar@hotmail.com"],"cc":["mazhar@microsoft.com"],"bcc":[],"subject":"Today's AI topic: Transformers and self-attention: how attention actually computes","body":"<html><body style=\"font-family:Arial,sans-serif;color:#14212b;line-height:1.5\">\n<h2 style=\"color:#163247\">Today's AI topic: <a href=\"https://azharm82.github.io/ai-learning-portal/topics/2026-12-25-transformers-self-attention.html\">Transformers and self-attention: how attention actually computes</a></h2>\n<p>Attention is the one operation underneath every LLM you build on: each token projects to a query, key, and value, scores relevance with scaled dot products, and mixes in a weighted average of values. This lesson computes it step by step — the &radic;d<sub>k</sub> scale, causal masking, multi-head attention, the KV cache, and the O(T&sup2;) cost that drives long-context pricing and latency.</p>\n<p>It matters for an AI/software engineer because debugging model behaviour, sizing inference, and judging long-context claims all reduce to these mechanics — once you can trace one head by hand, framework and vendor abstractions stop being magic.</p>\n<p><a href=\"https://azharm82.github.io/ai-learning-portal/topics/2026-12-25-transformers-self-attention.html\">Read the lesson, take the quiz, and flip the flashcards &rarr;</a></p>\n<p style=\"color:#53636f\">The next topic arrives tomorrow.</p>\n</body></html>","attachments":[],"user_edited":false}
+Sent to reachazhar@hotmail.com, mazhar@microsoft.com. Tell the user who it went to and the subject. Keep Gmail message, thread and draft IDs out of your reply unless the user asked for them.
