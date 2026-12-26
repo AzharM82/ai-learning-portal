@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 10 — Mixed practice 5: Full-syllabus review + exam-day tactics &middot; AI-103 &middot; AI Learning Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root { --ink: #14212b; --muted: #53636f; --paper: #f6f8f7; --white: #ffffff; --line: #cbd5d8; --navy: #163247; --navy-2: #21465e; --teal: #0b8174; --teal-soft: #dff2ee; --orange: #d66332; --orange-soft: #f8e4d8; --gold: #d8a524; --gold-soft: #f7edc8; --blue-soft: #e3eef4; --shadow: 0 18px 45px rgba(20, 33, 43, .09); --radius: 18px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: linear-gradient(rgba(20,33,43,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(20,33,43,.035) 1px, transparent 1px), var(--paper); background-size: 28px 28px; font-family: "Source Sans 3", sans-serif; font-size: 17px; line-height: 1.58; }
+    .shell { width: min(960px, calc(100% - 40px)); margin: 0 auto; }
+    .portal-nav{position:sticky;top:0;z-index:50;background:rgba(22,50,71,.97);border-bottom:1px solid rgba(255,255,255,.12)}
+    .portal-nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;flex-wrap:wrap}
+    .portal-brand{color:#fff;text-decoration:none;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px}
+    .portal-brand span{color:var(--gold);font-weight:400}
+    .portal-links{display:flex;gap:18px;flex-wrap:wrap}
+    .portal-links a{color:#dbe7ee;text-decoration:none;font-size:14.5px}
+    .portal-links a:hover{color:#fff;text-decoration:underline}
+    .hero { padding: 56px 0 36px; }
+    .chapter-mark { display:inline-flex;align-items:center;gap:10px;color:var(--navy); font:600 12px/1.2 "IBM Plex Mono",monospace;letter-spacing:.09em;text-transform:uppercase;margin-bottom:18px; }
+    .chapter-mark::before { content:"";width:42px;height:3px;background:var(--orange); }
+    h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.02; letter-spacing:-.03em; margin:0 0 14px; }
+    .lede { color: var(--muted); font-size: clamp(18px,2vw,22px); max-width: 64ch; margin:0 0 8px; }
+    .date-line { font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted); }
+    section.block { margin: 44px 0; }
+    h2 { font-size: 26px; letter-spacing:-.02em; margin:0 0 6px; display:flex;align-items:center;gap:12px; }
+    h2 .num { font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:var(--white); background:var(--navy);border-radius:999px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center; }
+    .sub { color:var(--muted); margin:0 0 18px; max-width: 68ch; }
+    .idea { font-size:21px;line-height:1.5;border-left:4px solid var(--teal);padding:6px 0 6px 20px;max-width:62ch; }
+    .idea strong { color:var(--navy); }
+    ul.tight { margin:0 0 18px;padding-left:20px;color:var(--muted); }
+    ul.tight li { margin-bottom:8px; }
+    table.traps { width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15.5px; }
+    table.traps th, table.traps td { text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top; }
+    table.traps th { background:var(--navy);color:#fff;font-weight:700; }
+    table.traps tr:last-child td { border-bottom:none; }
+    table.traps td:first-child { font-weight:600;color:var(--navy); }
+    details { border-top: 1px solid var(--line); }
+    details:last-child { border-bottom: 1px solid var(--line); }
+    summary { cursor: pointer; list-style: none; padding: 18px 4px; font-weight: 700; font-size: 18px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; float: right; color: var(--orange); font-family: "IBM Plex Mono"; }
+    details[open] summary::after { content: "−"; }
+    details p { max-width: 850px; color: var(--muted); padding: 0 4px 18px; margin-bottom: 0; }
+    .quiz-q { margin:0 0 6px; }
+    .quiz-q .qq { font-weight:700;font-size:17px;margin:0 0 4px; }
+    .back-link { display:inline-block;margin:8px 0 60px;font-weight:600;color:var(--teal);text-decoration:none;font-size:17px; }
+    .back-link:hover { text-decoration:underline; }
+  </style></head><body><nav class="portal-nav"><div class="shell portal-nav-inner"><a class="portal-brand" href="../index.html">AI Engineering <span>&middot; Learning Portal</span></a><div class="portal-links"><a href="../index.html#daily-topics">Daily topics</a><a href="index.html">Certifications</a><a href="../index.html#loop">Loop</a><a href="../index.html#graph">Graph</a><a href="../index.html#harness">Harness</a></div></div></nav>
+<div class="shell"><header class="hero"><div class="chapter-mark">AI-103 &middot; Lesson 10 &middot; Mixed practice 5 &middot; Dec 22–27, Day 5</div><h1>Mixed practice 5: Full-syllabus review + exam-day tactics</h1><p class="lede">Dec 28 is the timed practice assessment. Today is the last teaching day before it, so this set mixes all five domains in random order — the way the real exam does. The skill is discrimination: each stem contains one phrase that decides the answer.</p><p class="date-line">Dec 26, 2026 &middot; Includes the Lesson 9 answer key (brief) &middot; Includes Claude session 6 (Claude Code configuration &amp; workflows) &middot; ~30–45 minutes</p></header>
+
+<section class="block"><h2><span class="num">00</span> Lesson 9 answer key — brief</h2><p class="sub">The Lesson 9 quiz was unanswered in chat, so here is the key before we move on:</p>
+<ul class="tight">
+<li><strong>1. Multi-agent / connected agents</strong> — triage, lookup and drafting each need different prompts and tool sets; a main agent delegates to specialists.</li>
+<li><strong>2. Managed identity + RBAC</strong> (no key in code) <strong>and server-side read-only tool permissions</strong>. A prompt saying &ldquo;never refund&rdquo; is not a security control.</li>
+<li><strong>3. Content Safety / Foundry content filters</strong> (per category + severity, stricter for minors) <strong>and groundedness detection / Foundry evaluation</strong> for unsupported RAG answers.</li>
+<li><strong>4. PII redaction at ingest</strong>, before logging/storage; <strong>and fixed-dataset evaluation, compare, then promote</strong> for a new prompt — never on anecdotes.</li>
+</ul></section>
+
+<section class="block"><h2><span class="num">01</span> Practice set — commit, then open the answer</h2><p class="sub">Ten scenario questions across all five domains, in exam order (mixed). Say your answer out loud before opening each one.</p>
+<div class="quiz-q"><p class="qq">1. A summarisation workload is predictable, high-volume and latency-sensitive, and finance wants a fixed capacity cost. Pay-as-you-go, or what?</p></div>
+<details><summary>Answer 1</summary><p><strong>Provisioned Throughput (PTU).</strong> Pay-as-you-go is for variable/spiky load; PTU is the reserved-capacity answer when the stem says predictable + latency-sensitive.</p></details>
+<div class="quiz-q"><p class="qq">2. Product prices change weekly and answers must cite the current catalogue. Fine-tune, or what?</p></div>
+<details><summary>Answer 2</summary><p><strong>RAG over a refreshed Azure AI Search index.</strong> Fine-tuning bakes in stale prices and cannot cite sources.</p></details>
+<div class="quiz-q"><p class="qq">3. A retailer must locate every instance of its own branded product on a shelf photo. Classification, or what?</p></div>
+<details><summary>Answer 3</summary><p><strong>Custom Vision object detection</strong> — a box per instance, trained on its own labels. Classification gives one label for the whole image; prebuilt Image Analysis does not know the retailer&rsquo;s labels.</p></details>
+<div class="quiz-q"><p class="qq">4. Reviews must show which feature drove sentiment — &ldquo;battery great, screen poor&rdquo; — per feature. Plain sentiment, or what?</p></div>
+<details><summary>Answer 4</summary><p><strong>Opinion mining (Azure AI Language).</strong> Plain sentiment returns only document/sentence scores and cannot attribute sentiment to a feature.</p></details>
+<div class="quiz-q"><p class="qq">5. Invoices, receipts and contracts arrive in one stream, the app may call only one endpoint. Three endpoints, or what?</p></div>
+<details><summary>Answer 5</summary><p><strong>Custom composed model:</strong> its classifier routes each document to the right underlying model behind a single endpoint.</p></details>
+<div class="quiz-q"><p class="qq">6. An extracted total returns confidence 0.62. Accept it, reject the document, or what?</p></div>
+<details><summary>Answer 6</summary><p><strong>Route that field to human review.</strong> Do not accept silently, and do not reject the whole document — field-level confidence exists for field-level routing.</p></details>
+<div class="quiz-q"><p class="qq">7. An app in a VNet must call a Foundry model with no key in code or config. How?</p></div>
+<details><summary>Answer 7</summary><p><strong>Managed identity + RBAC + private endpoint;</strong> disable key auth where required.</p></details>
+<div class="quiz-q"><p class="qq">8. A public chat app used by minors must block hate/violence/sexual/self-harm content. Prompt wording, or what?</p></div>
+<details><summary>Answer 8</summary><p><strong>Content Safety / Foundry content filters,</strong> per category and severity, with a stricter profile for the minors&rsquo; surface.</p></details>
+<div class="quiz-q"><p class="qq">9. An agent must answer from current inventory, not training data. Fine-tune it, or what?</p></div>
+<details><summary>Answer 9</summary><p><strong>Give it a tool / function call (or AI Search / MCP connection)</strong> that retrieves at run time. Do not fine-tune for data that changes.</p></details>
+<div class="quiz-q"><p class="qq">10. A rewritten system prompt &ldquo;looks better&rdquo; in ad-hoc chat. Promote it?</p></div>
+<details><summary>Answer 10</summary><p><strong>Not yet. Evaluate on a fixed dataset in Foundry</strong> (groundedness, relevance, coherence + safety), compare against the current version, then promote.</p></details>
+</section>
+
+<section class="block"><h2><span class="num">02</span> Hands-on lab (30 min)</h2>
+<p class="sub">Timed drill, exam conditions: (1) Set a 20-minute timer and answer the 10 questions above again from memory, writing only the service/control name per question. (2) Score yourself against the notes — list every miss by its discriminating phrase, not by topic. (3) Open the free official practice assessment landing page (aka.ms/AI103-PA) and note its format so Dec 28 holds no surprises — do NOT start the full timed run today; that is Dec 28. Note your top two miss-phrases for the Dec 29 gaps session.</p></section>
+
+<section class="block"><h2><span class="num">03</span> Exam traps</h2>
+<table class="traps"><tr><th>Scenario phrase</th><th>Exam answer</th></tr>
+<tr><td>Predictable, high-volume, latency-sensitive</td><td>PTU / provisioned throughput</td></tr>
+<tr><td>Facts change weekly / citations required</td><td>RAG over refreshed index, not fine-tuning</td></tr>
+<tr><td>Every instance, own labels, shelf photo</td><td>Custom Vision object detection</td></tr>
+<tr><td>Which feature drove the sentiment</td><td>Opinion mining, not plain sentiment</td></tr>
+<tr><td>Many document types, one endpoint</td><td>Custom composed model (classifier routes)</td></tr>
+<tr><td>Field confidence low (e.g. 0.62)</td><td>Human review for that field</td></tr>
+<tr><td>No keys in code, VNet</td><td>Managed identity + RBAC + private endpoint</td></tr>
+<tr><td>Minors + harmful content</td><td>Content filters per category/severity, stricter profile</td></tr>
+<tr><td>Agent needs current / private data</td><td>Tool / function / AI Search / MCP at run time</td></tr>
+<tr><td>New prompt &ldquo;looks better&rdquo;</td><td>Fixed-dataset evaluation, compare, then promote</td></tr>
+<tr><td>Photo of text / whiteboard</td><td>Vision Read (OCR) — text + positions only</td></tr>
+<tr><td>Structured fields from a form</td><td>Document Intelligence, not Vision Read</td></tr>
+</table></section>
+
+<section class="block"><h2><span class="num">04</span> Claude session 6 — Claude Code configuration &amp; workflows</h2>
+<p class="sub">CCAR-F domain: Claude Code Configuration &amp; Workflows (20%). Claude Academy framing:</p>
+<ul class="tight">
+<li><strong>CLAUDE.md</strong> is the durable project context — build/test commands, conventions, architecture notes — loaded every session, so per-turn prompts stay specific.</li>
+<li><strong>Skills</strong> package reusable workflows (instructions + scripts + references) loaded on demand; use a Skill for a repeated procedure, not a longer prompt pasted each time.</li>
+<li><strong>Hooks</strong> run your code at fixed lifecycle points — deterministic control the model cannot talk its way out of, the same principle as server-side tool permissions in Lesson 9.</li>
+<li><strong>Subagents</strong> delegate a bounded sub-task with its own context, keeping the main session clean — the Claude Code analogue of the multi-agent pattern.</li>
+<li><strong>Projects</strong> carry durable instructions/files across chats for non-code work; a Project is shared context, not a certification.</li>
+</ul>
+<p class="sub"><strong>Claude quiz:</strong> A team re-pastes the same 40-line procedure into every Claude Code prompt and still gets inconsistent runs. Name two configuration fixes and say which one gives a guarantee the model cannot override.</p></section>
+
+<section class="block"><h2><span class="num">05</span> Quiz — answer these in the chat</h2><p class="sub">Four questions, no answers on this page — the key opens the next lesson.</p>
+<div class="quiz-q"><p class="qq">1. A workload is predictable and high-volume, and a second workload&rsquo;s prices change weekly and need citations. Name both answers: the deployment choice, and the grounding pattern.</p></div>
+<div class="quiz-q"><p class="qq">2. Reviews must attribute sentiment per feature, and a shelf photo must locate every instance of the retailer&rsquo;s own product. Name both services/features.</p></div>
+<div class="quiz-q"><p class="qq">3. Invoices, receipts and contracts arrive in one stream behind one endpoint, and one extracted total scores 0.62. Name the model pattern and the confidence decision.</p></div>
+<div class="quiz-q"><p class="qq">4. (Claude) A team re-pastes the same procedure into every prompt and still gets inconsistent runs. Name two Claude Code configuration fixes, and say which one the model cannot override.</p></div>
+<p class="sub" style="margin-top:16px">Next (Dec 27): Mixed practice 6 — final review + labs. Dec 28: timed practice assessment. Dec 29: gaps only. Exam target Dec 30 — booking only with your explicit approval; nothing is booked.</p>
+</section>
+
+<a class="back-link" href="index.html">&larr; Back to Certifications</a>
+</div></body></html>
