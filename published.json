@@ -782,5 +782,12 @@
     "date": "2026-12-26",
     "summary": "Attention is permutation-equivariant \u2014 shuffle the tokens and the outputs shuffle with them. Position must be injected: sinusoidal and learned embeddings add it at the input, ALiBi subtracts a distance penalty, and RoPE rotates Q and K pair-by-pair so the dot product depends only on the relative offset (n\u2212m) \u2014 plus rope_theta, the scaling family (linear, NTK, YaRN), and why running past trained length breaks.",
     "skill": "positional-encoding-rope"
+  },
+  {
+    "slug": "2026-12-27-sampling-decoding-strategies",
+    "title": "Sampling and decoding: temperature, top-k, top-p, and greedy vs stochastic generation",
+    "date": "2026-12-27",
+    "summary": "The model never chooses a word \u2014 it scores every token, and decoding chooses. Greedy takes the argmax and loops, pure sampling draws from the full tail and drifts, so reshape with temperature (divide logits by T), truncate with top-k / top-p / min-p, renormalise, then sample \u2014 and tune one knob at a time, with a seed and an eval.",
+    "skill": "sampling-decoding"
   }
 ]
