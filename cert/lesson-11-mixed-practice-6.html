@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 11 — Mixed practice 6: Final review + labs &middot; AI-103 &middot; AI Learning Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root { --ink: #14212b; --muted: #53636f; --paper: #f6f8f7; --white: #ffffff; --line: #cbd5d8; --navy: #163247; --navy-2: #21465e; --teal: #0b8174; --teal-soft: #dff2ee; --orange: #d66332; --orange-soft: #f8e4d8; --gold: #d8a524; --gold-soft: #f7edc8; --blue-soft: #e3eef4; --shadow: 0 18px 45px rgba(20, 33, 43, .09); --radius: 18px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: linear-gradient(rgba(20,33,43,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(20,33,43,.035) 1px, transparent 1px), var(--paper); background-size: 28px 28px; font-family: "Source Sans 3", sans-serif; font-size: 17px; line-height: 1.58; }
+    .shell { width: min(960px, calc(100% - 40px)); margin: 0 auto; }
+    .portal-nav{position:sticky;top:0;z-index:50;background:rgba(22,50,71,.97);border-bottom:1px solid rgba(255,255,255,.12)}
+    .portal-nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;flex-wrap:wrap}
+    .portal-brand{color:#fff;text-decoration:none;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px}
+    .portal-brand span{color:var(--gold);font-weight:400}
+    .portal-links{display:flex;gap:18px;flex-wrap:wrap}
+    .portal-links a{color:#dbe7ee;text-decoration:none;font-size:14.5px}
+    .portal-links a:hover{color:#fff;text-decoration:underline}
+    .hero { padding: 56px 0 36px; }
+    .chapter-mark { display:inline-flex;align-items:center;gap:10px;color:var(--navy); font:600 12px/1.2 "IBM Plex Mono",monospace;letter-spacing:.09em;text-transform:uppercase;margin-bottom:18px; }
+    .chapter-mark::before { content:"";width:42px;height:3px;background:var(--orange); }
+    h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.02; letter-spacing:-.03em; margin:0 0 14px; }
+    .lede { color: var(--muted); font-size: clamp(18px,2vw,22px); max-width: 64ch; margin:0 0 8px; }
+    .date-line { font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted); }
+    section.block { margin: 44px 0; }
+    h2 { font-size: 26px; letter-spacing:-.02em; margin:0 0 6px; display:flex;align-items:center;gap:12px; }
+    h2 .num { font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:var(--white); background:var(--navy);border-radius:999px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center; }
+    .sub { color:var(--muted); margin:0 0 18px; max-width: 68ch; }
+    .idea { font-size:21px;line-height:1.5;border-left:4px solid var(--teal);padding:6px 0 6px 20px;max-width:62ch; }
+    .idea strong { color:var(--navy); }
+    ul.tight { margin:0 0 18px;padding-left:20px;color:var(--muted); }
+    ul.tight li { margin-bottom:8px; }
+    table.traps { width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15.5px; }
+    table.traps th, table.traps td { text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top; }
+    table.traps th { background:var(--navy);color:#fff;font-weight:700; }
+    table.traps tr:last-child td { border-bottom:none; }
+    table.traps td:first-child { font-weight:600;color:var(--navy); }
+    details { border-top: 1px solid var(--line); }
+    details:last-child { border-bottom: 1px solid var(--line); }
+    summary { cursor: pointer; list-style: none; padding: 18px 4px; font-weight: 700; font-size: 18px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; float: right; color: var(--orange); font-family: "IBM Plex Mono"; }
+    details[open] summary::after { content: "−"; }
+    details p { max-width: 850px; color: var(--muted); padding: 0 4px 18px; margin-bottom: 0; }
+    .quiz-q { margin:0 0 6px; }
+    .quiz-q .qq { font-weight:700;font-size:17px;margin:0 0 4px; }
+    .back-link { display:inline-block;margin:8px 0 60px;font-weight:600;color:var(--teal);text-decoration:none;font-size:17px; }
+    .back-link:hover { text-decoration:underline; }
+  </style></head><body><nav class="portal-nav"><div class="shell portal-nav-inner"><a class="portal-brand" href="../index.html">AI Engineering <span>&middot; Learning Portal</span></a><div class="portal-links"><a href="../index.html#daily-topics">Daily topics</a><a href="index.html">Certifications</a><a href="../index.html#loop">Loop</a><a href="../index.html#graph">Graph</a><a href="../index.html#harness">Harness</a></div></div></nav>
+<div class="shell"><header class="hero"><div class="chapter-mark">AI-103 &middot; Lesson 11 &middot; Mixed practice 6 &middot; Dec 22–27, Day 6 (final)</div><h1>Mixed practice 6: Final review + labs</h1><p class="lede">Tomorrow (Dec 28) is the timed practice assessment — no new teaching after today. This last practice set uses fresh scenarios, not repeats: if you can name the phrase that decides each answer, you are ready for tomorrow&rsquo;s timed run. Every miss becomes a Dec 29 gap item, nothing else.</p><p class="date-line">Dec 27, 2026 &middot; Includes the Lesson 10 answer key (brief) &middot; No Claude section today — session 6 ran in Lesson 10 &middot; ~30–45 minutes</p></header>
+
+<section class="block"><h2><span class="num">00</span> Lesson 10 answer key — brief</h2><p class="sub">The Lesson 10 quiz was unanswered in chat, so here is the key before we move on:</p>
+<ul class="tight">
+<li><strong>1. PTU</strong> for the predictable, high-volume workload; <strong>RAG over a refreshed Azure AI Search index</strong> (not fine-tuning) when prices change weekly and citations are required.</li>
+<li><strong>2. Opinion mining</strong> for per-feature sentiment; <strong>Custom Vision object detection</strong> to locate every instance of your own product.</li>
+<li><strong>3. Custom composed model</strong> (classifier routes) for many document types behind one endpoint; a field at confidence <strong>0.62 goes to human review</strong>.</li>
+<li><strong>4. (Claude)</strong> Put durable context in <strong>CLAUDE.md</strong> and package the repeated procedure as a <strong>Skill</strong>. The guarantee the model cannot override is a <strong>hook</strong> — deterministic code at a lifecycle point, not an instruction.</li>
+</ul></section>
+
+<section class="block"><h2><span class="num">01</span> Practice set — commit, then open the answer</h2><p class="sub">Ten fresh scenario questions across all five domains, in exam order (mixed). Say your answer out loud before opening each one.</p>
+<div class="quiz-q"><p class="qq">1. After release, quality complaints rise and leadership asks for token usage and request traces per deployment. Bigger model, or what?</p></div>
+<details><summary>Answer 1</summary><p><strong>Enable diagnostic settings and monitor with Azure Monitor / Log Analytics</strong> — token and request metrics per deployment. A bigger model is not an observability answer; you cannot fix what you cannot trace.</p></details>
+<div class="quiz-q"><p class="qq">2. A RAG app over manuals returns irrelevant chunks. Fine-tune it, or what?</p></div>
+<details><summary>Answer 2</summary><p><strong>Fix the retrieval layer first:</strong> chunk size/overlap for the document type, embeddings + hybrid search (keyword + vector) with semantic ranking in Azure AI Search. Do not fine-tune to repair bad retrieval.</p></details>
+<div class="quiz-q"><p class="qq">3. An agent must check order status in an external system described by an OpenAPI spec and return the live result. Static knowledge, or what?</p></div>
+<details><summary>Answer 3</summary><p><strong>Register it as a tool / function call</strong> the agent invokes at run time. Training data and static knowledge cannot return live order state.</p></details>
+<div class="quiz-q"><p class="qq">4. A door system must identify specific enrolled employees, not just detect that a face is present. Detection, or what?</p></div>
+<details><summary>Answer 4</summary><p><strong>Face service identification with a trained person group</strong> — a Limited Access capability requiring approval. Detection alone never names a person.</p></details>
+<div class="quiz-q"><p class="qq">5. An accessibility feature needs a description, tags and dense captions for arbitrary photos. Custom Vision, or what?</p></div>
+<details><summary>Answer 5</summary><p><strong>Prebuilt Image Analysis</strong> (caption / dense captions / tags). Custom Vision is for your own labels, not general scene description.</p></details>
+<div class="quiz-q"><p class="qq">6. Users phrase the same request many ways — &ldquo;reset my password&rdquo;, &ldquo;locked out&rdquo;, &ldquo;can&rsquo;t sign in&rdquo; — and the bot must map each phrasing to one action plus its entities. Question Answering, or what?</p></div>
+<details><summary>Answer 6</summary><p><strong>Conversational Language Understanding (CLU)</strong> — intents + entities. Question Answering matches a question to a stored answer; it does not classify intent.</p></details>
+<div class="quiz-q"><p class="qq">7. Support tickets must be filed into the company&rsquo;s own taxonomy, and a ticket can carry more than one category. Prebuilt categories, or what?</p></div>
+<details><summary>Answer 7</summary><p><strong>Custom text classification (multi-label project)</strong> in Azure AI Language. Prebuilt categories are not the company&rsquo;s taxonomy.</p></details>
+<div class="quiz-q"><p class="qq">8. A scanned contract&rsquo;s tables and key-value pairs must be extracted with their structure preserved. Vision Read, or what?</p></div>
+<details><summary>Answer 8</summary><p><strong>Document Intelligence Layout</strong> (or the matching prebuilt) — structure, tables, key-value pairs. Vision Read returns text lines and positions only, no structure.</p></details>
+<div class="quiz-q"><p class="qq">9. Forms arrive with the same fields but layouts that vary by sender, including some handwriting. Custom template, or what?</p></div>
+<details><summary>Answer 9</summary><p><strong>Custom neural model</strong> — it learns field positions across varying layouts. Custom template needs a fixed layout per form type.</p></details>
+<div class="quiz-q"><p class="qq">10. A public assistant is being probed with jailbreak / prompt-injection attempts. A sterner system prompt, or what?</p></div>
+<details><summary>Answer 10</summary><p><strong>Content Safety Prompt Shields</strong> on user prompts, plus content filters on output. A sterner system prompt is not a shield.</p></details>
+</section>
+
+<section class="block"><h2><span class="num">02</span> Hands-on lab (30 min)</h2>
+<p class="sub">Final-review drill: (1) Re-answer the 10 questions above from memory in 15 minutes, writing only the service/feature name and the deciding phrase. (2) Score yourself; every miss goes on a written gap list headed &ldquo;Dec 29&rdquo; — tomorrow&rsquo;s timed assessment will add to it, and Dec 29 works ONLY from that combined list. (3) Rehearse tomorrow: open the free official practice assessment (aka.ms/AI103-PA), confirm you can sign in and see the format, and block ~2 hours on Dec 28 — do not start it today. (4) Write your exam-day checklist: ID name matches booking name, quiet room, OnVUE/center choice decided — booking itself still needs your explicit approval; nothing is booked.</p></section>
+
+<section class="block"><h2><span class="num">03</span> Exam traps</h2>
+<table class="traps"><tr><th>Scenario phrase</th><th>Exam answer</th></tr>
+<tr><td>Token usage / traces per deployment</td><td>Azure Monitor + diagnostic settings / Log Analytics</td></tr>
+<tr><td>RAG returns irrelevant chunks</td><td>Fix chunking + hybrid search / semantic ranker, not fine-tuning</td></tr>
+<tr><td>Live status from an external system (OpenAPI)</td><td>Tool / function call at run time</td></tr>
+<tr><td>Identify a specific enrolled person</td><td>Face identification + person group (Limited Access)</td></tr>
+<tr><td>Describe any photo / alt text</td><td>Prebuilt Image Analysis captions, not Custom Vision</td></tr>
+<tr><td>Same intent, many phrasings</td><td>CLU (intents + entities), not Question Answering</td></tr>
+<tr><td>Company&rsquo;s own taxonomy, multi-label</td><td>Custom text classification (multi-label)</td></tr>
+<tr><td>Tables + key-value, structure preserved</td><td>Document Intelligence Layout, not Vision Read</td></tr>
+<tr><td>Same fields, layouts vary, handwriting</td><td>Custom neural, not custom template</td></tr>
+<tr><td>Jailbreak / prompt injection attempts</td><td>Prompt Shields, not a sterner prompt</td></tr>
+<tr><td>Question matched to a stored answer</td><td>Question Answering (knowledge base)</td></tr>
+<tr><td>One label for the whole image</td><td>Classification, not object detection</td></tr>
+</table></section>
+
+<section class="block"><h2><span class="num">04</span> Quiz — answer these in the chat</h2><p class="sub">Four questions, no answers on this page — the key opens the next lesson.</p>
+<div class="quiz-q"><p class="qq">1. A RAG app returns irrelevant chunks, and leadership wants token usage per deployment. Name both fixes: the retrieval fix, and the observability setup.</p></div>
+<div class="quiz-q"><p class="qq">2. A door system must identify enrolled employees, and an accessibility feature must caption arbitrary photos. Name both services/capabilities.</p></div>
+<div class="quiz-q"><p class="qq">3. Users phrase one intent many ways, and tickets need the company&rsquo;s own multi-label taxonomy. Name both Azure AI Language features.</p></div>
+<div class="quiz-q"><p class="qq">4. Contract tables must keep their structure, layouts vary by sender with some handwriting, and attackers are probing with jailbreak prompts. Name all three answers.</p></div>
+<p class="sub" style="margin-top:16px">Next (Dec 28): timed practice assessment. Dec 29: gaps only, from your gap list. Exam target Dec 30 — booking only with your explicit approval; nothing is booked.</p>
+</section>
+
+<a class="back-link" href="index.html">&larr; Back to Certifications</a>
+</div></body></html>
