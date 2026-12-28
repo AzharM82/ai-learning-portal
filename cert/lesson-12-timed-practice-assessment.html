@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 12 — Timed practice assessment &middot; AI-103 &middot; AI Learning Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root { --ink: #14212b; --muted: #53636f; --paper: #f6f8f7; --white: #ffffff; --line: #cbd5d8; --navy: #163247; --navy-2: #21465e; --teal: #0b8174; --teal-soft: #dff2ee; --orange: #d66332; --orange-soft: #f8e4d8; --gold: #d8a524; --gold-soft: #f7edc8; --blue-soft: #e3eef4; --shadow: 0 18px 45px rgba(20, 33, 43, .09); --radius: 18px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: linear-gradient(rgba(20,33,43,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(20,33,43,.035) 1px, transparent 1px), var(--paper); background-size: 28px 28px; font-family: "Source Sans 3", sans-serif; font-size: 17px; line-height: 1.58; }
+    .shell { width: min(960px, calc(100% - 40px)); margin: 0 auto; }
+    .portal-nav{position:sticky;top:0;z-index:50;background:rgba(22,50,71,.97);border-bottom:1px solid rgba(255,255,255,.12)}
+    .portal-nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;flex-wrap:wrap}
+    .portal-brand{color:#fff;text-decoration:none;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px}
+    .portal-brand span{color:var(--gold);font-weight:400}
+    .portal-links{display:flex;gap:18px;flex-wrap:wrap}
+    .portal-links a{color:#dbe7ee;text-decoration:none;font-size:14.5px}
+    .portal-links a:hover{color:#fff;text-decoration:underline}
+    .hero { padding: 56px 0 36px; }
+    .chapter-mark { display:inline-flex;align-items:center;gap:10px;color:var(--navy); font:600 12px/1.2 "IBM Plex Mono",monospace;letter-spacing:.09em;text-transform:uppercase;margin-bottom:18px; }
+    .chapter-mark::before { content:"";width:42px;height:3px;background:var(--orange); }
+    h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.02; letter-spacing:-.03em; margin:0 0 14px; }
+    .lede { color: var(--muted); font-size: clamp(18px,2vw,22px); max-width: 64ch; margin:0 0 8px; }
+    .date-line { font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted); }
+    section.block { margin: 44px 0; }
+    h2 { font-size: 26px; letter-spacing:-.02em; margin:0 0 6px; display:flex;align-items:center;gap:12px; }
+    h2 .num { font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:var(--white); background:var(--navy);border-radius:999px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center; }
+    .sub { color:var(--muted); margin:0 0 18px; max-width: 68ch; }
+    .idea { font-size:21px;line-height:1.5;border-left:4px solid var(--teal);padding:6px 0 6px 20px;max-width:62ch; }
+    .idea strong { color:var(--navy); }
+    ul.tight { margin:0 0 18px;padding-left:20px;color:var(--muted); }
+    ul.tight li { margin-bottom:8px; }
+    table.traps { width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15.5px; }
+    table.traps th, table.traps td { text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top; }
+    table.traps th { background:var(--navy);color:#fff;font-weight:700; }
+    table.traps tr:last-child td { border-bottom:none; }
+    table.traps td:first-child { font-weight:600;color:var(--navy); }
+    details { border-top: 1px solid var(--line); }
+    details:last-child { border-bottom: 1px solid var(--line); }
+    summary { cursor: pointer; list-style: none; padding: 18px 4px; font-weight: 700; font-size: 18px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; float: right; color: var(--orange); font-family: "IBM Plex Mono"; }
+    details[open] summary::after { content: "−"; }
+    details p { max-width: 850px; color: var(--muted); padding: 0 4px 18px; margin-bottom: 0; }
+    .quiz-q { margin:0 0 6px; }
+    .quiz-q .qq { font-weight:700;font-size:17px;margin:0 0 4px; }
+    .back-link { display:inline-block;margin:8px 0 60px;font-weight:600;color:var(--teal);text-decoration:none;font-size:17px; }
+    .back-link:hover { text-decoration:underline; }
+  </style></head><body><nav class="portal-nav"><div class="shell portal-nav-inner"><a class="portal-brand" href="../index.html">AI Engineering <span>&middot; Learning Portal</span></a><div class="portal-links"><a href="../index.html#daily-topics">Daily topics</a><a href="index.html">Certifications</a><a href="../index.html#loop">Loop</a><a href="../index.html#graph">Graph</a><a href="../index.html#harness">Harness</a></div></div></nav>
+<div class="shell"><header class="hero"><div class="chapter-mark">AI-103 &middot; Lesson 12 &middot; Timed practice assessment &middot; Dec 28</div><h1>Timed practice assessment</h1><p class="lede">Today is not a new lesson. It is one timed run of the free official Microsoft practice assessment (aka.ms/AI103-PA) under exam conditions, so Dec 29 can work only from real gaps and Dec 30&rsquo;s go/no-go is based on a score, not a feeling.</p><p class="date-line">Dec 28, 2026 &middot; Includes the Lesson 11 answer key (brief) &middot; No Claude section today — single timed run &middot; ~30–45 minutes reading, plus ~2 hours blocked for the timed run</p></header>
+
+<section class="block"><h2><span class="num">00</span> Lesson 11 answer key — brief</h2><p class="sub">The Lesson 11 quiz was unanswered in chat, so here is the key before we move on:</p>
+<ul class="tight">
+<li><strong>1.</strong> Retrieval fix: <strong>chunking + hybrid search (keyword + vector) with semantic ranking</strong> in Azure AI Search — not fine-tuning. Observability: <strong>Azure Monitor + diagnostic settings / Log Analytics</strong> for token usage and traces per deployment.</li>
+<li><strong>2.</strong> Door: <strong>Face identification with a trained person group</strong> (Limited Access). Captions: <strong>prebuilt Image Analysis</strong> (caption / dense captions / tags).</li>
+<li><strong>3.</strong> Many phrasings, one intent: <strong>CLU (intents + entities)</strong>. Company&rsquo;s own multi-label taxonomy: <strong>custom text classification (multi-label project)</strong>.</li>
+<li><strong>4.</strong> Structure preserved: <strong>Document Intelligence Layout</strong>. Varying layouts + handwriting: <strong>custom neural model</strong>. Jailbreak probes: <strong>Content Safety Prompt Shields</strong>.</li>
+</ul></section>
+
+<section class="block"><h2><span class="num">01</span> How to run it — exam conditions</h2><p class="sub">Block ~2 hours, uninterrupted. The reading on this page is 30–45 minutes; the timed run is on top of that.</p>
+<ul class="tight">
+<li><strong>1.</strong> Sign in at <strong>aka.ms/AI103-PA</strong> with the same Microsoft account you would book with. Confirm the assessment is AI-103 before starting.</li>
+<li><strong>2.</strong> One sitting, timer running, no pauses, no notes, no phone, no AI help — same rules as Pearson VUE / OnVUE. If you would not be allowed it on Dec 30, do not use it today.</li>
+<li><strong>3.</strong> Answer every question. Mark uncertain ones, keep moving, return only if time remains. Budget roughly 2 minutes per question; if a scenario has not resolved in 3 minutes, mark it and move on — one hard question costs the same as one easy one.</li>
+<li><strong>4.</strong> Do NOT look up answers mid-run. A question you had to guess is data: it goes on the gap list exactly because you guessed it.</li>
+<li><strong>5.</strong> When you finish, BEFORE closing the results page, write down: (a) total score %, (b) score by domain if shown, (c) every topic you missed or guessed, in your own words. The written list is what Dec 29 uses.</li>
+</ul></section>
+
+<section class="block"><h2><span class="num">02</span> Reading your score</h2>
+<table class="traps"><tr><th>Result</th><th>Meaning / Dec 30 implication</th></tr>
+<tr><td>80%+ overall, no domain under ~70%</td><td>Exam-ready band (real exam pass is 700/1000). Dec 29 = light gap polish only.</td></tr>
+<tr><td>70–79% overall, or one weak domain</td><td>Borderline — the weak domain decides. Dec 29 = that domain only, nothing else.</td></tr>
+<tr><td>Under 70% overall</td><td>Not ready yet. Dec 29 = biggest gaps; Dec 30 becomes a judgment call, not an automatic booking.</td></tr>
+</table>
+<p class="sub" style="margin-top:14px">Judge weakness against the domain weights: Plan &amp; Manage 25–30%, Generative/agentic 30–35%, Vision 10–15%, Text 10–15%, Information extraction 10–15%. A weak heavy domain costs far more than a weak light one.</p></section>
+
+<section class="block"><h2><span class="num">03</span> The Dec 29 gap list — build it today</h2>
+<p class="sub">Immediately after the run, one line per miss or guess: <strong>Topic — what I picked — what I should have picked — the deciding phrase I missed.</strong> Merge in any misses from Lesson 11&rsquo;s self-check. That combined list, and only that list, is Dec 29&rsquo;s lesson. If a topic appears twice, it goes to the top.</p></section>
+
+<section class="block"><h2><span class="num">04</span> Exam traps — timing &amp; format edition</h2>
+<table class="traps"><tr><th>Trap</th><th>Reality</th></tr>
+<tr><td>Pausing / splitting the practice run</td><td>Destroys the only signal today produces — your timed score</td></tr>
+<tr><td>Looking up one answer &ldquo;just to check&rdquo; mid-run</td><td>Converts a real gap into a hidden one; Dec 29 then misses it</td></tr>
+<tr><td>Spending 5+ minutes on one scenario</td><td>Starves later questions; mark it and move on</td></tr>
+<tr><td>Leaving questions blank</td><td>No penalty advantage — always answer</td></tr>
+<tr><td>Judging readiness by overall % alone</td><td>A 75% with a collapsed 30–35% domain is weaker than a flat 75%</td></tr>
+<tr><td>Booking Dec 30 off a good practice score alone</td><td>Booking still needs Azharuddin&rsquo;s explicit approval — nothing is booked</td></tr>
+<tr><td>Treating the practice assessment as the real exam</td><td>It is free, repeatable and unproctored; the real exam is Pearson VUE, ~120 min, 700/1000</td></tr>
+</table></section>
+
+<section class="block"><h2><span class="num">05</span> Quiz — answer these in the chat (this is your score report)</h2><p class="sub">Four questions, no answers on this page — your answers ARE today&rsquo;s result.</p>
+<div class="quiz-q"><p class="qq">1. What was your total practice-assessment score (%)?</p></div>
+<div class="quiz-q"><p class="qq">2. Which domain was weakest, and what was its score if shown?</p></div>
+<div class="quiz-q"><p class="qq">3. Name the top 2–3 topics on your gap list — the deciding phrases you missed.</p></div>
+<div class="quiz-q"><p class="qq">4. Your call: does the score support targeting Wed Dec 30 (booking only with your explicit approval), or should Dec 29&rsquo;s gap review come first before deciding?</p></div>
+<p class="sub" style="margin-top:16px">Next (Dec 29): gaps only, from today&rsquo;s gap list — the last AI-103 lesson. After Dec 29 the sprint report asks whether to switch to Claude-only January prep. Exam target Dec 30 — booking only with your explicit approval; nothing is booked.</p>
+</section>
+
+<a class="back-link" href="index.html">&larr; Back to Certifications</a>
+</div></body></html>
