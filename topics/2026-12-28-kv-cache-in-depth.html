@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KV cache in depth: why inference remembers, and what that memory costs &middot; AI Learning Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root { --ink: #14212b; --muted: #53636f; --paper: #f6f8f7; --white: #ffffff; --line: #cbd5d8; --navy: #163247; --navy-2: #21465e; --teal: #0b8174; --teal-soft: #dff2ee; --orange: #d66332; --orange-soft: #f8e4d8; --gold: #d8a524; --gold-soft: #f7edc8; --blue-soft: #e3eef4; --red: #b3402e; --red-soft: #f9e3de; --green: #1e7a3c; --green-soft: #e2f2e6; --shadow: 0 18px 45px rgba(20, 33, 43, .09); --radius: 18px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: linear-gradient(rgba(20,33,43,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(20,33,43,.035) 1px, transparent 1px), var(--paper); background-size: 28px 28px; font-family: "Source Sans 3", sans-serif; font-size: 17px; line-height: 1.58; }
+    .shell { width: min(960px, calc(100% - 40px)); margin: 0 auto; }
+    .portal-nav{position:sticky;top:0;z-index:50;background:rgba(22,50,71,.97);border-bottom:1px solid rgba(255,255,255,.12)}
+    .portal-nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;flex-wrap:wrap}
+    .portal-brand{color:#fff;text-decoration:none;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px}
+    .portal-brand span{color:var(--gold);font-weight:400}
+    .portal-links{display:flex;gap:18px;flex-wrap:wrap}
+    .portal-links a{color:#dbe7ee;text-decoration:none;font-size:14.5px}
+    .portal-links a:hover{color:#fff;text-decoration:underline}
+    .hero { padding: 56px 0 36px; }
+    .chapter-mark { display:inline-flex;align-items:center;gap:10px;color:var(--navy); font:600 12px/1.2 "IBM Plex Mono",monospace;letter-spacing:.09em;text-transform:uppercase;margin-bottom:18px; }
+    .chapter-mark::before { content:"";width:42px;height:3px;background:var(--orange); }
+    h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.02; letter-spacing:-.03em; margin:0 0 14px; }
+    .lede { color: var(--muted); font-size: clamp(18px,2vw,22px); max-width: 64ch; margin:0 0 8px; }
+    .date-line { font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted); }
+    section.block { margin: 44px 0; }
+    h2 { font-size: 26px; letter-spacing:-.02em; margin:0 0 6px; display:flex;align-items:center;gap:12px; }
+    h2 .num { font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:var(--white); background:var(--navy);border-radius:999px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center; }
+    .sub { color:var(--muted); margin:0 0 18px; max-width: 68ch; }
+    .skill-card { background:var(--navy);color:#eaf2f7;border-radius:var(--radius);padding:22px 24px; font-family:"IBM Plex Mono",monospace;font-size:14.5px;overflow-x:auto;box-shadow:var(--shadow); }
+    .skill-card .k { color:var(--gold); }
+    .idea { font-size:21px;line-height:1.5;border-left:4px solid var(--teal);padding:6px 0 6px 20px;max-width:62ch; }
+    .idea strong { color:var(--navy); }
+    .mechanics { display:grid;gap:14px; }
+    .mech { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px 20px; display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start; }
+    .mech .mnum { font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--teal); background:var(--teal-soft);border-radius:10px;width:44px;height:44px;display:flex;align-items:center;justify-content:center; }
+    .mech h3 { margin:0 0 6px;font-size:18px; }
+    .mech p { margin:0;color:var(--muted);font-size:15.5px; }
+    .mech code, .inline-code { font-family:"IBM Plex Mono",monospace;font-size:.88em;background:var(--blue-soft); padding:2px 7px;border-radius:6px;color:var(--navy); }
+    pre.code { background:#0f2233;color:#e8f1f5;border-radius:14px;padding:20px 22px;overflow-x:auto; font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.6;margin:0; }
+    pre.code .c { color:#8ba3b0; } pre.code .s { color:#ffd479; } pre.code .k { color:#7fd6c2; }
+    .fail { border-left:4px solid var(--orange); }
+    .fail h3 .fix { display:block;margin-top:8px;font-size:15px;font-weight:500;color:var(--green); }
+    .ref-list { display:grid;gap:12px; }
+    .ref { display:flex;gap:14px;align-items:flex-start;background:var(--white);border:1px solid var(--line); border-radius:14px;padding:16px 18px;text-decoration:none;color:inherit; }
+    .ref:hover { border-color:var(--teal); }
+    .ref .badge { flex:none;font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.06em; padding:5px 10px;border-radius:999px;text-transform:uppercase; }
+    .badge.doc { background:var(--blue-soft);color:var(--navy); }
+    .badge.vid { background:var(--orange-soft);color:var(--orange); }
+    .ref h3 { margin:0 0 4px;font-size:17px; }
+    .ref p { margin:0;color:var(--muted);font-size:14.5px; }
+    .prompt-block { background:#0f2233;border-radius:var(--radius);overflow:hidden;margin-bottom:18px;box-shadow:var(--shadow); }
+    .prompt-top { display:flex;justify-content:space-between;align-items:center;gap:12px; padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.12); }
+    .prompt-top strong { color:#fff;font-size:13px;letter-spacing:.06em;font-family:"IBM Plex Mono",monospace; }
+    .copy-btn { border:1px solid #6c8796;background:transparent;color:#fff;border-radius:6px;padding:7px 11px; cursor:pointer;font-weight:700;font-size:14px; }
+    .copy-btn:hover { background:rgba(255,255,255,.1); }
+    .copy-btn:focus-visible { outline:2px solid var(--gold);outline-offset:2px; }
+    .prompt-text { color:#e8f1f5;font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.65; padding:18px;white-space:pre-wrap;margin:0; }
+    .sr-only { position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0); }
+    .quiz-q { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px; }
+    .quiz-q .qq { font-weight:700;margin:0 0 12px;font-size:18px; }
+    .qopts { display:grid;gap:8px; }
+    .qopt { text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:10px; padding:12px 14px;cursor:pointer;font-size:15.5px;color:var(--ink); }
+    .qopt:hover:not(:disabled) { border-color:var(--navy); }
+    .qopt:disabled { cursor:default;opacity:.85; }
+    .qopt.correct { background:var(--green-soft);border-color:var(--green); }
+    .qopt.wrong { background:var(--red-soft);border-color:var(--red); }
+    .qexp { margin:12px 0 0;font-size:15px;color:var(--muted); }
+    .qexp strong.ok { color:var(--green); } .qexp strong.no { color:var(--red); }
+    #quiz-score { display:none;margin-top:8px;background:var(--navy);color:#fff;border-radius:14px; padding:20px 24px;font-size:19px; }
+    #quiz-score strong { color:var(--gold); }
+    .fgrid { display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px; }
+    .fcard { perspective:900px;cursor:pointer;min-height:170px; }
+    .fcard-inner { position:relative;width:100%;height:100%;min-height:170px;transform-style:preserve-3d;transition:transform .45s; }
+    .fcard.flipped .fcard-inner { transform:rotateY(180deg); }
+    .fface { position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden; border-radius:14px;padding:18px;display:flex;align-items:center;justify-content:center;text-align:center; border:1px solid var(--line);background:var(--white);box-shadow:var(--shadow);font-size:15.5px; }
+    .fface.front { font-weight:700;color:var(--navy); }
+    .fface.back { transform:rotateY(180deg);background:var(--teal-soft);color:var(--ink);font-size:14.5px; }
+    .fcard:focus-visible { outline:2px solid var(--teal);outline-offset:3px;border-radius:14px; }
+    .triggers { display:grid;gap:10px; }
+    .trigger { background:var(--gold-soft);border-radius:12px;padding:14px 18px;font-size:16px; }
+    .trigger strong { color:var(--navy); }
+    .back-link { display:inline-block;margin:8px 0 60px;font-weight:600;color:var(--teal);text-decoration:none;font-size:17px; }
+    .back-link:hover { text-decoration:underline; }
+    .fig { background:var(--white);border:1px solid var(--line);border-radius:var(--radius); padding:12px;box-shadow:var(--shadow);overflow-x:auto; }
+    .fig svg { display:block;width:100%;height:auto; }
+    @media (prefers-reduced-motion: reduce) { .fcard-inner{transition:none;} }
+  </style></head>
+<body>
+<nav class="portal-nav"><div class="shell portal-nav-inner"><a class="portal-brand" href="../index.html">AI Engineering <span>&middot; Learning Portal</span></a><div class="portal-links"><a href="../index.html#daily-topics">Daily topics</a><a href="../cert/index.html">Certifications</a><a href="../index.html#loop">Loop</a><a href="../index.html#graph">Graph</a><a href="../index.html#harness">Harness</a></div></div></nav>
+<div class="shell"><header class="hero"><div class="chapter-mark">Daily topic &middot; AI engineering</div><h1>KV cache in depth: why inference remembers, and what that memory costs</h1><p class="lede">Yesterday&rsquo;s lesson chose one token at a time. Today is why that loop is affordable at all: because causal attention lets the model keep every past token&rsquo;s keys and values instead of recomputing them &mdash; and why that saved work turns into the memory bill that decides context length, batch size, and cost.</p><p class="date-line">2026-12-28 &middot; KV Cache</p></header>
+
+<section class="block"><h2><span class="num">01</span> The skill card</h2><p class="sub">Every topic on this portal is designed like a Codex skill: a name, a trigger, and concrete steps.</p><div class="skill-card"><pre style="margin:0">---
+<span class="k">name:</span> kv-cache
+<span class="k">description:</span> Reach for this when an LLM is slow to generate,
+  runs out of GPU memory, or will not fit the context or batch
+  you want: cache past keys and values, size the cache with
+  the per-token formula before you deploy, shrink it by
+  design (GQA) or by management (paging, prefix reuse,
+  quantisation), and never budget memory from weights alone.
+---</pre></div></section>
+
+<section class="block"><h2><span class="num">02</span> The one-idea version</h2><p class="idea"><strong>The KV cache trades memory for recomputation.</strong> In causal attention a past token&rsquo;s key and value never change when new tokens arrive, so inference stores them once &mdash; in every layer &mdash; and each decode step computes only the new token&rsquo;s query, key, and value, then attends over the cache. That turns generation from quadratic recomputation into one small step per token, at a price that grows linearly with tokens, layers, KV heads, and batch size.</p></section>
+
+<section class="block"><h2><span class="num">03</span> The picture: prefill writes, decode appends</h2><p class="sub">One sequence, three moments. The cache only ever grows by appending &mdash; nothing already stored is rewritten.</p><div class="fig"><svg viewBox="0 0 960 320" role="img" aria-label="Diagram: prefill fills the KV cache with the prompt, decode appends one token at a time, cache size grows linearly" style="width:100%;height:auto">
+<text x="20" y="30" font-family="IBM Plex Mono" font-size="14" fill="#163247">PREFILL WRITES THE PROMPT &mdash; DECODE APPENDS ONE TOKEN AT A TIME</text>
+<text x="20" y="75" font-size="13" fill="#53636f">Prefill</text><rect x="150" y="57" width="90" height="26" fill="#163247"/><rect x="245" y="57" width="90" height="26" fill="#163247"/><rect x="340" y="57" width="90" height="26" fill="#163247"/><rect x="435" y="57" width="90" height="26" fill="#163247"/><text x="540" y="75" font-size="12" fill="#53636f">all prompt K,V computed in parallel, stored per layer</text>
+<text x="20" y="120" font-size="13" fill="#53636f">Decode t</text><rect x="150" y="102" width="90" height="26" fill="#163247"/><rect x="245" y="102" width="90" height="26" fill="#163247"/><rect x="340" y="102" width="90" height="26" fill="#163247"/><rect x="435" y="102" width="90" height="26" fill="#163247"/><rect x="530" y="102" width="90" height="26" fill="#0b8174"/><text x="635" y="120" font-size="12" fill="#53636f">only the new token is computed</text>
+<text x="20" y="165" font-size="13" fill="#53636f">Decode t+1</text><rect x="150" y="147" width="90" height="26" fill="#163247"/><rect x="245" y="147" width="90" height="26" fill="#163247"/><rect x="340" y="147" width="90" height="26" fill="#163247"/><rect x="435" y="147" width="90" height="26" fill="#163247"/><rect x="530" y="147" width="90" height="26" fill="#0b8174"/><rect x="625" y="147" width="90" height="26" fill="#d66332"/><text x="730" y="165" font-size="12" fill="#53636f">append again</text>
+<text x="20" y="215" font-size="14" fill="#163247">Bytes per token = 2 (K and V) &times; layers &times; KV heads &times; head_dim &times; bytes per element</text>
+<text x="20" y="245" font-size="13" fill="#53636f">Example: 32 layers, 8 KV heads (GQA), head_dim 128, bf16 &rarr; 128 KiB per token &rarr; 8,192 tokens &asymp; 1 GiB per sequence.</text>
+<text x="20" y="275" font-size="13" fill="#53636f">Same model with 32 KV heads (full MHA) would cost 4&times; that. Queries are not cached: a query is used once, for its own step.</text>
+</svg></div></section>
+
+<section class="block"><h2><span class="num">04</span> How it works</h2><p class="sub">Seven mechanics, in the order inference uses them.</p><div class="mechanics">
+<div class="mech"><div class="mnum">1</div><div><h3>Exploit causality: past K and V never change</h3><p>A token may only attend to earlier tokens, and its key and value in each layer are fixed once computed. Without a cache, step <code>t</code> recomputes K and V for all <code>t</code> tokens &mdash; total work grows quadratically with length. With a cache, that recomputation is provably wasted work: store it instead.</p></div></div>
+<div class="mech"><div class="mnum">2</div><div><h3>Cache keys and values &mdash; never queries</h3><p>At each layer store the new token&rsquo;s <code>k_t</code> and <code>v_t</code>: <code>K_cache &larr; concat(K_past, k_t)</code>, same for V. The current query <code>q_t</code> is used once, to score against every cached key, then discarded. That asymmetry &mdash; Q is ephemeral, K/V are history &mdash; is the whole design.</p></div></div>
+<div class="mech"><div class="mnum">3</div><div><h3>Split the phases: prefill, then decode</h3><p><strong>Prefill</strong> processes the whole prompt in parallel, fills the cache, and produces the first token &mdash; it is compute-bound and sets time-to-first-token. <strong>Decode</strong> then runs one token at a time, appending one K/V slice per layer per step. Optimising the two phases is different work; measure them separately.</p></div></div>
+<div class="mech"><div class="mnum">4</div><div><h3>Size the cache before you deploy</h3><p>Use <code>bytes = 2 &times; layers &times; kv_heads &times; head_dim &times; tokens &times; bytes_per_element &times; batch</code>. Worked example: 32 layers, 8 KV heads, head_dim 128, bf16 (2 bytes) = 131,072 bytes &mdash; 128 KiB per token, so an 8k context is about 1 GiB <em>per concurrent sequence</em>, before weights and activations. If that number surprises you in production, you skipped this step.</p></div></div>
+<div class="mech"><div class="mnum">5</div><div><h3>Expect decode to be memory-bandwidth bound</h3><p>Each decode step must read the weights <em>plus the entire cache so far</em> to produce one token. Arithmetic per token is small; bytes moved are large. That is why longer context slows generation even on an idle GPU, why batching helps (weights are read once for many sequences), and why shrinking the cache speeds decode, not just saves memory.</p></div></div>
+<div class="mech"><div class="mnum">6</div><div><h3>Shrink it by design: MQA, GQA, sliding window</h3><p><strong>Multi-query attention</strong> shares one KV head across all query heads &mdash; the smallest cache, some quality risk. <strong>Grouped-query attention</strong> shares one KV head per group of query heads: GQA with 8 KV heads for 32 query heads cuts the cache 4&times;, with quality close to full multi-head attention in the GQA paper. <strong>Sliding-window</strong> layers keep only the last W tokens. These are model-architecture choices, not server settings.</p></div></div>
+<div class="mech"><div class="mnum">7</div><div><h3>Manage it in the server: paging, prefix reuse, quantisation</h3><p>PagedAttention (vLLM) stores the cache in fixed-size blocks in non-contiguous GPU memory, allocated on demand through a block table &mdash; OS paging applied to KV, killing fragmentation waste. Prefix caching hashes full blocks by their prefix tokens, so requests sharing a system prompt reuse the same physical blocks. Quantised or CPU-offloaded caches (Hugging Face Transformers offers both) trade a little speed or precision for a much smaller GPU footprint.</p></div></div>
+</div></section>
+
+<section class="block"><h2><span class="num">05</span> Code sketch</h2><p class="sub">Size a cache, then run the append-only decode loop it implies.</p><pre class="code"><span class="c"># kv_cache.py — size it first, then append, never recompute</span>
+<span class="k">def</span> kv_bytes(layers, kv_heads, head_dim, tokens, batch=1, bytes_per=2):
+    <span class="k">return</span> 2 * layers * kv_heads * head_dim * tokens * batch * bytes_per
+
+<span class="c"># GQA model: 32 layers, 8 KV heads, head_dim 128, bf16, 8k context</span>
+per_seq = kv_bytes(32, 8, 128, 8192)          <span class="c"># 1,073,741,824 &asymp; 1 GiB</span>
+print(per_seq / 2**30, <span class="s">"GiB per sequence; x batch for concurrency"</span>)
+
+<span class="k">class</span> KVCache:  <span class="c"># one layer, teaching version</span>
+    <span class="k">def</span> __init__(self): self.k, self.v = [], []
+    <span class="k">def</span> append(self, k_t, v_t):               <span class="c"># decode step: store new slice</span>
+        self.k.append(k_t); self.v.append(v_t)
+        <span class="k">return</span> self.k, self.v                 <span class="c"># attention reads all of it</span>
+
+<span class="c"># prefill: append every prompt token once (in parallel in real engines)
+# decode:  append exactly one token per step; past entries never change
+# rule:    if kv_bytes(...) does not fit beside the weights, the config is wrong</span>
+</pre></section>
+
+<section class="block"><h2><span class="num">06</span> Failure modes</h2><p class="sub">Five ways the cache bites in production &mdash; each with its fix.</p><div class="mechanics">
+<div class="mech fail"><div class="mnum">!</div><div><h3>Budgeting memory from weights alone</h3><p>The model fits, then context or concurrency rises and the server OOMs &mdash; the weights never grew; the cache did, per token and per sequence.<span class="fix">Fix: run the per-token formula for your max context &times; max batch, reserve that beside the weights, and load-test at that ceiling.</span></p></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Turning the cache off for long generation</h3><p><code>use_cache=False</code> (or a framework path that drops past K/V) makes every step recompute the full history &mdash; correct output, quadratic cost, crawling decode.<span class="fix">Fix: keep caching on for inference (it is an inference-only optimisation; disable it in training, where Hugging Face warns it can cause errors).</span></p></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Treating a longer context window as free</h3><p>Raising max context raises cache per sequence linearly and slows every decode step, because the whole cache is read per token.<span class="fix">Fix: set context to what the workload actually uses, and price longer contexts explicitly in latency and concurrency.</span></p></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Busting prefix reuse with a volatile prefix</h3><p>A timestamp, request ID, or changing first line means no two requests share a prefix block, so prefix caching silently hits nothing.<span class="fix">Fix: keep the prefix byte-stable (system prompt and tool schemas first), push volatile values to the end, and monitor the cache hit rate.</span></p></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Shrinking the cache blindly</h3><p>Aggressive quantisation, eviction, or a short sliding window can quietly delete the distant token the answer depended on.<span class="fix">Fix: shrink one way at a time and eval long-context recall (needle-style tests) at the new setting before shipping it.</span></p></div></div>
+</div></section>
+
+<section class="block"><h2><span class="num">07</span> Go deeper</h2><p class="sub">Verified references &mdash; every link opened and checked before publishing.</p><div class="ref-list">
+<a class="ref" href="https://huggingface.co/docs/transformers/v4.49.0/kv_cache"><span class="badge doc">Docs</span><div><h3>Hugging Face &mdash; KV cache generation guide</h3><p>Why this one: the working guide to cache classes in Transformers &mdash; Dynamic, Static, Quantized, Offloaded, Sliding Window &mdash; with the manual generation loop and cache_position explained.</p></div></a>
+<a class="ref" href="https://docs.vllm.ai/en/v0.9.2/design/automatic_prefix_caching.html"><span class="badge doc">Docs</span><div><h3>vLLM &mdash; Automatic Prefix Caching</h3><p>Why this one: how PagedAttention blocks are hashed by prefix + block tokens so shared prefixes share physical memory, plus the LRU eviction policy when the cache fills.</p></div></a>
+<a class="ref" href="https://arxiv.org/abs/2305.13245"><span class="badge doc">Paper</span><div><h3>Ainslie et al. &mdash; GQA: Training Generalized Multi-Query Transformer Models (EMNLP 2023)</h3><p>Why this one: the paper behind the main architectural shrink &mdash; grouped KV heads at quality close to multi-head attention and speed close to multi-query attention.</p></div></a>
+<a class="ref" href="https://www.youtube.com/watch?v=Fu4okae2jHE"><span class="badge vid">Video</span><div><h3>What is a KV cache? Why LLMs run out of memory, explained</h3><p>Why this one: the size formula, GQA, quantised caches, PagedAttention, and prefix caching in one short walk-through, with a live llama.cpp demo of the cache hitting the context limit.</p></div></a>
+<a class="ref" href="https://www.youtube.com/watch?v=o0gkdZBtwEg"><span class="badge vid">Video</span><div><h3>IBM Technology &mdash; How KV Cache Speeds Up LLMs for Faster AI Models on GPUs</h3><p>Why this one: the serving view &mdash; prefill vs decode, paged attention, and how smarter context handling raises GPU throughput when traffic spikes.</p></div></a>
+</div></section>
+
+<section class="block"><h2><span class="num">08</span> Sample prompts</h2><p class="sub">Copy one into your AI assistant and apply it to your own work.</p><p id="live-status" class="sr-only" role="status"></p>
+<div class="prompt-block"><div class="prompt-top"><strong>PROMPT 1 &mdash; SIZE MY DEPLOYMENT</strong><button class="copy-btn" data-copy="prompt-1">Copy</button></div><pre id="prompt-1">For this model: [layers, query heads, KV heads, head_dim, dtype], and this workload: [max context tokens, concurrent sequences], compute the KV cache size step by step using 2 x layers x KV heads x head_dim x tokens x bytes x batch. Then tell me the largest batch that fits in [GPU memory] beside the weights, and what breaks first if I double the context.</pre></div>
+<div class="prompt-block"><div class="prompt-top"><strong>PROMPT 2 &mdash; DIAGNOSE AN OOM / SLOW DECODE</strong><button class="copy-btn" data-copy="prompt-2">Copy</button></div><pre id="prompt-2">My LLM server shows: [paste symptom — OOM, slow tokens/sec, or TTFT spike — plus model config, context length, batch, and serving engine settings]. Separate the cause into weights, KV cache, or activations; show the cache arithmetic; and propose exactly one change (context cap, GQA/quantised cache, paging/prefix caching, or batch limit) with the memory and latency effect you predict.</pre></div>
+<div class="prompt-block"><div class="prompt-top"><strong>PROMPT 3 &mdash; AUDIT MY PREFIX FOR CACHE REUSE</strong><button class="copy-btn" data-copy="prompt-3">Copy</button></div><pre id="prompt-3">Audit this prompt template for prefix-cache reuse: [paste template]. Flag every byte that can differ between requests in the first 500 tokens, reorder it so the stable system prompt and tool schemas come first and volatile values last, and estimate what fraction of prefill a shared-prefix cache could skip. Do not change the meaning of any instruction.</pre></div>
+</section>
+
+<section class="block"><h2><span class="num">09</span> Quiz</h2><p class="sub">Five questions. Click an answer &mdash; you get the explanation right away.</p><div id="quiz">
+<div class="quiz-q" data-answer="1"><p class="qq">1. Why can past keys and values be cached safely in a causal decoder?</p><div class="qopts"><button class="qopt" data-i="0">Because attention is approximate anyway</button><button class="qopt" data-i="1">Because a past token&rsquo;s K and V never change when later tokens arrive &mdash; causality fixes them</button><button class="qopt" data-i="2">Because queries and keys are the same tensor</button><button class="qopt" data-i="3">Because the cache stores the final logits</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="2"><p class="qq">2. A model has 32 layers, 8 KV heads, head_dim 128, bf16. How much cache does one 8,192-token sequence need?</p><div class="qopts"><button class="qopt" data-i="0">About 128 KiB</button><button class="qopt" data-i="1">About 16 MiB</button><button class="qopt" data-i="2">About 1 GiB &mdash; 128 KiB per token &times; 8,192 tokens</button><button class="qopt" data-i="3">Nothing &mdash; the cache lives in the weights</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="0"><p class="qq">3. Prefill and decode differ because&hellip;</p><div class="qopts"><button class="qopt" data-i="0">Prefill processes the whole prompt in parallel and fills the cache; decode appends one token at a time and is bandwidth-bound</button><button class="qopt" data-i="1">Prefill uses no attention; decode uses all of it</button><button class="qopt" data-i="2">Decode recomputes the prompt from scratch each step</button><button class="qopt" data-i="3">They are the same phase with different names</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="1"><p class="qq">4. Switching a model from 32 KV heads (MHA) to 8 KV heads (GQA) does what to the cache?</p><div class="qopts"><button class="qopt" data-i="0">Nothing &mdash; KV heads do not affect cache size</button><button class="qopt" data-i="1">Cuts it to one quarter, because cache scales with KV heads, not query heads</button><button class="qopt" data-i="2">Doubles it, to store the group mapping</button><button class="qopt" data-i="3">Eliminates it entirely</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="2"><p class="qq">5. PagedAttention improves serving mainly by&hellip;</p><div class="qopts"><button class="qopt" data-i="0">Making attention mathematically approximate</button><button class="qopt" data-i="1">Caching queries as well as keys and values</button><button class="qopt" data-i="2">Storing the KV cache in fixed-size, non-contiguous blocks allocated on demand, so fragmentation waste nearly disappears</button><button class="qopt" data-i="3">Removing the need for a KV cache</button></div><p class="qexp" hidden></p></div>
+</div><div id="quiz-score" style="display:none"></div></section>
+
+<section class="block"><h2><span class="num">10</span> Flashcards</h2><p class="sub">Click a card (or focus it and press Enter / Space) to flip it.</p><div class="fgrid">
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">KV cache</div><div class="fface back">Stored keys and values for every past token, in every layer, kept so decode never recomputes them. Inference-only: memory spent to save recomputation.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Why not cache Q?</div><div class="fface back">A query is used once &mdash; by its own token, at its own step &mdash; to score against all cached keys. Future steps bring their own queries; past queries are never needed again.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Per-token cache size</div><div class="fface back">2 (K and V) &times; layers &times; KV heads &times; head_dim &times; bytes per element. Multiply by tokens and batch for the full bill.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Prefill vs decode</div><div class="fface back">Prefill: whole prompt in parallel, compute-bound, fills the cache, sets TTFT. Decode: one token at a time, appends to the cache, memory-bandwidth bound.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">MQA</div><div class="fface back">Multi-query attention: one shared KV head for all query heads. Smallest cache and fastest decode, with some quality risk (Shazeer, 2019).</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">GQA</div><div class="fface back">Grouped-query attention: one KV head per group of query heads. GQA-1 = MQA, GQA-H = MHA; in between, cache shrinks by query_heads / KV_heads at near-MHA quality.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">PagedAttention</div><div class="fface back">vLLM&rsquo;s OS-style paging for the KV cache: fixed-size blocks, non-contiguous physical storage, a block table per sequence, allocation on demand &mdash; fragmentation waste collapses.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Prefix caching</div><div class="fface back">Reuse cache blocks across requests that share a token prefix (e.g. a system prompt). Blocks are identified by a hash of prefix + block tokens; a volatile prefix destroys the hit rate.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Quantised / offloaded cache</div><div class="fface back">Store K/V at fewer bits, or keep most layers&rsquo; cache on CPU and stream it in. Both shrink the GPU footprint; quantisation can cost precision, offloading costs throughput.</div></div></div>
+</div></section>
+
+<section class="block"><h2><span class="num">11</span> Reach for this when&hellip;</h2><div class="triggers">
+<div class="trigger"><strong>Generation is slow or the server OOMs as context or users grow</strong> &mdash; size the cache with the formula first; the weights are rarely the part that grew.</div>
+<div class="trigger"><strong>You are choosing a model or a context limit for serving</strong> &mdash; compare KV heads, not just parameters: a GQA model can fit several times the context or batch of an MHA model on the same GPU.</div>
+<div class="trigger"><strong>Many requests share a system prompt or document</strong> &mdash; stabilise the prefix, enable prefix caching / PagedAttention in your engine, and watch the hit rate like any other cache.</div>
+</div><p style="margin-top:28px"><a class="back-link" href="../index.html#daily-topics">&larr; Back to all daily topics</a></p></section>
+</div>
+<script>
+const status=document.getElementById('live-status');
+document.querySelectorAll('.copy-btn').forEach(b=>{b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.copy);try{await navigator.clipboard.writeText(t.innerText);const o=b.textContent;b.textContent='Copied';status.textContent='Prompt copied.';setTimeout(()=>b.textContent=o,1600);}catch{const r=document.createRange();r.selectNodeContents(t);const s=window.getSelection();s.removeAllRanges();s.addRange(r);status.textContent='Prompt selected.';}});});
+const explanations=[["Approximation is not the licence \u2014 exactness is: the cached values are identical to recomputed ones.", "Correct. Causal masking means token t never affects the K/V of tokens before it, so those tensors are final the moment they are computed.", "Q, K, and V are three different projections of the same input \u2014 and only K and V are cached.", "Logits are the output of a step, not an input to attention \u2014 the cache stores attention\u2019s K and V, per layer."], ["128 KiB is the per-token cost (2 x 32 x 8 x 128 x 2 bytes), not the per-sequence cost.", "16 MiB would be roughly 128 tokens\u2019 worth \u2014 two orders of magnitude short for 8,192 tokens.", "Correct. 131,072 bytes per token x 8,192 tokens = 1,073,741,824 bytes, about 1 GiB \u2014 per sequence, before batching.", "The cache is separate runtime memory beside the weights \u2014 that is exactly why it surprises people who budget from weights alone."], ["Correct. Prefill is parallel and compute-bound; decode is sequential, reads the whole cache per token, and is bandwidth-bound.", "Prefill runs full attention over the prompt \u2014 that is how the cache gets filled.", "Recomputing the prompt each step is the no-cache failure mode the cache exists to eliminate.", "The phases differ in parallelism, bottleneck, and what they optimise \u2014 TTFT vs tokens per second."], ["KV heads are a direct factor in the size formula \u2014 changing them changes the cache proportionally.", "Correct. Cache scales with KV heads: 8 instead of 32 is one quarter the bytes, and one quarter the bytes read per decode step.", "The group mapping is architecture, not stored data \u2014 there is no doubling.", "Only MQA-style sharing down to a single KV head approaches minimal \u2014 GQA-8 still caches 8 heads\u2019 worth."], ["PagedAttention is exact \u2014 it changes where the cache lives, not the attention maths.", "Queries are never cached, paged or not \u2014 each step\u2019s query is computed fresh and used once.", "Correct. Fixed-size blocks in non-contiguous memory, found through a block table and allocated on demand, remove the reserve-for-max-length waste of contiguous allocation.", "It manages the KV cache far better \u2014 the cache itself remains essential."]];
+const questions=[...document.querySelectorAll('.quiz-q')];let score=0,answered=0;
+questions.forEach((q,qi)=>{const correct=parseInt(q.dataset.answer,10);const exp=q.querySelector('.qexp');q.querySelectorAll('.qopt').forEach(btn=>{btn.addEventListener('click',()=>{if(q.dataset.done)return;q.dataset.done="1";const chosen=parseInt(btn.dataset.i,10);const ok=chosen===correct;q.querySelectorAll('.qopt').forEach(x=>{x.disabled=true;if(parseInt(x.dataset.i,10)===correct)x.classList.add('correct');});if(!ok)btn.classList.add('wrong');else score++;answered++;exp.hidden=false;exp.innerHTML=ok?"<strong class=\"ok\">Correct.</strong> "+explanations[qi][chosen]:"<strong class=\"no\">Not quite.</strong> "+explanations[qi][chosen];if(answered===questions.length){const box=document.getElementById('quiz-score');box.style.display="block";box.innerHTML="You scored <strong>"+score+" / "+questions.length+"</strong>."+(score===questions.length?" Clean sweep \u2014 you can size a cache before it sizes you.":score>=3?" Solid \u2014 re-read the mechanic you missed.":" Worth a re-read of sections 04 and 06 before your next serving decision.");}});});});
+document.querySelectorAll('.fcard').forEach(c=>{const f=()=>c.classList.toggle('flipped');c.addEventListener('click',f);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f();}});});
+</script></body></html>

@@ -789,5 +789,12 @@
     "date": "2026-12-27",
     "summary": "The model never chooses a word \u2014 it scores every token, and decoding chooses. Greedy takes the argmax and loops, pure sampling draws from the full tail and drifts, so reshape with temperature (divide logits by T), truncate with top-k / top-p / min-p, renormalise, then sample \u2014 and tune one knob at a time, with a seed and an eval.",
     "skill": "sampling-decoding"
+  },
+  {
+    "slug": "2026-12-28-kv-cache-in-depth",
+    "title": "KV cache in depth: why inference remembers, and what that memory costs",
+    "date": "2026-12-28",
+    "summary": "The KV cache trades memory for recomputation: causal attention fixes past keys and values, so decode computes one token at a time \u2014 at 2 \u00d7 layers \u00d7 KV heads \u00d7 head_dim \u00d7 tokens \u00d7 bytes. Prefill vs decode, the worked 128 KiB-per-token example, GQA/MQA shrinkage, and PagedAttention, prefix reuse, and quantisation in serving.",
+    "skill": "kv-cache"
   }
 ]
