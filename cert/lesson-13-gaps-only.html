@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 13 — Gaps only: final review &middot; AI-103 &middot; AI Learning Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root { --ink: #14212b; --muted: #53636f; --paper: #f6f8f7; --white: #ffffff; --line: #cbd5d8; --navy: #163247; --navy-2: #21465e; --teal: #0b8174; --teal-soft: #dff2ee; --orange: #d66332; --orange-soft: #f8e4d8; --gold: #d8a524; --gold-soft: #f7edc8; --blue-soft: #e3eef4; --shadow: 0 18px 45px rgba(20, 33, 43, .09); --radius: 18px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: linear-gradient(rgba(20,33,43,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(20,33,43,.035) 1px, transparent 1px), var(--paper); background-size: 28px 28px; font-family: "Source Sans 3", sans-serif; font-size: 17px; line-height: 1.58; }
+    .shell { width: min(960px, calc(100% - 40px)); margin: 0 auto; }
+    .portal-nav{position:sticky;top:0;z-index:50;background:rgba(22,50,71,.97);border-bottom:1px solid rgba(255,255,255,.12)}
+    .portal-nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;flex-wrap:wrap}
+    .portal-brand{color:#fff;text-decoration:none;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px}
+    .portal-brand span{color:var(--gold);font-weight:400}
+    .portal-links{display:flex;gap:18px;flex-wrap:wrap}
+    .portal-links a{color:#dbe7ee;text-decoration:none;font-size:14.5px}
+    .portal-links a:hover{color:#fff;text-decoration:underline}
+    .hero { padding: 56px 0 36px; }
+    .chapter-mark { display:inline-flex;align-items:center;gap:10px;color:var(--navy); font:600 12px/1.2 "IBM Plex Mono",monospace;letter-spacing:.09em;text-transform:uppercase;margin-bottom:18px; }
+    .chapter-mark::before { content:"";width:42px;height:3px;background:var(--orange); }
+    h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.02; letter-spacing:-.03em; margin:0 0 14px; }
+    .lede { color: var(--muted); font-size: clamp(18px,2vw,22px); max-width: 64ch; margin:0 0 8px; }
+    .date-line { font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted); }
+    section.block { margin: 44px 0; }
+    h2 { font-size: 26px; letter-spacing:-.02em; margin:0 0 6px; display:flex;align-items:center;gap:12px; }
+    h2 .num { font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:var(--white); background:var(--navy);border-radius:999px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center; }
+    .sub { color:var(--muted); margin:0 0 18px; max-width: 68ch; }
+    .idea { font-size:21px;line-height:1.5;border-left:4px solid var(--teal);padding:6px 0 6px 20px;max-width:62ch; }
+    .idea strong { color:var(--navy); }
+    ul.tight { margin:0 0 18px;padding-left:20px;color:var(--muted); }
+    ul.tight li { margin-bottom:8px; }
+    table.traps { width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15.5px; }
+    table.traps th, table.traps td { text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top; }
+    table.traps th { background:var(--navy);color:#fff;font-weight:700; }
+    table.traps tr:last-child td { border-bottom:none; }
+    table.traps td:first-child { font-weight:600;color:var(--navy); }
+    details { border-top: 1px solid var(--line); }
+    details:last-child { border-bottom: 1px solid var(--line); }
+    summary { cursor: pointer; list-style: none; padding: 18px 4px; font-weight: 700; font-size: 18px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; float: right; color: var(--orange); font-family: "IBM Plex Mono"; }
+    details[open] summary::after { content: "−"; }
+    details p { max-width: 850px; color: var(--muted); padding: 0 4px 18px; margin-bottom: 0; }
+    .quiz-q { margin:0 0 6px; }
+    .quiz-q .qq { font-weight:700;font-size:17px;margin:0 0 4px; }
+    .back-link { display:inline-block;margin:8px 0 60px;font-weight:600;color:var(--teal);text-decoration:none;font-size:17px; }
+    .back-link:hover { text-decoration:underline; }
+  </style></head><body><nav class="portal-nav"><div class="shell portal-nav-inner"><a class="portal-brand" href="../index.html">AI Engineering <span>&middot; Learning Portal</span></a><div class="portal-links"><a href="../index.html#daily-topics">Daily topics</a><a href="index.html">Certifications</a><a href="../index.html#loop">Loop</a><a href="../index.html#graph">Graph</a><a href="../index.html#harness">Harness</a></div></div></nav>
+<div class="shell"><header class="hero"><div class="chapter-mark">AI-103 &middot; Lesson 13 &middot; Gaps only &middot; Dec 29</div><h1>Gaps only: final review</h1><p class="lede">The last AI-103 lesson. No new content — only the distinctions that kept deciding questions all sprint, plus a slot for your own Dec 28 gap list if you ran the practice assessment.</p><p class="date-line">Dec 29, 2026 &middot; Lesson 12 status note at top &middot; Short Claude handover section &middot; ~30–45 minutes</p></header>
+
+<section class="block"><h2><span class="num">00</span> Lesson 12 status — no answer key possible</h2><p class="sub">Lesson 12&rsquo;s quiz was a score report, not a knowledge quiz, so there is no answer key. <strong>No practice-assessment score or gap list was reported in the AI Certification chat as of the morning of Dec 29.</strong> This lesson therefore works the highest-yield recurring gaps from the Lessons 6–12 self-checks. If you did run the assessment, your own misses outrank everything on this page.</p></section>
+
+<section class="block"><h2><span class="num">01</span> The gaps that decided the sprint</h2><p class="sub">Deciding phrases only. The one-line rule behind most of the table: pick the prebuilt, purpose-built service named for the job over a general model, and fix retrieval before touching the model.</p>
+<table class="traps"><tr><th>If the scenario says…</th><th>Pick</th><th>Not</th></tr>
+<tr><td>Answers are stale / wrong source / poor retrieval</td><td>Fix chunking + hybrid search (keyword + vector) with semantic ranking in Azure AI Search</td><td>Fine-tuning the model</td></tr>
+<tr><td>Model must call a live external system for current data</td><td>Tool / function call with an OpenAPI spec</td><td>Putting the data in the prompt or RAG index</td></tr>
+<tr><td>Many phrasings, one intent, plus entities to pull out</td><td>CLU (Conversational Language Understanding)</td><td>Question Answering</td></tr>
+<tr><td>Questions answered from the company&#x27;s own curated FAQ pairs</td><td>Question Answering</td><td>CLU</td></tr>
+<tr><td>Company&#x27;s own taxonomy, a document can carry several labels</td><td>Custom text classification — multi-label project</td><td>Single-label classification, prebuilt sentiment</td></tr>
+<tr><td>Who is this person? (door access, known people)</td><td>Face identification with a trained person group (Limited Access)</td><td>Image Analysis tags / captions</td></tr>
+<tr><td>Describe the image / tags / dense captions</td><td>Prebuilt Image Analysis</td><td>Custom Vision</td></tr>
+<tr><td>Fixed form, same layout every time</td><td>Document Intelligence custom template</td><td>Custom neural</td></tr>
+<tr><td>Layouts vary, handwriting present</td><td>Document Intelligence custom neural</td><td>Custom template</td></tr>
+<tr><td>Keep the document&#x27;s structure for downstream chunking</td><td>Document Intelligence Layout</td><td>Read alone</td></tr>
+<tr><td>User tries to jailbreak the model through the prompt</td><td>Content Safety — Prompt Shields</td><td>Grounding detection / text moderation alone</td></tr>
+<tr><td>Block harmful content categories in input/output</td><td>Azure AI Content Safety text/image moderation</td><td>Prompt Shields alone</td></tr>
+<tr><td>Predictable throughput, latency-sensitive, high volume</td><td>Provisioned throughput (PTU) deployment</td><td>Pay-as-you-go token deployment</td></tr>
+<tr><td>App accesses Azure AI without keys in code</td><td>Managed identity + RBAC</td><td>Embedding the endpoint key</td></tr>
+<tr><td>Check whether answers are supported by retrieved sources</td><td>Groundedness detection / evaluation in Foundry</td><td>A bigger model</td></tr>
+</table></section>
+
+<section class="block"><h2><span class="num">02</span> 30-minute gap drill</h2>
+<ul class="tight">
+<li><strong>Minutes 0–10 — your list first.</strong> If you ran the Dec 28 assessment, write each miss as: topic — what I picked — what I should have picked — the deciding phrase I missed. A topic appearing twice is your #1 gap.</li>
+<li><strong>Minutes 10–25 — table sweep.</strong> Cover the &ldquo;Pick&rdquo; column, read each scenario phrase, say the pick and the trap it beats. Misses go on a short list — that list is tonight&rsquo;s re-read.</li>
+<li><strong>Minutes 25–30 — exam-day rehearsal.</strong> Confirm the booking account, Pearson VUE / OnVUE ID requirements, ~120 minutes, pass 700/1000, no booking made. Booking for Wed Dec 30 happens <strong>only with your explicit approval</strong> — nothing is booked.</li>
+</ul></section>
+
+<section class="block"><h2><span class="num">03</span> Exam traps — final edition</h2>
+<table class="traps"><tr><th>Trap</th><th>Reality</th></tr>
+<tr><td>“Improve the model” for a retrieval problem</td><td>Stale/wrong answers are a chunking + search problem first</td></tr>
+<tr><td>Fine-tuning as the default fix</td><td>Exam default is RAG / retrieval fixes; fine-tuning is for behaviour/format, not fresh facts</td></tr>
+<tr><td>CLU vs Question Answering swapped</td><td>Intents+entities = CLU; curated Q&amp;A pairs = Question Answering</td></tr>
+<tr><td>Template vs neural swapped</td><td>Fixed layout = template; varying layout / handwriting = neural</td></tr>
+<tr><td>Face identification without Limited Access / person-group training</td><td>Identification needs both; detection alone does not identify</td></tr>
+<tr><td>Keys in code or config</td><td>Managed identity + RBAC is the expected answer</td></tr>
+<tr><td>Treating a good practice score as a booking</td><td>Dec 30 booking still needs explicit approval — nothing is booked</td></tr>
+</table></section>
+
+<section class="block"><h2><span class="num">04</span> Claude — the January handover</h2><p class="sub">December&rsquo;s Claude sessions (1–6, inside Lessons 2, 3, 5, 6, 8, 10) covered Claude 101 core, Tools &amp; MCP, structured output, context management &amp; reliability, and Claude Code configuration &amp; workflows. The January track is the long-term #1: <strong>CCAR-F &rarr; CCAR-P</strong>, exam-ready target <strong>Jan 31, 2027</strong>, booking still Partner-Network-gated (eligibility re-checked monthly). January prep: finish the Claude Academy set, build the hands-on artifacts (one MCP server, one Claude Code project with CLAUDE.md / skills / hooks, one structured-output + eval exercise), and reach two timed mocks at 80%+.</p></section>
+
+<section class="block"><h2><span class="num">05</span> Quiz — answer in the chat</h2>
+<div class="quiz-q"><p class="qq">1. A RAG app returns stale answers from an index of current documents. What is the first fix — and what is the trap answer?</p></div>
+<div class="quiz-q"><p class="qq">2. A form arrives in varying layouts with handwritten entries. Which Document Intelligence model — and which one is the trap?</p></div>
+<div class="quiz-q"><p class="qq">3. Your call on the Dec 30 target: book it (only on your explicit go), defer it, or drop the AI-103 attempt? If you ran the practice assessment, give the score with this answer.</p></div>
+<div class="quiz-q"><p class="qq">4. Claude handover: switch the cadence to Claude-only January prep (CCAR-F &rarr; CCAR-P, ready Jan 31, 2027) starting January — yes, or keep something else running alongside?</p></div>
+<p class="sub" style="margin-top:16px">Sprint close: Lessons 1–13 complete the AI-103 sprint (Dec 15–29, Dec 21 off). After this lesson, daily AI-103 lessons stop. Exam target Wed Dec 30, 2026 — booking only with Azharuddin&rsquo;s explicit approval; nothing is booked.</p>
+</section>
+
+<a class="back-link" href="index.html">&larr; Back to Certifications</a>
+</div></body></html>
