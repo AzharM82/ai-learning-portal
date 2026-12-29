@@ -1,0 +1,9 @@
+{
+  "id": "1a2b88c1328a8884",
+  "labelIds": [
+    "SENT"
+  ],
+  "threadId": "1a2b88c1328a8884"
+}
+Final sent message (supersedes the original request): {"from":null,"to":["reachazhar@hotmail.com"],"cc":["mazhar@microsoft.com"],"bcc":[],"subject":"Today's AI topic: Sampling and decoding: temperature, top-k, top-p, and greedy vs stochastic generation","body":"<html><body style=\"font-family:Arial,sans-serif;color:#14212b;line-height:1.5\">\n<h2 style=\"color:#163247\">Today's AI topic: <a href=\"https://azharm82.github.io/ai-learning-portal/topics/2026-12-27-sampling-decoding-strategies.html\">Sampling and decoding: temperature, top-k, top-p, and greedy vs stochastic generation</a></h2>\n<p>The model never chooses a word — it scores every token, and a decoding rule makes the choice. Understanding temperature, nucleus truncation, and why greedy loops (and why temperature 0 is not a reproducibility guarantee) is what turns mysterious output quality problems into one logged config you can tune and eval.</p>\n<p>Today's lesson covers the reshape–cut–renormalise–draw pipeline, beam search, five failure modes, a Python decoder sketch, a 5-question quiz, and flashcards.</p>\n<p style=\"color:#53636f\">The next topic arrives tomorrow.</p>\n</body></html>","attachments":[],"user_edited":false}
+Sent to reachazhar@hotmail.com, mazhar@microsoft.com. Tell the user who it went to and the subject. Keep Gmail message, thread and draft IDs out of your reply unless the user asked for them.

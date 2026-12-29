@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlashAttention: IO-aware attention that never materialises the N&times;N matrix &middot; AI Learning Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root { --ink: #14212b; --muted: #53636f; --paper: #f6f8f7; --white: #ffffff; --line: #cbd5d8; --navy: #163247; --navy-2: #21465e; --teal: #0b8174; --teal-soft: #dff2ee; --orange: #d66332; --orange-soft: #f8e4d8; --gold: #d8a524; --gold-soft: #f7edc8; --blue-soft: #e3eef4; --red: #b3402e; --red-soft: #f9e3de; --green: #1e7a3c; --green-soft: #e2f2e6; --shadow: 0 18px 45px rgba(20, 33, 43, .09); --radius: 18px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: linear-gradient(rgba(20,33,43,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(20,33,43,.035) 1px, transparent 1px), var(--paper); background-size: 28px 28px; font-family: "Source Sans 3", sans-serif; font-size: 17px; line-height: 1.58; }
+    .shell { width: min(960px, calc(100% - 40px)); margin: 0 auto; }
+    .portal-nav{position:sticky;top:0;z-index:50;background:rgba(22,50,71,.97);border-bottom:1px solid rgba(255,255,255,.12)}
+    .portal-nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;flex-wrap:wrap}
+    .portal-brand{color:#fff;text-decoration:none;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px}
+    .portal-brand span{color:var(--gold);font-weight:400}
+    .portal-links{display:flex;gap:18px;flex-wrap:wrap}
+    .portal-links a{color:#dbe7ee;text-decoration:none;font-size:14.5px}
+    .portal-links a:hover{color:#fff;text-decoration:underline}
+    .hero { padding: 56px 0 36px; }
+    .chapter-mark { display:inline-flex;align-items:center;gap:10px;color:var(--navy); font:600 12px/1.2 "IBM Plex Mono",monospace;letter-spacing:.09em;text-transform:uppercase;margin-bottom:18px; }
+    .chapter-mark::before { content:"";width:42px;height:3px;background:var(--orange); }
+    h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.02; letter-spacing:-.03em; margin:0 0 14px; }
+    .lede { color: var(--muted); font-size: clamp(18px,2vw,22px); max-width: 64ch; margin:0 0 8px; }
+    .date-line { font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted); }
+    section.block { margin: 44px 0; }
+    h2 { font-size: 26px; letter-spacing:-.02em; margin:0 0 6px; display:flex;align-items:center;gap:12px; }
+    h2 .num { font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:var(--white); background:var(--navy);border-radius:999px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center; }
+    .sub { color:var(--muted); margin:0 0 18px; max-width: 68ch; }
+    .skill-card { background:var(--navy);color:#eaf2f7;border-radius:var(--radius);padding:22px 24px; font-family:"IBM Plex Mono",monospace;font-size:14.5px;overflow-x:auto;box-shadow:var(--shadow); }
+    .skill-card .k { color:var(--gold); }
+    .idea { font-size:21px;line-height:1.5;border-left:4px solid var(--teal);padding:6px 0 6px 20px;max-width:62ch; }
+    .idea strong { color:var(--navy); }
+    .mechanics { display:grid;gap:14px; }
+    .mech { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px 20px; display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start; }
+    .mech .mnum { font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--teal); background:var(--teal-soft);border-radius:10px;width:44px;height:44px;display:flex;align-items:center;justify-content:center; }
+    .mech h3 { margin:0 0 6px;font-size:18px; }
+    .mech p { margin:0;color:var(--muted);font-size:15.5px; }
+    .mech code, .inline-code { font-family:"IBM Plex Mono",monospace;font-size:.88em;background:var(--blue-soft); padding:2px 7px;border-radius:6px;color:var(--navy); }
+    pre.code { background:#0f2233;color:#e8f1f5;border-radius:14px;padding:20px 22px;overflow-x:auto; font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.6;margin:0; }
+    pre.code .c { color:#8ba3b0; } pre.code .s { color:#ffd479; } pre.code .k { color:#7fd6c2; }
+    .fail { border-left:4px solid var(--orange); }
+    .fail h3 .fix { display:block;margin-top:8px;font-size:15px;font-weight:500;color:var(--green); }
+    .ref-list { display:grid;gap:12px; }
+    .ref { display:flex;gap:14px;align-items:flex-start;background:var(--white);border:1px solid var(--line); border-radius:14px;padding:16px 18px;text-decoration:none;color:inherit; }
+    .ref:hover { border-color:var(--teal); }
+    .ref .badge { flex:none;font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.06em; padding:5px 10px;border-radius:999px;text-transform:uppercase; }
+    .badge.doc { background:var(--blue-soft);color:var(--navy); }
+    .badge.vid { background:var(--orange-soft);color:var(--orange); }
+    .ref h3 { margin:0 0 4px;font-size:17px; }
+    .ref p { margin:0;color:var(--muted);font-size:14.5px; }
+    .prompt-block { background:#0f2233;border-radius:var(--radius);overflow:hidden;margin-bottom:18px;box-shadow:var(--shadow); }
+    .prompt-top { display:flex;justify-content:space-between;align-items:center;gap:12px; padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.12); }
+    .prompt-top strong { color:#fff;font-size:13px;letter-spacing:.06em;font-family:"IBM Plex Mono",monospace; }
+    .copy-btn { border:1px solid #6c8796;background:transparent;color:#fff;border-radius:6px;padding:7px 11px; cursor:pointer;font-weight:700;font-size:14px; }
+    .copy-btn:hover { background:rgba(255,255,255,.1); }
+    .copy-btn:focus-visible { outline:2px solid var(--gold);outline-offset:2px; }
+    .prompt-text { color:#e8f1f5;font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.65; padding:18px;white-space:pre-wrap;margin:0; }
+    .sr-only { position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0); }
+    .quiz-q { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px; }
+    .quiz-q .qq { font-weight:700;margin:0 0 12px;font-size:18px; }
+    .qopts { display:grid;gap:8px; }
+    .qopt { text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:10px; padding:12px 14px;cursor:pointer;font-size:15.5px;color:var(--ink); }
+    .qopt:hover:not(:disabled) { border-color:var(--navy); }
+    .qopt:disabled { cursor:default;opacity:.85; }
+    .qopt.correct { background:var(--green-soft);border-color:var(--green); }
+    .qopt.wrong { background:var(--red-soft);border-color:var(--red); }
+    .qexp { margin:12px 0 0;font-size:15px;color:var(--muted); }
+    .qexp strong.ok { color:var(--green); } .qexp strong.no { color:var(--red); }
+    #quiz-score { display:none;margin-top:8px;background:var(--navy);color:#fff;border-radius:14px; padding:20px 24px;font-size:19px; }
+    #quiz-score strong { color:var(--gold); }
+    .fgrid { display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px; }
+    .fcard { perspective:900px;cursor:pointer;min-height:170px; }
+    .fcard-inner { position:relative;width:100%;height:100%;min-height:170px;transform-style:preserve-3d;transition:transform .45s; }
+    .fcard.flipped .fcard-inner { transform:rotateY(180deg); }
+    .fface { position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden; border-radius:14px;padding:18px;display:flex;align-items:center;justify-content:center;text-align:center; border:1px solid var(--line);background:var(--white);box-shadow:var(--shadow);font-size:15.5px; }
+    .fface.front { font-weight:700;color:var(--navy); }
+    .fface.back { transform:rotateY(180deg);background:var(--teal-soft);color:var(--ink);font-size:14.5px; }
+    .fcard:focus-visible { outline:2px solid var(--teal);outline-offset:3px;border-radius:14px; }
+    .triggers { display:grid;gap:10px; }
+    .trigger { background:var(--gold-soft);border-radius:12px;padding:14px 18px;font-size:16px; }
+    .trigger strong { color:var(--navy); }
+    .back-link { display:inline-block;margin:8px 0 60px;font-weight:600;color:var(--teal);text-decoration:none;font-size:17px; }
+    .back-link:hover { text-decoration:underline; }
+    .fig { background:var(--white);border:1px solid var(--line);border-radius:var(--radius); padding:12px;box-shadow:var(--shadow);overflow-x:auto; }
+    .fig svg { display:block;width:100%;height:auto; }
+    @media (prefers-reduced-motion: reduce) { .fcard-inner{transition:none;} }
+  </style></head>
+<body>
+<nav class="portal-nav"><div class="shell portal-nav-inner"><a class="portal-brand" href="../index.html">AI Engineering <span>&middot; Learning Portal</span></a><div class="portal-links"><a href="../index.html#daily-topics">Daily topics</a><a href="../cert/index.html">Certifications</a><a href="../index.html#loop">Loop</a><a href="../index.html#graph">Graph</a><a href="../index.html#harness">Harness</a></div></div></nav>
+<div class="shell"><header class="hero"><div class="chapter-mark">Daily topic &middot; AI engineering</div><h1>FlashAttention: IO-aware attention that never materialises the N&times;N matrix</h1><p class="lede">Yesterday&rsquo;s lesson was the KV cache &mdash; the memory inference keeps. Today is the other memory problem: in training and prefill, standard attention writes an N&times;N score matrix to slow GPU memory and reads it back, twice. FlashAttention gets the exact same answer without that matrix ever existing in HBM.</p><p class="date-line">2026-12-29 &middot; FlashAttention</p></header>
+
+<section class="block"><h2><span class="num">01</span> The skill card</h2><p class="sub">Every topic on this portal is designed like a Codex skill: a name, a trigger, and concrete steps.</p><div class="skill-card"><pre style="margin:0">---
+<span class="k">name:</span> flash-attention
+<span class="k">description:</span> Reach for this when attention is slow or runs
+  out of memory on long sequences: count HBM accesses, not
+  just FLOPs, tile Q/K/V through SRAM, keep softmax exact
+  with running statistics, fuse it into one kernel, and
+  turn it on through SDPA or your framework instead of
+  hand-writing attention.
+---</pre></div></section>
+
+<section class="block"><h2><span class="num">02</span> The one-idea version</h2><p class="idea"><strong>Attention is bottlenecked by memory traffic, not arithmetic.</strong> Standard attention materialises the N&times;N matrices S = QK<sup>T</sup> and P = softmax(S) in HBM &mdash; large, slow GPU memory &mdash; so time goes on moving bytes, not computing. FlashAttention tiles the computation into blocks that fit in fast on-chip SRAM, updates softmax incrementally with running statistics, and fuses everything into one kernel: same exact result, memory linear in N instead of quadratic, and far fewer HBM reads and writes.</p></section>
+
+<section class="block"><h2><span class="num">03</span> The picture: tiles in SRAM, never a matrix in HBM</h2><p class="sub">Left: standard attention&rsquo;s round trips. Right: one fused kernel streaming blocks.</p><div class="fig"><svg viewBox="0 0 960 320" role="img" aria-label="Diagram: standard attention writes the N by N score and probability matrices to HBM, FlashAttention tiles Q K V through SRAM with a running max and sum and writes only the output" style="width:100%;height:auto">
+<text x="20" y="30" font-family="IBM Plex Mono" font-size="14" fill="#163247">STANDARD: THE MATRIX MAKES ROUND TRIPS THROUGH HBM</text>
+<rect x="20" y="55" width="110" height="34" fill="#163247"/><text x="42" y="77" font-size="13" fill="#ffffff">S = QK^T</text>
+<text x="140" y="77" font-size="14" fill="#53636f">&rarr; write N&times;N to HBM &rarr; read back &rarr;</text>
+<rect x="400" y="55" width="110" height="34" fill="#d66332"/><text x="420" y="77" font-size="13" fill="#ffffff">P = softmax</text>
+<text x="520" y="77" font-size="14" fill="#53636f">&rarr; write N&times;N to HBM &rarr; read back &rarr;</text>
+<rect x="790" y="55" width="110" height="34" fill="#163247"/><text x="818" y="77" font-size="13" fill="#ffffff">O = PV</text>
+<text x="20" y="125" font-size="13" fill="#53636f">Memory: O(N&sup2;) &mdash; at N = 8,192, one head&rsquo;s S alone is 67M numbers, per layer.</text>
+<text x="20" y="175" font-family="IBM Plex Mono" font-size="14" fill="#163247">FLASHATTENTION: BLOCKS LIVE IN SRAM, ONLY O LEAVES</text>
+<rect x="20" y="200" width="90" height="30" fill="#0b8174"/><text x="40" y="220" font-size="13" fill="#ffffff">Q block</text>
+<rect x="125" y="200" width="90" height="30" fill="#0b8174"/><text x="145" y="220" font-size="13" fill="#ffffff">K block</text>
+<rect x="230" y="200" width="90" height="30" fill="#0b8174"/><text x="250" y="220" font-size="13" fill="#ffffff">V block</text>
+<text x="335" y="220" font-size="14" fill="#53636f">&rarr; scores + online softmax on-chip &rarr; running max m, running sum &#8467;, output accumulator</text>
+<text x="20" y="265" font-size="13" fill="#53636f">Loop over K/V blocks, rescaling the accumulator whenever the running max grows. S and P never exist in HBM.</text>
+<text x="20" y="295" font-size="13" fill="#53636f">Memory for intermediates: O(N). HBM accesses: up to 9&times; fewer than standard attention in the paper&rsquo;s analysis.</text>
+</svg></div></section>
+
+<section class="block"><h2><span class="num">04</span> How it works</h2><p class="sub">Seven mechanics, in the order the kernel uses them.</p><div class="mechanics">
+<div class="mech"><div class="mnum">1</div><div><h3>Count bytes moved, not just FLOPs</h3><p>On an A100, HBM holds 40&ndash;80 GB at about 1.5&ndash;2.0 TB/s, while each streaming multiprocessor has 192 KB of SRAM at an estimated ~19 TB/s. An operation can have modest arithmetic and still be slow if it shuttles data through HBM. That accounting &mdash; designing for reads and writes between memory levels &mdash; is what <strong>IO-aware</strong> means, and it is the paper&rsquo;s stated missing principle.</p></div></div>
+<div class="mech"><div class="mnum">2</div><div><h3>Name the waste in standard attention</h3><p>The textbook path computes <code>S = QK^T</code>, writes S to HBM, reads it back for softmax, writes <code>P</code>, reads P back to multiply by V. S and P are N&times;N, so memory is O(N&sup2;) and most of the traffic is intermediates, not inputs or outputs. Elementwise steps like softmax and masking are memory-bound: their cost is the traffic itself.</p></div></div>
+<div class="mech"><div class="mnum">3</div><div><h3>Tile Q, K, and V into SRAM-sized blocks</h3><p>Split the inputs into blocks small enough to fit on chip. Loop over blocks of K and V; for each, loop over blocks of Q, compute that tile&rsquo;s scores in SRAM, and accumulate into the output block. The full S and P are never materialised &mdash; a tile exists, is used, and is discarded.</p></div></div>
+<div class="mech"><div class="mnum">4</div><div><h3>Make softmax work block by block: online softmax</h3><p>Softmax seems to need the whole row &mdash; its max (for numerical stability) and its sum. Keep per-row running statistics instead: a running max <code>m</code> and running sum <code>&#8467;</code>. When a new block&rsquo;s max exceeds <code>m</code>, rescale the earlier partial sum and output accumulator by <code>exp(m_old &minus; m_new)</code> before adding the new block&rsquo;s contribution. The rescaling is exact: the final result equals the full-row softmax, not an approximation of it.</p></div></div>
+<div class="mech"><div class="mnum">5</div><div><h3>Fuse everything into one kernel</h3><p>Matrix multiply, scaling, masking, softmax, dropout, and the multiply by V all run inside a single CUDA kernel. Inputs are loaded from HBM once, every intermediate stays on chip, and only the output O is written back. Fusion is what turns tiling from a memory saving into a wall-clock speedup.</p></div></div>
+<div class="mech"><div class="mnum">6</div><div><h3>Recompute in the backward pass instead of storing P</h3><p>Training&rsquo;s backward pass needs the attention matrix &mdash; the obvious reason to store it. FlashAttention stores only O and the per-row softmax statistics (the logsumexp), then recomputes the attention tiles on chip during backward. That is <em>more</em> FLOPs and <em>fewer</em> bytes &mdash; and because the operation was memory-bound, it is faster overall. Attention memory drops from quadratic to linear in N.</p></div></div>
+<div class="mech"><div class="mnum">7</div><div><h3>Use it through your framework, and know the versions</h3><p>In PyTorch, <code>F.scaled_dot_product_attention</code> dispatches to FlashAttention-2, memory-efficient attention, or the math fallback, and <code>sdpa_kernel(SDPBackend.FLASH_ATTENTION)</code> forces the flash backend. In Hugging Face Transformers, set <code>attn_implementation="flash_attention_2"</code> (or <code>"flash_attention_3"</code> on Hopper). FlashAttention-2 mainly improves parallelism and work partitioning over v1; v3 targets Hopper with asynchrony and low-precision support. The constraints are real: half precision (fp16/bf16), supported head dimensions, and CUDA hardware &mdash; check which backend actually ran.</p></div></div>
+</div></section>
+
+<section class="block"><h2><span class="num">05</span> Code sketch</h2><p class="sub">Online softmax in plain Python &mdash; the running-statistics trick the kernel is built on &mdash; then the two lines that turn the real kernel on.</p><pre class="code"><span class="c"># online_softmax.py — exact softmax + weighted sum, one block at a time</span>
+<span class="k">import</span> math
+
+<span class="k">def</span> flash_block_attention(scores_blocks, value_blocks):
+    m, l, acc = -math.inf, 0.0, <span class="s">0.0</span>   <span class="c"># running max, sum, output (1 row, scalar V)</span>
+    <span class="k">for</span> scores, values <span class="k">in</span> zip(scores_blocks, value_blocks):
+        block_max = max(scores)
+        m_new = max(m, block_max)
+        corr = math.exp(m - m_new)          <span class="c"># rescale everything seen so far</span>
+        p = [math.exp(s - m_new) <span class="k">for</span> s <span class="k">in</span> scores]
+        l = l * corr + sum(p)
+        acc = acc * corr + sum(pi * vi <span class="k">for</span> pi, vi <span class="k">in</span> zip(p, values))
+        m = m_new
+    <span class="k">return</span> acc / l                        <span class="c"># identical to softmax(scores) @ values</span>
+
+<span class="c"># In production you do not write the kernel — you select it:</span>
+<span class="c">#   PyTorch:  with sdpa_kernel(backends=[SDPBackend.FLASH_ATTENTION]):</span>
+<span class="c">#                 F.scaled_dot_product_attention(q, k, v, is_causal=True)</span>
+<span class="c">#   HF:       AutoModelForCausalLM.from_pretrained(...,</span>
+<span class="c">#                 attn_implementation="flash_attention_2", dtype=torch.bfloat16)</span>
+<span class="c"># Rule: if a long-context run OOMs in attention, check the backend before the batch size.</span>
+</pre></section>
+
+<section class="block"><h2><span class="num">06</span> Failure modes</h2><p class="sub">Five ways FlashAttention disappoints in practice &mdash; each with its fix.</p><div class="mechanics">
+<div class="mech fail"><div class="mnum">!</div><div><h3>Hand-rolling attention and wondering why it OOMs</h3><p>Writing <code>softmax(Q @ K.T) @ V</code> yourself materialises the N&times;N matrices &mdash; at long context the intermediates, not the model, eat the GPU.<span class="fix">Fix: call scaled_dot_product_attention or set attn_implementation to a flash backend; keep hand-rolled attention only for tiny teaching examples.</span></p></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Assuming it is an approximation and avoiding it</h3><p>Teams conflate FlashAttention with sparse or low-rank attention and budget for a quality drop that never comes.<span class="fix">Fix: remember it is exact &mdash; same output as standard attention up to floating-point rounding. No quality eval tax; still run your normal regression suite after switching backends.</span></p></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Expecting a speedup everywhere</h3><p>On short sequences, small head dimensions, CPU, or fp32, the flash kernel may not apply or may barely help &mdash; the bottleneck was never HBM traffic for the N&times;N matrix.<span class="fix">Fix: profile first. FlashAttention pays off as N grows; verify the gain at your real sequence length and dtype (fp16/bf16) instead of assuming it.</span></p></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Silently falling back to the math kernel</h3><p>An unsupported mask, dtype, head dimension, or device makes SDPA pick a different backend without an error &mdash; the code runs, the speedup does not.<span class="fix">Fix: force the backend with sdpa_kernel during testing so an unsupported configuration fails loudly, and log the attention implementation your framework actually selected.</span></p></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Asking the flash kernel for attention weights</h3><p>Debugging code that needs the P matrix (attention maps, some interpretability tools) cannot get it: never materialising P is the whole point.<span class="fix">Fix: run that diagnostic pass with the eager/math backend on a small sample, and keep the flash backend for the real training and inference runs.</span></p></div></div>
+</div></section>
+
+<section class="block"><h2><span class="num">07</span> Go deeper</h2><p class="sub">Verified references &mdash; every link opened and checked before publishing.</p><div class="ref-list">
+<a class="ref" href="https://arxiv.org/html/2205.14135v1"><span class="badge doc">Paper</span><div><h3>Dao et al. &mdash; FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness (NeurIPS 2022)</h3><p>Why this one: the original paper &mdash; the IO-complexity analysis, the tiling + online-softmax algorithm, and the backward-pass recomputation, with the A100 SRAM/HBM numbers used in this lesson.</p></div></a>
+<a class="ref" href="https://docs.pytorch.org/docs/2.8/generated/torch.nn.functional.scaled_dot_product_attention.html"><span class="badge doc">Docs</span><div><h3>PyTorch &mdash; torch.nn.functional.scaled_dot_product_attention</h3><p>Why this one: how you actually get the kernel &mdash; the three SDPA backends (FlashAttention-2, memory-efficient, math), automatic selection, and the sdpa_kernel context manager to force one.</p></div></a>
+<a class="ref" href="https://huggingface.co/docs/transformers/main/attention_interface"><span class="badge doc">Docs</span><div><h3>Hugging Face &mdash; Attention backends</h3><p>Why this one: the framework view &mdash; attn_implementation values for FlashAttention 2/3, paged variants, runtime switching, and per-backbone assignment for multimodal models.</p></div></a>
+<a class="ref" href="https://www.youtube.com/watch?v=q-bsIdmYrnM"><span class="badge vid">Video</span><div><h3>The Most Important LLM Optimization Nobody Talks About (bycloud)</h3><p>Why this one: an intuitive walk through FlashAttention 1 to 4 &mdash; why attention is memory-bound, and what each generation changed to raise GPU utilisation.</p></div></a>
+</div></section>
+
+<section class="block"><h2><span class="num">08</span> Sample prompts</h2><p class="sub">Copy one into your AI assistant and apply it to your own work.</p><p id="live-status" class="sr-only" role="status"></p>
+<div class="prompt-block"><div class="prompt-top"><strong>PROMPT 1 &mdash; AUDIT MY ATTENTION PATH</strong><button class="copy-btn" data-copy="prompt-1">Copy</button></div><pre class="prompt-text" id="prompt-1">Audit this model/serving code for attention efficiency: [paste code or config]. Tell me: (1) which attention backend actually runs — flash, memory-efficient, math, or hand-rolled; (2) whether any code materialises the N x N attention matrix; (3) the largest sequence length before attention intermediates exceed [GPU memory], assuming standard attention. Give me the smallest change that gets a flash backend running, and any dtype, mask, or head-dimension constraint that would block it.</pre></div>
+<div class="prompt-block"><div class="prompt-top"><strong>PROMPT 2 &mdash; EXPLAIN ONLINE SOFTMAX WITH NUMBERS</strong><button class="copy-btn" data-copy="prompt-2">Copy</button></div><pre class="prompt-text" id="prompt-2">Teach me online softmax the way FlashAttention uses it. Use this score row split into two blocks: [1.0, 3.0] and [2.0, 5.0]. Walk block by block: running max m, running sum l, the rescaling factor exp(m_old - m_new) applied to the earlier partial sum and output accumulator, and show the final result equals the ordinary softmax of [1.0, 3.0, 2.0, 5.0]. Show every arithmetic step; do not skip the correction terms.</pre></div>
+<div class="prompt-block"><div class="prompt-top"><strong>PROMPT 3 &mdash; WILL FLASHATTENTION HELP ME?</strong><button class="copy-btn" data-copy="prompt-3">Copy</button></div><pre class="prompt-text" id="prompt-3">Given this workload: [model, sequence length, batch size, dtype, GPU, training or inference, framework], estimate whether FlashAttention will materially help. Compute the size of the N x N score matrix per head per layer under standard attention, compare it with the O(N) intermediates under FlashAttention, name the backend I should select in my framework, and list what to profile before and after switching to prove the gain. Flag any condition (CPU, fp32, tiny sequences, needing attention weights) that makes the answer 'probably not'.</pre></div>
+</section>
+
+<section class="block"><h2><span class="num">09</span> Quiz</h2><p class="sub">Five questions. Click an answer &mdash; you get the explanation right away.</p><div id="quiz">
+<div class="quiz-q" data-answer="1"><p class="qq">1. FlashAttention is faster than standard attention mainly because&hellip;</p><div class="qopts"><button class="qopt" data-i="0">It computes fewer attention scores by skipping most token pairs</button><button class="qopt" data-i="1">It drastically reduces reads and writes between HBM and SRAM &mdash; attention was memory-bound, not compute-bound</button><button class="qopt" data-i="2">It uses a lower-precision approximation of softmax</button><button class="qopt" data-i="3">It caches keys and values across requests</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="2"><p class="qq">2. At sequence length N = 8,192, standard attention&rsquo;s intermediate memory problem is that&hellip;</p><div class="qopts"><button class="qopt" data-i="0">Q, K, and V are each N&times;N matrices</button><button class="qopt" data-i="1">The KV cache grows to N&sup2; entries</button><button class="qopt" data-i="2">S and P are N&times;N &mdash; about 67 million numbers per head per layer &mdash; and both are written to and read back from HBM</button><button class="qopt" data-i="3">Softmax cannot be computed for rows longer than 4,096</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="0"><p class="qq">3. Online softmax stays exact when processing a row in blocks by&hellip;</p><div class="qopts"><button class="qopt" data-i="0">Keeping a running max and running sum, and rescaling earlier partial results by exp(m_old &minus; m_new) whenever the max grows</button><button class="qopt" data-i="1">Normalising each block independently and averaging the block outputs</button><button class="qopt" data-i="2">Dropping scores below the running max</button><button class="qopt" data-i="3">Computing softmax in fp64 to absorb the error</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="1"><p class="qq">4. In the backward pass, FlashAttention trades more compute for less memory by&hellip;</p><div class="qopts"><button class="qopt" data-i="0">Storing the full P matrix in SRAM</button><button class="qopt" data-i="1">Storing only the output and per-row softmax statistics, then recomputing the attention tiles on chip during backward</button><button class="qopt" data-i="2">Skipping gradients for most layers</button><button class="qopt" data-i="3">Moving the backward pass to the CPU</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="2"><p class="qq">5. You switch a PyTorch model to SDPA and see no speedup at long context. The most likely explanation is&hellip;</p><div class="qopts"><button class="qopt" data-i="0">FlashAttention only works during training, never inference</button><button class="qopt" data-i="1">Long context disables all fused kernels by design</button><button class="qopt" data-i="2">SDPA silently selected a non-flash backend &mdash; e.g. an unsupported dtype, mask, or head dimension &mdash; so force and verify the backend with sdpa_kernel</button><button class="qopt" data-i="3">The KV cache is full</button></div><p class="qexp" hidden></p></div>
+</div><div id="quiz-score" style="display:none"></div></section>
+
+<section class="block"><h2><span class="num">10</span> Flashcards</h2><p class="sub">Click a card (or focus it and press Enter / Space) to flip it.</p><div class="fgrid">
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">IO-aware</div><div class="fface back">Designing an algorithm around the reads and writes between memory levels (HBM &harr; SRAM), not just its FLOP count. FlashAttention&rsquo;s founding principle: attention was IO-bound all along.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">HBM vs SRAM</div><div class="fface back">HBM: the GPU&rsquo;s large main memory (A100: 40&ndash;80 GB, ~1.5&ndash;2.0 TB/s). SRAM: tiny on-chip memory per multiprocessor (A100: 192 KB, ~19 TB/s estimated). Small and fast beats large and slow when traffic dominates.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Materialisation</div><div class="fface back">Actually writing an intermediate tensor to memory. Standard attention materialises S and P (both N&times;N) in HBM; FlashAttention never does &mdash; tiles live and die in SRAM.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Tiling</div><div class="fface back">Splitting Q, K, V into blocks sized to fit in SRAM and processing one block at a time, accumulating into the output. The oldest trick in numerical computing, applied to attention.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Online softmax</div><div class="fface back">Computing softmax in one streaming pass with a running max m and running sum &#8467;; when m grows, rescale past partials by exp(m_old &minus; m_new). Exact, and the enabler of tiling.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Kernel fusion</div><div class="fface back">Running matmul, masking, softmax, dropout, and the V multiply inside one GPU kernel, so intermediates never round-trip to HBM between steps.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Recomputation (backward)</div><div class="fface back">Storing only O and the per-row logsumexp from the forward pass, then recomputing attention tiles on chip in backward. More FLOPs, far fewer bytes &mdash; a winning trade when memory-bound.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Exact, not approximate</div><div class="fface back">FlashAttention returns the same attention output as the standard algorithm (up to floating-point rounding), unlike sparse or low-rank methods that trade quality for speed.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">SDPA backends</div><div class="fface back">PyTorch&rsquo;s scaled_dot_product_attention dispatches among FlashAttention-2, memory-efficient attention, and a math fallback &mdash; and can silently pick the fallback. Force it with sdpa_kernel(SDPBackend.FLASH_ATTENTION) to fail loudly.</div></div></div>
+</div></section>
+
+<section class="block"><h2><span class="num">11</span> Reach for this when&hellip;</h2><div class="triggers">
+<div class="trigger"><strong>Training or prefill OOMs, or slows down sharply, as sequence length grows</strong> &mdash; the N&times;N intermediates are the first suspect; check which attention backend is actually running before shrinking batch or context.</div>
+<div class="trigger"><strong>You are choosing a framework, model port, or serving stack for long context</strong> &mdash; FlashAttention support (and which generation, on which GPU) is a selection criterion, alongside the KV-cache story from yesterday&rsquo;s lesson.</div>
+<div class="trigger"><strong>A kernel or operator looks compute-heavy but profiles slow</strong> &mdash; apply the IO-aware question generally: how many bytes move between memory levels per useful FLOP? The fix is often traffic, not arithmetic.</div>
+</div><p style="margin-top:28px"><a class="back-link" href="../index.html#daily-topics">&larr; Back to all daily topics</a></p></section>
+</div>
+<script>
+const status=document.getElementById('live-status');
+document.querySelectorAll('.copy-btn').forEach(b=>{b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.copy);try{await navigator.clipboard.writeText(t.innerText);const o=b.textContent;b.textContent='Copied';status.textContent='Prompt copied.';setTimeout(()=>b.textContent=o,1600);}catch{const r=document.createRange();r.selectNodeContents(t);const s=window.getSelection();s.removeAllRanges();s.addRange(r);status.textContent='Prompt selected.';}});});
+const explanations=[["Skipping token pairs is sparse attention — a different, approximate family. FlashAttention computes every score.", "Correct. The FLOPs are roughly the same; the HBM accesses collapse — up to 9x fewer in the paper's analysis — and wall-clock follows the bytes.", "The result is exact, not a low-precision approximation of softmax — precision of the inputs (fp16/bf16) is a separate matter.", "Caching K/V across steps is the KV cache — yesterday's lesson, a different memory with a different job."], ["Q, K, and V are N x d — the small inputs. The N x N blow-up is in the intermediates.", "The KV cache holds N entries per token dimension, linear in N — it is not the quadratic term here.", "Correct. 8,192 x 8,192 is about 67 million entries for S alone, and P is another one — written out and read back, per head, per layer.", "Softmax handles long rows fine — that is precisely what online softmax preserves, block by block."], ["Correct. The rescaling factor exp(m_old - m_new) re-expresses earlier exponentials relative to the new max, so partial sums and outputs combine exactly.", "Independent per-block normalisation gives each block weights that sum to 1 separately — that is a different, wrong result.", "Nothing is dropped — every score contributes, rescaled. Dropping scores would be sparse attention.", "Precision is not the mechanism; the algebra is exact at any precision, which is why the trick is safe."], ["SRAM is far too small for the full P at long N — storing it anywhere is what the design avoids.", "Correct. A few per-row numbers (the logsumexp) replace an N x N matrix, and recomputation on chip is cheaper than reading P back from HBM.", "All layers get their gradients — the saving is in memory traffic, not in skipped training.", "Nothing moves to the CPU; the recomputation happens on chip, inside the backward kernel."], ["FlashAttention serves inference too — prefill is exactly the long-context, many-token case it accelerates.", "Long context is where fused kernels matter most; nothing disables them by design at length.", "Correct. SDPA selects automatically and falls back quietly — an unsupported dtype, mask, head dimension, or device leaves you on the math kernel. Force FLASH_ATTENTION to surface it.", "KV-cache pressure affects decode memory; it does not change which attention backend SDPA dispatched for prefill."]];
+const questions=[...document.querySelectorAll('.quiz-q')];let score=0,answered=0;
+questions.forEach((q,qi)=>{const correct=parseInt(q.dataset.answer,10);const exp=q.querySelector('.qexp');q.querySelectorAll('.qopt').forEach(btn=>{btn.addEventListener('click',()=>{if(q.dataset.done)return;q.dataset.done="1";const chosen=parseInt(btn.dataset.i,10);const ok=chosen===correct;q.querySelectorAll('.qopt').forEach(x=>{x.disabled=true;if(parseInt(x.dataset.i,10)===correct)x.classList.add('correct');});if(!ok)btn.classList.add('wrong');else score++;answered++;exp.hidden=false;exp.innerHTML=ok?"<strong class=\"ok\">Correct.</strong> "+explanations[qi][chosen]:"<strong class=\"no\">Not quite.</strong> "+explanations[qi][chosen];if(answered===questions.length){const box=document.getElementById('quiz-score');box.style.display="block";box.innerHTML="You scored <strong>"+score+" / "+questions.length+"</strong>."+(score===questions.length?" Clean sweep — you count bytes before FLOPs now.":score>=3?" Solid — re-read the mechanic you missed.":" Worth a re-read of sections 04 and 06 before your next long-context run.");}});});});
+document.querySelectorAll('.fcard').forEach(c=>{const f=()=>c.classList.toggle('flipped');c.addEventListener('click',f);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f();}});});
+</script></body></html>

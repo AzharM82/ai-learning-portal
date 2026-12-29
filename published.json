@@ -796,5 +796,12 @@
     "date": "2026-12-28",
     "summary": "The KV cache trades memory for recomputation: causal attention fixes past keys and values, so decode computes one token at a time \u2014 at 2 \u00d7 layers \u00d7 KV heads \u00d7 head_dim \u00d7 tokens \u00d7 bytes. Prefill vs decode, the worked 128 KiB-per-token example, GQA/MQA shrinkage, and PagedAttention, prefix reuse, and quantisation in serving.",
     "skill": "kv-cache"
+  },
+  {
+    "slug": "2026-12-29-flash-attention",
+    "title": "FlashAttention: IO-aware attention that never materialises the N\u00d7N matrix",
+    "date": "2026-12-29",
+    "summary": "Standard attention is slow not because of arithmetic but because it writes the N\u00d7N score and probability matrices to HBM and reads them back. FlashAttention tiles Q/K/V through SRAM, keeps softmax exact with online running statistics, fuses everything into one kernel, and recomputes instead of storing in the backward pass \u2014 same answer, memory linear in N.",
+    "skill": "flash-attention"
   }
 ]

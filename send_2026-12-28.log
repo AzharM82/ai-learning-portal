@@ -1,0 +1,9 @@
+{
+  "id": "1a2bdb2446fbfcc7",
+  "labelIds": [
+    "SENT"
+  ],
+  "threadId": "1a2bdb2446fbfcc7"
+}
+Final sent message (supersedes the original request): {"from":null,"to":["reachazhar@hotmail.com"],"cc":["mazhar@microsoft.com"],"bcc":[],"subject":"Today's AI topic: KV cache in depth: why inference remembers, and what that memory costs","body":"<html><body style=\"font-family:Arial,sans-serif;color:#14212b;line-height:1.5\">\n<h2 style=\"color:#163247\">Today's AI topic: <a href=\"https://azharm82.github.io/ai-learning-portal/topics/2026-12-28-kv-cache-in-depth.html\">KV cache in depth: why inference remembers, and what that memory costs</a></h2>\n<p>Every slow decode and surprise out-of-memory error in LLM serving traces back to this one structure: the cache of past keys and values that makes one-token-at-a-time generation affordable, and grows linearly with context, layers, KV heads, and batch. Knowing how to size it — 128 KiB per token in today's worked GQA example — and how GQA, PagedAttention, and prefix reuse shrink it is core inference literacy for any AI engineer sizing a deployment.</p>\n<p>Today's lesson covers prefill vs decode, the per-token size formula, five failure modes, a Python sizing sketch, a 5-question quiz, and flashcards.</p>\n<p style=\"color:#53636f\">The next topic arrives tomorrow.</p>\n</body></html>","attachments":[],"user_edited":false}
+Sent to reachazhar@hotmail.com, mazhar@microsoft.com. Tell the user who it went to and the subject. Keep Gmail message, thread and draft IDs out of your reply unless the user asked for them.
