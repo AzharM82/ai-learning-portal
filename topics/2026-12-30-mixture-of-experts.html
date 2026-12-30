@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mixture of Experts: sparse activation, routers, and total vs active parameters &middot; AI Learning Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root { --ink: #14212b; --muted: #53636f; --paper: #f6f8f7; --white: #ffffff; --line: #cbd5d8; --navy: #163247; --navy-2: #21465e; --teal: #0b8174; --teal-soft: #dff2ee; --orange: #d66332; --orange-soft: #f8e4d8; --gold: #d8a524; --gold-soft: #f7edc8; --blue-soft: #e3eef4; --red: #b3402e; --red-soft: #f9e3de; --green: #1e7a3c; --green-soft: #e2f2e6; --shadow: 0 18px 45px rgba(20, 33, 43, .09); --radius: 18px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: linear-gradient(rgba(20,33,43,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(20,33,43,.035) 1px, transparent 1px), var(--paper); background-size: 28px 28px; font-family: "Source Sans 3", sans-serif; font-size: 17px; line-height: 1.58; }
+    .shell { width: min(960px, calc(100% - 40px)); margin: 0 auto; }
+    .portal-nav{position:sticky;top:0;z-index:50;background:rgba(22,50,71,.97);border-bottom:1px solid rgba(255,255,255,.12)}
+    .portal-nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;flex-wrap:wrap}
+    .portal-brand{color:#fff;text-decoration:none;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px}
+    .portal-brand span{color:var(--gold);font-weight:400}
+    .portal-links{display:flex;gap:18px;flex-wrap:wrap}
+    .portal-links a{color:#dbe7ee;text-decoration:none;font-size:14.5px}
+    .portal-links a:hover{color:#fff;text-decoration:underline}
+    .hero { padding: 56px 0 36px; }
+    .chapter-mark { display:inline-flex;align-items:center;gap:10px;color:var(--navy); font:600 12px/1.2 "IBM Plex Mono",monospace;letter-spacing:.09em;text-transform:uppercase;margin-bottom:18px; }
+    .chapter-mark::before { content:"";width:42px;height:3px;background:var(--orange); }
+    h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.02; letter-spacing:-.03em; margin:0 0 14px; }
+    .lede { color: var(--muted); font-size: clamp(18px,2vw,22px); max-width: 64ch; margin:0 0 8px; }
+    .date-line { font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted); }
+    section.block { margin: 44px 0; }
+    h2 { font-size: 26px; letter-spacing:-.02em; margin:0 0 6px; display:flex;align-items:center;gap:12px; }
+    h2 .num { font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:var(--white); background:var(--navy);border-radius:999px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center; }
+    .sub { color:var(--muted); margin:0 0 18px; max-width: 68ch; }
+    .skill-card { background:var(--navy);color:#eaf2f7;border-radius:var(--radius);padding:22px 24px; font-family:"IBM Plex Mono",monospace;font-size:14.5px;overflow-x:auto;box-shadow:var(--shadow); }
+    .skill-card .k { color:var(--gold); }
+    .idea { font-size:21px;line-height:1.5;border-left:4px solid var(--teal);padding:6px 0 6px 20px;max-width:62ch; }
+    .idea strong { color:var(--navy); }
+    .mechanics { display:grid;gap:14px; }
+    .mech { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px 20px; display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start; }
+    .mech .mnum { font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--teal); background:var(--teal-soft);border-radius:10px;width:44px;height:44px;display:flex;align-items:center;justify-content:center; }
+    .mech h3 { margin:0 0 6px;font-size:18px; }
+    .mech p { margin:0;color:var(--muted);font-size:15.5px; }
+    .mech code, .inline-code { font-family:"IBM Plex Mono",monospace;font-size:.88em;background:var(--blue-soft); padding:2px 7px;border-radius:6px;color:var(--navy); }
+    pre.code { background:#0f2233;color:#e8f1f5;border-radius:14px;padding:20px 22px;overflow-x:auto; font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.6;margin:0; }
+    pre.code .c { color:#8ba3b0; } pre.code .s { color:#ffd479; } pre.code .k { color:#7fd6c2; }
+    .fail { border-left:4px solid var(--orange); }
+    .fail h3 .fix { display:block;margin-top:8px;font-size:15px;font-weight:500;color:var(--green); }
+    .ref-list { display:grid;gap:12px; }
+    .ref { display:flex;gap:14px;align-items:flex-start;background:var(--white);border:1px solid var(--line); border-radius:14px;padding:16px 18px;text-decoration:none;color:inherit; }
+    .ref:hover { border-color:var(--teal); }
+    .ref .badge { flex:none;font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.06em; padding:5px 10px;border-radius:999px;text-transform:uppercase; }
+    .badge.doc { background:var(--blue-soft);color:var(--navy); }
+    .badge.vid { background:var(--orange-soft);color:var(--orange); }
+    .ref h3 { margin:0 0 4px;font-size:17px; }
+    .ref p { margin:0;color:var(--muted);font-size:14.5px; }
+    .prompt-block { background:#0f2233;border-radius:var(--radius);overflow:hidden;margin-bottom:18px;box-shadow:var(--shadow); }
+    .prompt-top { display:flex;justify-content:space-between;align-items:center;gap:12px; padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.12); }
+    .prompt-top strong { color:#fff;font-size:13px;letter-spacing:.06em;font-family:"IBM Plex Mono",monospace; }
+    .copy-btn { border:1px solid #6c8796;background:transparent;color:#fff;border-radius:6px;padding:7px 11px; cursor:pointer;font-weight:700;font-size:14px; }
+    .copy-btn:hover { background:rgba(255,255,255,.1); }
+    .copy-btn:focus-visible { outline:2px solid var(--gold);outline-offset:2px; }
+    .prompt-text { color:#e8f1f5;font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.65; padding:18px;white-space:pre-wrap;margin:0; }
+    .sr-only { position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0); }
+    .quiz-q { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px; }
+    .quiz-q .qq { font-weight:700;margin:0 0 12px;font-size:18px; }
+    .qopts { display:grid;gap:8px; }
+    .qopt { text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:10px; padding:12px 14px;cursor:pointer;font-size:15.5px;color:var(--ink); }
+    .qopt:hover:not(:disabled) { border-color:var(--navy); }
+    .qopt:disabled { cursor:default;opacity:.85; }
+    .qopt.correct { background:var(--green-soft);border-color:var(--green); }
+    .qopt.wrong { background:var(--red-soft);border-color:var(--red); }
+    .qexp { margin:12px 0 0;font-size:15px;color:var(--muted); }
+    .qexp strong.ok { color:var(--green); } .qexp strong.no { color:var(--red); }
+    #quiz-score { display:none;margin-top:8px;background:var(--navy);color:#fff;border-radius:14px; padding:20px 24px;font-size:19px; }
+    #quiz-score strong { color:var(--gold); }
+    .fgrid { display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px; }
+    .fcard { perspective:900px;cursor:pointer;min-height:170px; }
+    .fcard-inner { position:relative;width:100%;height:100%;min-height:170px;transform-style:preserve-3d;transition:transform .45s; }
+    .fcard.flipped .fcard-inner { transform:rotateY(180deg); }
+    .fface { position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden; border-radius:14px;padding:18px;display:flex;align-items:center;justify-content:center;text-align:center; border:1px solid var(--line);background:var(--white);box-shadow:var(--shadow);font-size:15.5px; }
+    .fface.front { font-weight:700;color:var(--navy); }
+    .fface.back { transform:rotateY(180deg);background:var(--teal-soft);color:var(--ink);font-size:14.5px; }
+    .fcard:focus-visible { outline:2px solid var(--teal);outline-offset:3px;border-radius:14px; }
+    .triggers { display:grid;gap:10px; }
+    .trigger { background:var(--gold-soft);border-radius:12px;padding:14px 18px;font-size:16px; }
+    .trigger strong { color:var(--navy); }
+    .back-link { display:inline-block;margin:8px 0 60px;font-weight:600;color:var(--teal);text-decoration:none;font-size:17px; }
+    .back-link:hover { text-decoration:underline; }
+    .fig { background:var(--white);border:1px solid var(--line);border-radius:var(--radius); padding:12px;box-shadow:var(--shadow);overflow-x:auto; }
+    .fig svg { display:block;width:100%;height:auto; }
+    @media (prefers-reduced-motion: reduce) { .fcard-inner{transition:none;} }
+  </style></head>
+<body>
+<nav class="portal-nav"><div class="shell portal-nav-inner"><a class="portal-brand" href="../index.html">AI Engineering <span>&middot; Learning Portal</span></a><div class="portal-links"><a href="../index.html#daily-topics">Daily topics</a><a href="../cert/index.html">Certifications</a><a href="../index.html#loop">Loop</a><a href="../index.html#graph">Graph</a><a href="../index.html#harness">Harness</a></div></div></nav>
+
+<div class="shell"><header class="hero"><div class="chapter-mark">Daily topic &middot; AI engineering</div><h1>Mixture of Experts: sparse activation, routers, and total vs active parameters</h1><p class="lede">Yesterday&rsquo;s lesson was FlashAttention &mdash; paying for attention only in bytes moved. Today is the feed-forward analogue: why pay for every parameter on every token? A Mixture of Experts replaces one big FFN with many expert FFNs and a learned router that sends each token to only a few of them.</p><p class="date-line">2026-12-30 &middot; Mixture of Experts (MoE)</p></header>
+
+<section class="block"><h2><span class="num">01</span> The skill card</h2><p class="sub">Every topic on this portal is designed like a Codex skill: a name, a trigger, and concrete steps.</p><div class="skill-card"><pre style="margin:0">---
+<span class="k">name:</span> mixture-of-experts
+<span class="k">description:</span> Reach for this when comparing or serving a sparse
+  model: separate total parameters (memory) from active
+  parameters (per-token compute), read the router (top-k,
+  experts per layer), check load balancing and capacity,
+  and never quote the headline parameter count as speed.
+---</pre></div></section>
+
+<section class="block"><h2><span class="num">02</span> The one-idea version</h2><p class="idea"><strong>Conditional computation: know more, compute less per token.</strong> In a dense Transformer every token uses every feed-forward parameter. In an MoE, each FFN layer becomes N expert FFNs plus a router; the router scores the experts for this token, picks the top-k (often 1 or 2 of 8, or 8 of 256), and only those experts run. Total parameters &mdash; what you must store &mdash; can be huge, while active parameters &mdash; what one token actually computes with &mdash; stay small.</p></section>
+
+<section class="block"><h2><span class="num">03</span> The picture: one token, two experts out of eight</h2><p class="sub">Mixtral 8x7B as the worked example: 47B total, about 13B active per token.</p><div class="fig"><svg viewBox="0 0 960 320" role="img" aria-label="Diagram: a token enters a router, the router selects experts 2 and 5 of eight, their outputs are weighted and summed, the other six experts do not run for this token" style="width:100%;height:auto">
+<text x="20" y="30" font-family="IBM Plex Mono" font-size="14" fill="#163247">TOKEN &rarr; ROUTER &rarr; TOP-2 EXPERTS &rarr; WEIGHTED SUM</text>
+<rect x="20" y="60" width="110" height="44" fill="#163247"/><text x="48" y="87" font-size="14" fill="#ffffff">token x</text>
+<text x="140" y="87" font-size="16" fill="#53636f">&rarr;</text>
+<rect x="170" y="60" width="130" height="44" fill="#d66332"/><text x="192" y="87" font-size="14" fill="#ffffff">router W_r &middot; x</text>
+<text x="310" y="87" font-size="16" fill="#53636f">&rarr; softmax &rarr; top-2</text>
+<rect x="20" y="140" width="100" height="36" fill="#e3eef4"/><text x="38" y="163" font-size="13" fill="#163247">Expert 1</text>
+<rect x="135" y="140" width="100" height="36" fill="#0b8174"/><text x="153" y="163" font-size="13" fill="#ffffff">Expert 2 &#10003;</text>
+<rect x="250" y="140" width="100" height="36" fill="#e3eef4"/><text x="268" y="163" font-size="13" fill="#163247">Expert 3</text>
+<rect x="365" y="140" width="100" height="36" fill="#e3eef4"/><text x="383" y="163" font-size="13" fill="#163247">Expert 4</text>
+<rect x="480" y="140" width="100" height="36" fill="#0b8174"/><text x="498" y="163" font-size="13" fill="#ffffff">Expert 5 &#10003;</text>
+<rect x="595" y="140" width="100" height="36" fill="#e3eef4"/><text x="613" y="163" font-size="13" fill="#163247">Expert 6</text>
+<rect x="710" y="140" width="100" height="36" fill="#e3eef4"/><text x="728" y="163" font-size="13" fill="#163247">Expert 7</text>
+<rect x="825" y="140" width="100" height="36" fill="#e3eef4"/><text x="843" y="163" font-size="13" fill="#163247">Expert 8</text>
+<text x="20" y="215" font-size="14" fill="#53636f">Output y = p2 &middot; E2(x) + p5 &middot; E5(x). The other six experts contribute zero &mdash; and cost zero FLOPs for this token.</text>
+<text x="20" y="250" font-size="14" fill="#53636f">Attention and embeddings are shared, not expertised &mdash; that is why 8 &times; 7B is 47B total, not 56B.</text>
+<text x="20" y="285" font-size="14" fill="#163247">Total params = memory you must hold. Active params = compute you pay per token. Quote both, always.</text>
+</svg></div></section>
+
+<section class="block"><h2><span class="num">04</span> How it works</h2><p class="sub">Seven mechanics, in the order a token experiences them.</p><div class="mechanics">
+<div class="mech"><div class="mnum">1</div><div><h3>Replace the FFN, keep the rest shared</h3><p>Start from a Transformer block. Leave attention, embeddings, and norms shared. Replace the single dense feed-forward network with <code>N</code> parallel FFNs &mdash; the experts. That is the whole architectural change; everything else in MoE is routing, balancing, and serving those experts efficiently.</p></div></div>
+<div class="mech"><div class="mnum">2</div><div><h3>Score experts with a learned router</h3><p>Compute router logits <code>h(x) = W_r &middot; x</code> for the token representation <code>x</code>, softmax them into probabilities <code>p_i(x)</code>, and keep the top-k indices. The router is trained jointly with the model &mdash; it is not a hand-written topic classifier, and experts do not come pre-labelled by subject.</p></div></div>
+<div class="mech"><div class="mnum">3</div><div><h3>Run only the selected experts, combine by gate weight</h3><p>Dispatch the token to its k experts, run each, and return <code>y = &sum; p_i(x) &middot; E_i(x)</code> over the selected set. Switch Transformers showed top-1 can preserve quality while cutting router compute and communication; Mixtral uses top-2 of 8 per layer, with different experts possibly chosen at every layer and timestep.</p></div></div>
+<div class="mech"><div class="mnum">4</div><div><h3>Separate total from active parameters &mdash; every time</h3><p>Mixtral 8x7B: 47B total parameters, about 13B active per token. Total decides VRAM/RAM and checkpoint size; active roughly decides per-token FLOPs and speed. Comparing a 47B MoE with a 47B dense model on either number alone is a category error.</p></div></div>
+<div class="mech"><div class="mnum">5</div><div><h3>Balance the load, or the router collapses</h3><p>Left alone, routing self-reinforces: popular experts train faster, get picked more, and the rest starve. Add an auxiliary load-balancing loss &mdash; in Switch form, <code>&alpha; &middot; N &middot; &sum; f_i &middot; P_i</code>, where <code>f_i</code> is the fraction of tokens dispatched to expert i and <code>P_i</code> its mean router probability &mdash; so the loss is smallest when load is uniform. Watch expert load in logs, not just total loss.</p></div></div>
+<div class="mech"><div class="mnum">6</div><div><h3>Cap each expert: capacity factor and dropped tokens</h3><p>Hardware needs static shapes, routing is dynamic. Set expert capacity = (tokens per batch / number of experts) &times; capacity factor (Switch found 1.0&ndash;1.25 works well). Tokens routed to a full expert overflow &mdash; in Switch they skip that layer via the residual connection. Higher capacity drops fewer tokens but pays more compute and communication.</p></div></div>
+<div class="mech"><div class="mnum">7</div><div><h3>Serve it as a distributed system, not a dense model</h3><p>Use expert parallelism: place experts on different devices and all-to-all dispatch tokens to them. That communication, uneven expert popularity, and the fact that <em>all</em> experts must fit in memory are the serving costs. Fine-grained experts, shared experts, and expert offloading are later refinements &mdash; they do not remove the total-vs-active trade, they tune it.</p></div></div>
+</div></section>
+
+<section class="block"><h2><span class="num">05</span> Code sketch</h2><p class="sub">A minimal top-k MoE layer in PyTorch-style Python &mdash; router, dispatch, weighted combine, and the load diagnostic.</p><pre class="code"><span class="c"># moe_layer.py — top-k routing over expert FFNs (teaching version)</span>
+<span class="k">import</span> torch, torch.nn.functional <span class="k">as</span> F
+
+<span class="k">class</span> MoELayer(torch.nn.Module):
+    <span class="k">def</span> __init__(self, d, experts, k=2):
+        <span class="k">super</span>().__init__(); self.k = k
+        self.router = torch.nn.Linear(d, len(experts), bias=False)
+        self.experts = torch.nn.ModuleList(experts)  <span class="c"># each an FFN</span>
+    <span class="k">def</span> forward(self, x):                 <span class="c"># x: [tokens, d]</span>
+        probs = F.softmax(self.router(x), dim=-1)
+        weights, idx = probs.topk(self.k, dim=-1)     <span class="c"># [tokens, k]</span>
+        weights = weights / weights.sum(-1, keepdim=True)
+        out = torch.zeros_like(x)
+        <span class="k">for</span> slot <span class="k">in</span> range(self.k):
+            <span class="k">for</span> e, expert <span class="k">in</span> enumerate(self.experts):
+                mask = idx[:, slot] == e
+                <span class="k">if</span> mask.any():
+                    out[mask] += weights[mask, slot, None] * expert(x[mask])
+        load = torch.bincount(idx.flatten(), minlength=len(self.experts))
+        <span class="k">return</span> out, load  <span class="c"># log load: a skewed load is routing collapse in progress</span>
+<span class="c"># Rule: report total params (all experts) and active params (k experts + shared) separately.</span>
+</pre></section>
+
+<section class="block"><h2><span class="num">06</span> Failure modes</h2><p class="sub">Five ways MoE disappoints in practice &mdash; each with its fix.</p><div class="mechanics">
+<div class="mech fail"><div class="mnum">!</div><div><h3>Quoting total parameters as if they were speed</h3><p>&ldquo;47B model, so it must be slow / smart like a 47B dense model&rdquo; gets both halves wrong: inference compute tracks active parameters, quality does not map 1:1 to either number.<span class="fix">Fix: always state the pair &mdash; total for memory, active for per-token compute &mdash; and benchmark quality and latency on your own tasks.</span></p></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Routing collapse: three experts do all the work</h3><p>Without balancing, the router converges on a few favourites; the rest receive too few tokens to train, capacity is wasted, and the popular experts become bottlenecks.<span class="fix">Fix: add/tune the auxiliary load-balancing loss, log per-expert token counts per layer, and alert on skew before you scale training.</span></p></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Buying for FLOPs and running out of memory</h3><p>A sparse model can be cheap to run per token and still not fit: every expert must be loaded, even the ones a given token never touches.<span class="fix">Fix: size memory from total parameters &times; bytes per parameter (plus KV cache and activations), not from active parameters. Consider quantisation or expert offloading only after that arithmetic.</span></p></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Assuming experts are topic specialists</h3><p>Teams design prompts, evals, or routing overrides around &ldquo;the code expert&rdquo; or &ldquo;the French expert&rdquo;. Studies in the references found specialisation is often shallower &mdash; syntax, token types, punctuation &mdash; and varies by layer.<span class="fix">Fix: treat specialisation as an empirical question: inspect routing distributions on your data, and never hard-route by assumed topic without measuring it.</span></p></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Fine-tuning like a dense model and overfitting</h3><p>Sparse models have far more parameters than their active compute suggests, and historically generalise worse in naive fine-tuning on small datasets.<span class="fix">Fix: use stronger regularisation / expert dropout where supported, freeze or lightly tune, hold out a real eval set, and prefer instruction-tuning recipes reported for MoEs over dense defaults.</span></p></div></div>
+</div></section>
+
+<section class="block"><h2><span class="num">07</span> Go deeper</h2><p class="sub">Verified references &mdash; every link opened and checked before publishing.</p><div class="ref-list">
+<a class="ref" href="https://huggingface.co/blog/moe"><span class="badge doc">Blog</span><div><h3>Hugging Face &mdash; Mixture of Experts Explained</h3><p>Why this one: the clearest practitioner tour &mdash; experts + router, sparsity, load balancing, capacity factor, expert parallelism, and the total-vs-active trade-offs, with Mixtral as the running example.</p></div></a>
+<a class="ref" href="https://arxiv.org/html/2101.03961"><span class="badge doc">Paper</span><div><h3>Fedus, Zoph &amp; Shazeer &mdash; Switch Transformers (2021/2022)</h3><p>Why this one: the paper that made MoE practical &mdash; top-1 routing, the differentiable load-balancing loss, expert capacity, and up to 7x pre-training speedup over T5 at the same compute, scaling to trillion-parameter models.</p></div></a>
+<a class="ref" href="https://arxiv.org/abs/2401.04088"><span class="badge doc">Paper</span><div><h3>Jiang et al. &mdash; Mixtral of Experts (2024)</h3><p>Why this one: a concrete open MoE you can inspect &mdash; 8 experts per layer, top-2 routing, 47B total / 13B active, and results matching or beating Llama 2 70B on the reported benchmarks.</p></div></a>
+<a class="ref" href="https://www.youtube.com/watch?v=1fNkHiBSqEY"><span class="badge vid">Video</span><div><h3>What Is a Mixture of Experts (MoE)? Why Big AI Models Use Only Part of Their Parameters</h3><p>Why this one: a short, hype-free explainer built from the Shazeer, Switch, and Mixtral papers &mdash; dense vs sparse, the 47B/13B numbers, and why experts are not neat topic specialists.</p></div></a>
+<a class="ref" href="https://www.youtube.com/watch?v=c1CZPdC6GyU"><span class="badge vid">Video</span><div><h3>Build a Mixture of Experts (MoE) Layer in PyTorch | Top-k Routing</h3><p>Why this one: the hands-on counterpart &mdash; implement the router, top-k selection, normalised weights, weighted aggregation, and expert-load diagnostics in code.</p></div></a>
+</div></section>
+
+<section class="block"><h2><span class="num">08</span> Sample prompts</h2><p class="sub">Copy one into your AI assistant and apply it to your own work.</p><p id="live-status" class="sr-only" role="status"></p>
+<div class="prompt-block"><div class="prompt-top"><strong>PROMPT 1 &mdash; COMPARE TWO MODELS HONESTLY</strong><button class="copy-btn" data-copy="prompt-1">Copy</button></div><pre class="prompt-text" id="prompt-1">Compare these two models for my workload: [model A and model B, one may be an MoE]. For each, give me in a table: total parameters, active parameters per token (with experts per layer and top-k if it is an MoE), memory to hold the weights at [dtype], and expected per-token compute relative to a dense model of the active size. Flag any place where a headline parameter count would mislead a buying or sizing decision, and say what benchmark I should run myself before choosing.</pre></div>
+<div class="prompt-block"><div class="prompt-top"><strong>PROMPT 2 &mdash; DIAGNOSE MY ROUTING</strong><button class="copy-btn" data-copy="prompt-2">Copy</button></div><pre class="prompt-text" id="prompt-2">Here are per-expert token counts for one MoE layer over a training batch: [paste counts], with [N] experts and top-[k] routing. Compute each expert's share, tell me whether this is routing collapse or healthy variation, estimate how many tokens would overflow at capacity factor 1.0 and at 1.25, and give me three concrete next steps — auxiliary-loss weight, capacity factor, and what to log — in the order you would try them. Show the arithmetic.</pre></div>
+<div class="prompt-block"><div class="prompt-top"><strong>PROMPT 3 &mdash; WILL AN MOE FIT AND PAY OFF?</strong><button class="copy-btn" data-copy="prompt-3">Copy</button></div><pre class="prompt-text" id="prompt-3">Given this MoE model: [total params, active params, experts, top-k, layers] and this hardware: [GPU model and VRAM, batch size, sequence length], estimate: (1) weight memory at fp16/bf16 and at 8-bit, (2) whether it fits with KV cache headroom, (3) per-token compute compared with a dense model of the same total size, and (4) the serving risks specific to MoE — all-to-all communication, hot experts, low-batch under-utilisation. End with a clear fit / no-fit verdict and the one measurement that would change it.</pre></div>
+</section>
+
+<section class="block"><h2><span class="num">09</span> Quiz</h2><p class="sub">Five questions. Click an answer &mdash; you get the explanation right away.</p><div id="quiz">
+<div class="quiz-q" data-answer="1"><p class="qq">1. In a Transformer MoE, what actually gets replaced?</p><div class="qopts"><button class="qopt" data-i="0">Self-attention is replaced by experts</button><button class="qopt" data-i="1">The dense feed-forward network in each block is replaced by N expert FFNs plus a router; attention stays shared</button><button class="qopt" data-i="2">The embedding table is split into experts</button><button class="qopt" data-i="3">The whole model is duplicated, one copy per expert</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="2"><p class="qq">2. Mixtral 8x7B is described as 47B total and about 13B active. That means&hellip;</p><div class="qopts"><button class="qopt" data-i="0">It loads 13B parameters and keeps 47B on disk</button><button class="qopt" data-i="1">Each token uses 47B parameters, but only on 13B of the layers</button><button class="qopt" data-i="2">All 47B must be in memory, but each token computes through only about 13B worth of parameters (top-2 of 8 experts per layer, plus shared parts)</button><button class="qopt" data-i="3">47B is a marketing number with no technical meaning</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="0"><p class="qq">3. The auxiliary load-balancing loss exists because&hellip;</p><div class="qopts"><button class="qopt" data-i="0">Without it, routing self-reinforces toward a few popular experts and the rest are under-trained and under-used</button><button class="qopt" data-i="1">Softmax cannot be computed without it</button><button class="qopt" data-i="2">It makes experts specialise by topic</button><button class="qopt" data-i="3">It reduces the total parameter count</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="1"><p class="qq">4. Switch Transformers&rsquo; main routing simplification was&hellip;</p><div class="qopts"><button class="qopt" data-i="0">Routing every token to every expert and averaging</button><button class="qopt" data-i="1">Routing each token to a single expert (top-1), preserving quality while cutting router compute, capacity needs, and communication</button><button class="qopt" data-i="2">Removing the router and assigning tokens randomly</button><button class="qopt" data-i="3">Routing by language detected in the prompt</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="2"><p class="qq">5. You are sizing a server for an MoE. The memory calculation must start from&hellip;</p><div class="qopts"><button class="qopt" data-i="0">Active parameters, because inactive experts are not loaded</button><button class="qopt" data-i="1">Active parameters times top-k</button><button class="qopt" data-i="2">Total parameters &mdash; every expert must be resident in memory, even if a given token uses only a few of them</button><button class="qopt" data-i="3">Whichever number the model card puts in its name</button></div><p class="qexp" hidden></p></div>
+</div><div id="quiz-score" style="display:none"></div></section>
+
+<section class="block"><h2><span class="num">10</span> Flashcards</h2><p class="sub">Click a card (or focus it and press Enter / Space) to flip it.</p><div class="fgrid">
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Mixture of Experts (MoE)</div><div class="fface back">An architecture that replaces dense FFN layers with many expert FFNs plus a learned router, activating only a few experts per token — conditional computation at layer scale.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Router / gate network</div><div class="fface back">A small learned linear layer, h(x) = W_r · x, softmaxed into expert probabilities. It picks the top-k experts per token, per layer, and trains jointly with the model.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Total vs active parameters</div><div class="fface back">Total = every parameter in the model; decides memory. Active = parameters a single token actually computes with; roughly decides per-token FLOPs. Mixtral: 47B total, ~13B active.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Top-k routing</div><div class="fface back">Keeping only the k highest-probability experts for a token (k=1 in Switch, k=2 in Mixtral) and combining their outputs weighted by the (renormalised) gate values.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Sparsity / conditional computation</div><div class="fface back">Only part of the network runs for a given input. Dense models use all parameters for all inputs; sparse MoEs decouple parameter count from per-token compute.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Load-balancing loss</div><div class="fface back">An auxiliary loss, minimised when tokens spread evenly across experts (Switch: alpha · N · sum f_i · P_i). It fights the rich-get-richer collapse of an untended router.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Expert capacity factor</div><div class="fface back">Capacity per expert = (tokens / experts) x capacity factor. Above capacity, tokens overflow (Switch: skipped via the residual). 1.0-1.25 worked well in Switch; higher costs more compute and communication.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Expert parallelism</div><div class="fface back">Placing different experts on different devices and dispatching tokens to them (all-to-all communication). It is how large MoEs are trained and served — and a real communication cost.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Routing collapse</div><div class="fface back">The failure mode where the router sends most tokens to a few experts: they train faster and get picked even more, while the rest starve. Diagnose with per-expert load logs; fix with balancing loss.</div></div></div>
+</div></section>
+
+<section class="block"><h2><span class="num">11</span> Reach for this when&hellip;</h2><div class="triggers">
+<div class="trigger"><strong>A model card advertises a huge parameter count</strong> &mdash; ask for the pair before judging cost or quality: how many total, how many active per token, how many experts, what top-k?</div>
+<div class="trigger"><strong>You are sizing inference hardware or comparing serving quotes</strong> &mdash; memory from total parameters, latency expectations from active parameters, and a specific question about expert parallelism and hot-expert behaviour at your batch size.</div>
+<div class="trigger"><strong>You are training or fine-tuning and quality stalls while loss falls</strong> &mdash; check per-expert load for routing collapse and dropped tokens before changing the data or the learning rate.</div>
+</div><p style="margin-top:28px"><a class="back-link" href="../index.html#daily-topics">&larr; Back to all daily topics</a></p></section>
+</div>
+<script>
+const status=document.getElementById('live-status');
+document.querySelectorAll('.copy-btn').forEach(b=>{b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.copy);try{await navigator.clipboard.writeText(t.innerText);const o=b.textContent;b.textContent='Copied';status.textContent='Prompt copied.';setTimeout(()=>b.textContent=o,1600);}catch{const r=document.createRange();r.selectNodeContents(t);const s=window.getSelection();s.removeAllRanges();s.addRange(r);status.textContent='Prompt selected.';}});});
+const explanations=[["Attention stays shared — only the FFN is expertised, which is also why total params are less than experts x dense size.", "Correct. Each block keeps shared attention; its FFN becomes N expert FFNs plus a router.", "Embeddings are shared parameters, not experts, in the standard MoE Transformer.", "Experts are FFNs inside each layer, not whole model copies."], ["All experts must be resident — disk residency is not how inference loads a model.", "47B is the total a token can access across experts; it does not compute through all of it.", "Correct. Memory follows total (47B); per-token compute follows active (~13B: top-2 experts plus shared attention and other shared parts).", "Both numbers are precise technical quantities — total and active — and the lesson is to quote them together."], ["Correct. Popular experts train faster and attract still more tokens — the auxiliary loss pays the router to spread load evenly.", "Softmax works fine alone; the loss is about expert utilisation, not computability.", "The loss encourages uniform load, not topic labels — specialisation is an emergent, often shallow, side effect.", "Parameter count is set by architecture; the loss changes routing, not size."], ["Averaging all experts is dense computation — the opposite of sparsity.", "Correct. Top-1 Switch routing preserved quality with less router compute, smaller expert capacity, and lower communication cost.", "Switch routing is learned, not random — the router's argmax picks the expert.", "Routing is by learned scores on the token representation, not by a language detector in the prompt."], ["Inactive-for-this-token is not unloaded — every expert must be resident for the tokens that do choose it.", "Top-k is already reflected in active parameters; memory still follows the total.", "Correct. Size VRAM from total parameters x bytes per parameter, then add KV cache and activations.", "Model names are shorthand, not sizing data — Mixtral 8x7B is 47B total, not 56B."]];
+const questions=[...document.querySelectorAll('.quiz-q')];let score=0,answered=0;
+questions.forEach((q,qi)=>{const correct=parseInt(q.dataset.answer,10);const exp=q.querySelector('.qexp');q.querySelectorAll('.qopt').forEach(btn=>{btn.addEventListener('click',()=>{if(q.dataset.done)return;q.dataset.done="1";const chosen=parseInt(btn.dataset.i,10);const ok=chosen===correct;q.querySelectorAll('.qopt').forEach(x=>{x.disabled=true;if(parseInt(x.dataset.i,10)===correct)x.classList.add('correct');});if(!ok)btn.classList.add('wrong');else score++;answered++;exp.hidden=false;exp.innerHTML=ok?"<strong class=\"ok\">Correct.</strong> "+explanations[qi][chosen]:"<strong class=\"no\">Not quite.</strong> "+explanations[qi][chosen];if(answered===questions.length){const box=document.getElementById('quiz-score');box.style.display="block";box.innerHTML="You scored <strong>"+score+" / "+questions.length+"</strong>."+(score===questions.length?" Clean sweep — you quote total and active as a pair now.":score>=3?" Solid — re-read the mechanic you missed.":" Worth a re-read of sections 04 and 06 before your next MoE sizing decision.");}});});});
+document.querySelectorAll('.fcard').forEach(c=>{const f=()=>c.classList.toggle('flipped');c.addEventListener('click',f);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f();}});});
+</script></body></html>

@@ -1,0 +1,9 @@
+{
+  "id": "1a2c2d92f78d3ff8",
+  "labelIds": [
+    "SENT"
+  ],
+  "threadId": "1a2c2d92f78d3ff8"
+}
+Final sent message (supersedes the original request): {"from":null,"to":["reachazhar@hotmail.com"],"cc":["mazhar@microsoft.com"],"bcc":[],"subject":"Today's AI topic: FlashAttention: IO-aware attention that never materialises the N×N matrix","body":"<html><body style=\"font-family:Arial,sans-serif;color:#14212b;line-height:1.5\">\n<h2 style=\"color:#163247\">Today's AI topic: <a href=\"https://azharm82.github.io/ai-learning-portal/topics/2026-12-29-flash-attention.html\">FlashAttention: IO-aware attention that never materialises the N×N matrix</a></h2>\n<p>Attention turns out to be bottlenecked by memory traffic, not arithmetic: standard attention writes the N×N score and probability matrices to slow HBM and reads them back, while FlashAttention tiles Q/K/V through fast SRAM, keeps softmax exact with online running statistics, and recomputes instead of storing in the backward pass. Knowing this — and how to switch it on through PyTorch SDPA or Hugging Face — is what makes long-context training and prefill affordable for an AI/software engineer.</p>\n<p>Today's lesson covers tiling and online softmax, kernel fusion, the backward-pass recomputation trade, five failure modes, a Python sketch, a 5-question quiz, and flashcards.</p>\n<p style=\"color:#53636f\">The next topic arrives tomorrow.</p>\n</body></html>","attachments":[],"user_edited":false}
+Sent to reachazhar@hotmail.com, mazhar@microsoft.com. Tell the user who it went to and the subject. Keep Gmail message, thread and draft IDs out of your reply unless the user asked for them.
