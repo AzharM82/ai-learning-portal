@@ -810,5 +810,12 @@
     "date": "2026-12-30",
     "summary": "A dense model pays for every parameter on every token; an MoE pays for only the experts a token uses. Replace each FFN with N expert FFNs plus a learned top-k router, balance the load before the router collapses, cap each expert's capacity \u2014 and always quote total parameters (memory) separately from active parameters (per-token compute): Mixtral is 47B total, about 13B active.",
     "skill": "mixture-of-experts"
+  },
+  {
+    "slug": "2026-12-31-speculative-decoding",
+    "title": "Speculative decoding: draft fast, verify in parallel, lose nothing",
+    "date": "2026-12-31",
+    "summary": "Decoding is serial and memory-bound; verification is parallel and nearly free. Draft gamma tokens with a small model, verify them in one target pass, accept with rejection sampling (min(1, p/q) plus the residual correction) so the output distribution is exactly the target's \u2014 then tune gamma from the measured acceptance rate.",
+    "skill": "speculative-decoding"
   }
 ]

@@ -1,0 +1,9 @@
+{
+  "id": "1a2c7fea5fe85a44",
+  "labelIds": [
+    "SENT"
+  ],
+  "threadId": "1a2c7fea5fe85a44"
+}
+Final sent message (supersedes the original request): {"from":null,"to":["reachazhar@hotmail.com"],"cc":["mazhar@microsoft.com"],"bcc":[],"subject":"Today's AI topic: Mixture of Experts: sparse activation, routers, and total vs active parameters","body":"<html><body style=\"font-family:Arial,sans-serif;color:#14212b;line-height:1.5\">\n<h2 style=\"color:#163247\">Today's AI topic: <a href=\"https://azharm82.github.io/ai-learning-portal/topics/2026-12-30-mixture-of-experts.html\">Mixture of Experts: sparse activation, routers, and total vs active parameters</a></h2>\n<p>A dense model pays for every parameter on every token; a Mixture of Experts replaces each feed-forward layer with many expert FFNs and a learned router that sends each token to only a few of them — so Mixtral holds 47B total parameters but uses only about 13B per token. For an AI/software engineer, separating total parameters (the memory you must buy) from active parameters (the compute you pay per token), and watching load balancing and expert capacity, is what makes MoE model cards, sizing decisions, and serving quotes readable instead of misleading.</p>\n<p>Today's lesson covers top-k routing, the load-balancing loss, capacity factor and dropped tokens, expert parallelism, five failure modes, a Python sketch, a 5-question quiz, and flashcards.</p>\n<p style=\"color:#53636f\">The next topic arrives tomorrow.</p>\n</body></html>","attachments":[],"user_edited":false}
+Sent to reachazhar@hotmail.com, mazhar@microsoft.com. Tell the user who it went to and the subject. Keep Gmail message, thread and draft IDs out of your reply unless the user asked for them.

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speculative decoding: draft fast, verify in parallel, lose nothing &middot; AI Learning Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root { --ink: #14212b; --muted: #53636f; --paper: #f6f8f7; --white: #ffffff; --line: #cbd5d8; --navy: #163247; --navy-2: #21465e; --teal: #0b8174; --teal-soft: #dff2ee; --orange: #d66332; --orange-soft: #f8e4d8; --gold: #d8a524; --gold-soft: #f7edc8; --blue-soft: #e3eef4; --red: #b3402e; --red-soft: #f9e3de; --green: #1e7a3c; --green-soft: #e2f2e6; --shadow: 0 18px 45px rgba(20, 33, 43, .09); --radius: 18px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: linear-gradient(rgba(20,33,43,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(20,33,43,.035) 1px, transparent 1px), var(--paper); background-size: 28px 28px; font-family: "Source Sans 3", sans-serif; font-size: 17px; line-height: 1.58; }
+    .shell { width: min(960px, calc(100% - 40px)); margin: 0 auto; }
+    .portal-nav{position:sticky;top:0;z-index:50;background:rgba(22,50,71,.97);border-bottom:1px solid rgba(255,255,255,.12)}
+    .portal-nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;flex-wrap:wrap}
+    .portal-brand{color:#fff;text-decoration:none;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px}
+    .portal-brand span{color:var(--gold);font-weight:400}
+    .portal-links{display:flex;gap:18px;flex-wrap:wrap}
+    .portal-links a{color:#dbe7ee;text-decoration:none;font-size:14.5px}
+    .portal-links a:hover{color:#fff;text-decoration:underline}
+    .hero { padding: 56px 0 36px; }
+    .chapter-mark { display:inline-flex;align-items:center;gap:10px;color:var(--navy); font:600 12px/1.2 "IBM Plex Mono",monospace;letter-spacing:.09em;text-transform:uppercase;margin-bottom:18px; }
+    .chapter-mark::before { content:"";width:42px;height:3px;background:var(--orange); }
+    h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.02; letter-spacing:-.03em; margin:0 0 14px; }
+    .lede { color: var(--muted); font-size: clamp(18px,2vw,22px); max-width: 64ch; margin:0 0 8px; }
+    .date-line { font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted); }
+    section.block { margin: 44px 0; }
+    h2 { font-size: 26px; letter-spacing:-.02em; margin:0 0 6px; display:flex;align-items:center;gap:12px; }
+    h2 .num { font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:var(--white); background:var(--navy);border-radius:999px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center; }
+    .sub { color:var(--muted); margin:0 0 18px; max-width: 68ch; }
+    .skill-card { background:var(--navy);color:#eaf2f7;border-radius:var(--radius);padding:22px 24px; font-family:"IBM Plex Mono",monospace;font-size:14.5px;overflow-x:auto;box-shadow:var(--shadow); }
+    .skill-card .k { color:var(--gold); }
+    .idea { font-size:21px;line-height:1.5;border-left:4px solid var(--teal);padding:6px 0 6px 20px;max-width:62ch; }
+    .idea strong { color:var(--navy); }
+    .mechanics { display:grid;gap:14px; }
+    .mech { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px 20px; display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start; }
+    .mech .mnum { font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--teal); background:var(--teal-soft);border-radius:10px;width:44px;height:44px;display:flex;align-items:center;justify-content:center; }
+    .mech h3 { margin:0 0 6px;font-size:18px; }
+    .mech p { margin:0;color:var(--muted);font-size:15.5px; }
+    .mech code, .inline-code { font-family:"IBM Plex Mono",monospace;font-size:.88em;background:var(--blue-soft); padding:2px 7px;border-radius:6px;color:var(--navy); }
+    pre.code { background:#0f2233;color:#e8f1f5;border-radius:14px;padding:20px 22px;overflow-x:auto; font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.6;margin:0; }
+    pre.code .c { color:#8ba3b0; } pre.code .s { color:#ffd479; } pre.code .k { color:#7fd6c2; }
+    .fail { border-left:4px solid var(--orange); }
+    .fail h3 .fix { display:block;margin-top:8px;font-size:15px;font-weight:500;color:var(--green); }
+    .ref-list { display:grid;gap:12px; }
+    .ref { display:flex;gap:14px;align-items:flex-start;background:var(--white);border:1px solid var(--line); border-radius:14px;padding:16px 18px;text-decoration:none;color:inherit; }
+    .ref:hover { border-color:var(--teal); }
+    .ref .badge { flex:none;font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.06em; padding:5px 10px;border-radius:999px;text-transform:uppercase; }
+    .badge.doc { background:var(--blue-soft);color:var(--navy); }
+    .badge.vid { background:var(--orange-soft);color:var(--orange); }
+    .ref h3 { margin:0 0 4px;font-size:17px; }
+    .ref p { margin:0;color:var(--muted);font-size:14.5px; }
+    .prompt-block { background:#0f2233;border-radius:var(--radius);overflow:hidden;margin-bottom:18px;box-shadow:var(--shadow); }
+    .prompt-top { display:flex;justify-content:space-between;align-items:center;gap:12px; padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.12); }
+    .prompt-top strong { color:#fff;font-size:13px;letter-spacing:.06em;font-family:"IBM Plex Mono",monospace; }
+    .copy-btn { border:1px solid #6c8796;background:transparent;color:#fff;border-radius:6px;padding:7px 11px; cursor:pointer;font-weight:700;font-size:14px; }
+    .copy-btn:hover { background:rgba(255,255,255,.1); }
+    .copy-btn:focus-visible { outline:2px solid var(--gold);outline-offset:2px; }
+    .prompt-text { color:#e8f1f5;font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.65; padding:18px;white-space:pre-wrap;margin:0; }
+    .sr-only { position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0); }
+    .quiz-q { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px; }
+    .quiz-q .qq { font-weight:700;margin:0 0 12px;font-size:18px; }
+    .qopts { display:grid;gap:8px; }
+    .qopt { text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:10px; padding:12px 14px;cursor:pointer;font-size:15.5px;color:var(--ink); }
+    .qopt:hover:not(:disabled) { border-color:var(--navy); }
+    .qopt:disabled { cursor:default;opacity:.85; }
+    .qopt.correct { background:var(--green-soft);border-color:var(--green); }
+    .qopt.wrong { background:var(--red-soft);border-color:var(--red); }
+    .qexp { margin:12px 0 0;font-size:15px;color:var(--muted); }
+    .qexp strong.ok { color:var(--green); } .qexp strong.no { color:var(--red); }
+    #quiz-score { display:none;margin-top:8px;background:var(--navy);color:#fff;border-radius:14px; padding:20px 24px;font-size:19px; }
+    #quiz-score strong { color:var(--gold); }
+    .fgrid { display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px; }
+    .fcard { perspective:900px;cursor:pointer;min-height:170px; }
+    .fcard-inner { position:relative;width:100%;height:100%;min-height:170px;transform-style:preserve-3d;transition:transform .45s; }
+    .fcard.flipped .fcard-inner { transform:rotateY(180deg); }
+    .fface { position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden; border-radius:14px;padding:18px;display:flex;align-items:center;justify-content:center;text-align:center; border:1px solid var(--line);background:var(--white);box-shadow:var(--shadow);font-size:15.5px; }
+    .fface.front { font-weight:700;color:var(--navy); }
+    .fface.back { transform:rotateY(180deg);background:var(--teal-soft);color:var(--ink);font-size:14.5px; }
+    .fcard:focus-visible { outline:2px solid var(--teal);outline-offset:3px;border-radius:14px; }
+    .triggers { display:grid;gap:10px; }
+    .trigger { background:var(--gold-soft);border-radius:12px;padding:14px 18px;font-size:16px; }
+    .trigger strong { color:var(--navy); }
+    .back-link { display:inline-block;margin:8px 0 60px;font-weight:600;color:var(--teal);text-decoration:none;font-size:17px; }
+    .back-link:hover { text-decoration:underline; }
+    .fig { background:var(--white);border:1px solid var(--line);border-radius:var(--radius); padding:12px;box-shadow:var(--shadow);overflow-x:auto; }
+    .fig svg { display:block;width:100%;height:auto; }
+    @media (prefers-reduced-motion: reduce) { .fcard-inner{transition:none;} }
+  </style></head>
+<body>
+<nav class="portal-nav"><div class="shell portal-nav-inner"><a class="portal-brand" href="../index.html">AI Engineering <span>&middot; Learning Portal</span></a><div class="portal-links"><a href="../index.html#daily-topics">Daily topics</a><a href="../cert/index.html">Certifications</a><a href="../index.html#loop">Loop</a><a href="../index.html#graph">Graph</a><a href="../index.html#harness">Harness</a></div></div></nav>
+
+<div class="shell">
+<header class="hero"><div class="chapter-mark">Daily topic &middot; AI engineering</div><h1>Speculative decoding: draft fast, verify in parallel, lose nothing</h1><p class="lede">Yesterday&rsquo;s lesson was Mixture of Experts &mdash; paying compute for only a few experts per token. Today is the time-axis analogue: why pay a full serial pass of the big model for every token? Let a small draft model guess several tokens ahead, verify them all in one parallel pass of the target model, and keep the guesses that pass &mdash; with a sampling rule that makes the output distribution exactly the target&rsquo;s.</p><p class="date-line">2026-12-31 &middot; Speculative Decoding</p></header>
+
+<section class="block"><h2><span class="num">01</span> The skill card</h2><p class="sub">Every topic on this portal is designed like a Codex skill: a name, a trigger, and concrete steps.</p><div class="skill-card"><pre style="margin:0">---
+<span class="k">name:</span> speculative-decoding
+<span class="k">description:</span> Reach for this when LLM decoding latency hurts
+  and serving is memory-bound at low-to-medium batch: draft
+  gamma tokens with a small fast model, verify them in ONE
+  parallel pass of the target model, accept with rejection
+  sampling so the output distribution is unchanged, and tune
+  gamma from the measured acceptance rate on your traffic.
+---</pre></div></section>
+
+<section class="block"><h2><span class="num">02</span> The one-idea version</h2><p class="idea"><strong>Writing is serial and memory-bound; checking is parallel and almost free.</strong> Normal decoding runs the target model once per token, and each run costs a full read of its weights from memory &mdash; the arithmetic units sit mostly idle. Speculative decoding spends that idle compute: a cheap draft model proposes &gamma; tokens, the target scores all &gamma; positions (plus one) in a single pass, you keep the accepted prefix plus one corrected or bonus token, and the accept rule &mdash; accept a draft token with probability min(1, p/q) &mdash; guarantees the result is distributed exactly as if the target had written every token itself.</p></section>
+
+<section class="block"><h2><span class="num">03</span> The picture: one round, four drafts, three tokens banked</h2><p class="sub">Worked round with &gamma; = 4: drafts 1&ndash;2 accepted, draft 3 rejected and corrected, draft 4 discarded.</p><div class="fig"><svg viewBox="0 0 960 320" role="img" aria-label="Diagram: a small draft model proposes four tokens, the target model verifies all four in one parallel pass, the first two are accepted, the third is rejected and replaced by a corrected token, the fourth is discarded" style="width:100%;height:auto">
+<text x="20" y="30" font-family="IBM Plex Mono" font-size="14" fill="#163247">DRAFT &gamma; TOKENS (CHEAP) &rarr; VERIFY IN ONE TARGET PASS &rarr; ACCEPT PREFIX + 1</text>
+<rect x="20" y="60" width="170" height="44" fill="#0b8174"/><text x="38" y="87" font-size="14" fill="#ffffff">draft model (small)</text>
+<text x="200" y="87" font-size="16" fill="#53636f">&rarr; proposes</text>
+<rect x="330" y="60" width="90" height="44" fill="#dff2ee"/><text x="352" y="87" font-size="14" fill="#163247">tok 1</text>
+<rect x="430" y="60" width="90" height="44" fill="#dff2ee"/><text x="452" y="87" font-size="14" fill="#163247">tok 2</text>
+<rect x="530" y="60" width="90" height="44" fill="#dff2ee"/><text x="552" y="87" font-size="14" fill="#163247">tok 3</text>
+<rect x="630" y="60" width="90" height="44" fill="#dff2ee"/><text x="652" y="87" font-size="14" fill="#163247">tok 4</text>
+<rect x="20" y="140" width="220" height="44" fill="#163247"/><text x="38" y="167" font-size="14" fill="#ffffff">target model &middot; ONE pass</text>
+<text x="250" y="167" font-size="14" fill="#53636f">scores positions 1&ndash;4 and the next one (5) in parallel &mdash; weights read once</text>
+<rect x="330" y="140" width="90" height="44" fill="#1e7a3c"/><text x="345" y="167" font-size="14" fill="#ffffff">accept &#10003;</text>
+<rect x="430" y="140" width="90" height="44" fill="#1e7a3c"/><text x="445" y="167" font-size="14" fill="#ffffff">accept &#10003;</text>
+<rect x="530" y="140" width="90" height="44" fill="#b3402e"/><text x="543" y="167" font-size="14" fill="#ffffff">reject &#10007;</text>
+<rect x="630" y="140" width="90" height="44" fill="#e3eef4"/><text x="640" y="167" font-size="14" fill="#53636f">discard</text>
+<text x="20" y="225" font-size="14" fill="#53636f">At the rejection, sample the replacement from norm(max(0, p &minus; q)). Draft 4 is thrown away: it was conditioned on a token that no longer exists.</text>
+<text x="20" y="258" font-size="14" fill="#53636f">If all four had been accepted, position 5 would have yielded a bonus token &mdash; every round emits between 1 and &gamma; + 1 tokens.</text>
+<text x="20" y="291" font-size="14" fill="#163247">One weight read, three tokens banked this round &mdash; and the output distribution is provably the target model&rsquo;s own.</text>
+</svg></div></section>
+
+<section class="block"><h2><span class="num">04</span> How it works</h2><p class="sub">Seven mechanics, in the order a round executes them.</p><div class="mechanics">
+<div class="mech"><div class="mnum">1</div><div><h3>Name the bottleneck first: decode is memory-bound</h3><p>Autoregressive decoding emits one token per target-model run, and each run streams all the weights (and the KV cache) from memory. At batch 1 the step time is set by bytes moved, not FLOPs &mdash; so scoring several positions at once costs barely more than scoring one. If your serving is already compute-bound at large batch, stop here: speculation will not help (mechanic 7).</p></div></div>
+<div class="mech"><div class="mnum">2</div><div><h3>Draft &gamma; tokens with a small, fast model</h3><p>Run a draft model &mdash; often 10&ndash;100&times; smaller, sharing the target&rsquo;s tokenizer and vocabulary &mdash; autoregressively for <code>&gamma;</code> steps (typically 3&ndash;5). Record both the sampled tokens <code>x&#8321;&hellip;x&#947;</code> and the draft&rsquo;s probability <code>q&#7522;(x&#7522;)</code> at each position; verification needs those probabilities, not just the tokens.</p></div></div>
+<div class="mech"><div class="mnum">3</div><div><h3>Verify all positions in ONE target forward pass</h3><p>Feed prefix + drafted tokens to the target model once. Because a forward pass scores every position in parallel (the same trick as teacher forcing in training), that single pass returns the target distributions <code>p&#8321;&hellip;p&#947;&#8330;&#8321;</code> &mdash; one per drafted position, plus the distribution after the last draft. One weight read, &gamma; + 1 verdicts.</p></div></div>
+<div class="mech"><div class="mnum">4</div><div><h3>Accept left to right; stop at the first rejection</h3><p>Greedy decoding: accept a draft token only if it equals the target&rsquo;s argmax. Sampling: accept token <code>x</code> with probability <code>min(1, p(x)/q(x))</code> &mdash; always accept when the target likes it at least as much as the draft did, otherwise flip a biased coin. The first rejection ends the round: every later draft is discarded, because each was conditioned on the rejected token.</p></div></div>
+<div class="mech"><div class="mnum">5</div><div><h3>Bank a corrected token &mdash; or a bonus token</h3><p>At a rejection, sample the replacement from the residual distribution <code>norm(max(0, p &minus; q))</code>: the part of the target the draft under-proposed. If all &gamma; drafts are accepted, sample one extra token from <code>p&#947;&#8330;&#8321;</code> &mdash; the bonus token. Either way a round emits between 1 and &gamma; + 1 tokens for one target pass, and the rejection-sampling construction is exactly why the overall distribution equals the target&rsquo;s.</p></div></div>
+<div class="mech"><div class="mnum">6</div><div><h3>Tune &gamma; from the acceptance rate &alpha;, not from vibes</h3><p>Let &alpha; be the per-token acceptance probability. Expected tokens per round = <code>(1 &minus; &alpha;^(&gamma;+1)) / (1 &minus; &alpha;)</code> (Leviathan et al., Eq. 1: &alpha; = 0.8, &gamma; = 5 &rarr; &asymp;3.7). Divide by the round&rsquo;s cost, roughly <code>1 + &gamma;&middot;c</code> target-pass equivalents where <code>c</code> is the draft/target cost ratio. High &alpha; rewards a larger &gamma;; low &alpha; (creative, high-entropy text) punishes it. Measure &alpha; per workload &mdash; code and boilerplate accept far more than open-ended prose.</p></div></div>
+<div class="mech"><div class="mnum">7</div><div><h3>Pick the proposer family, and gate it by traffic</h3><p>Options, cheapest first: <strong>n-gram / prompt-lookup</strong> (copy likely continuations from the prompt &mdash; no extra model, strong on summarisation and code edits); a <strong>separate draft model</strong> (simple, needs the same tokenizer); <strong>trained heads</strong> &mdash; Medusa / EAGLE-style speculators or the target&rsquo;s own <strong>multi-token-prediction (MTP)</strong> layers (higher &alpha;, extra training). In vLLM this is one <code>speculative_config</code> (method, model, num_speculative_tokens). Enable it for latency at low-to-medium QPS; expect it to fade or backfire when large batches already saturate compute.</p></div></div>
+</div></section>
+
+<section class="block"><h2><span class="num">05</span> Code sketch</h2><p class="sub">Assisted generation in Hugging Face Transformers (the pattern from the official docs), plus the expected-tokens arithmetic that sizes &gamma;.</p><pre class="code"><span class="c"># speculative.py — draft with a small model, verify with the target</span>
+<span class="k">from</span> transformers <span class="k">import</span> AutoModelForCausalLM, AutoTokenizer
+
+tok = AutoTokenizer.from_pretrained(<span class="s">"HuggingFaceTB/SmolLM-1.7B"</span>)
+target = AutoModelForCausalLM.from_pretrained(<span class="s">"HuggingFaceTB/SmolLM-1.7B"</span>, dtype=<span class="s">"auto"</span>)
+draft = AutoModelForCausalLM.from_pretrained(<span class="s">"HuggingFaceTB/SmolLM-135M"</span>, dtype=<span class="s">"auto"</span>)
+<span class="c"># Rule: draft and target must share a tokenizer/vocabulary (or use UAD).</span>
+
+inputs = tok(<span class="s">"Hugging Face is an open-source company"</span>, return_tensors=<span class="s">"pt"</span>)
+out = target.generate(**inputs, assistant_model=draft)  <span class="c"># draft proposes, target verifies</span>
+print(tok.batch_decode(out, skip_special_tokens=True))
+
+<span class="k">def</span> expected_tokens(alpha, gamma):
+    <span class="c"># E[tokens per target pass], i.i.d. acceptance alpha (Leviathan Eq. 1)</span>
+    <span class="k">return</span> (1 - alpha ** (gamma + 1)) / (1 - alpha)
+
+<span class="k">def</span> speedup(alpha, gamma, c):
+    <span class="c"># c = draft-step cost as a fraction of one target pass</span>
+    <span class="k">return</span> expected_tokens(alpha, gamma) / (1 + gamma * c)
+
+print(expected_tokens(0.8, 5))   <span class="c"># 3.69 tokens per target pass</span>
+print(round(speedup(0.8, 5, 0.05), 2))  <span class="c"># ~2.95x before serving overheads</span>
+print(round(speedup(0.3, 5, 0.05), 2))  <span class="c"># ~1.14x — low alpha kills the win</span>
+</pre></section>
+
+<section class="block"><h2><span class="num">06</span> Failure modes</h2><p class="sub">Five ways speculative decoding disappoints in practice &mdash; each with its fix.</p><div class="mechanics">
+<div class="mech fail"><div class="mnum">!</div><div><h3>Mismatched tokenizers between draft and target</h3><p>The accept rule compares p(x) and q(x) for the same token x. If the two models split text into different units, the comparison is meaningless and standard speculative decoding cannot run.<span class="fix">Fix: pair a draft from the same model family/tokenizer as the target, or use a cross-vocabulary path (Hugging Face universal assisted decoding; vLLM token-level intersection) and accept its constraints.</span></p></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>&gamma; too large for the acceptance rate</h3><p>Every drafted token past the first rejection is wasted work. On high-entropy creative text &alpha; can fall near 0.2, and long drafts make generation slower than no speculation at all &mdash; in one verified hands-on test, drafting 16 tokens was slower on every prompt and a creative story ran at 0.81&times;.<span class="fix">Fix: start at &gamma; = 3&ndash;5, log per-request acceptance, and shrink &gamma; (or use dynamic speculation) on workloads whose &alpha; does not pay for the draft.</span></p></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Turning it on for high-QPS, throughput-bound serving</h3><p>Speculation spends extra compute to buy latency. When large batches already keep the GPU compute-bound, verification competes with real work and throughput drops &mdash; vLLM&rsquo;s own docs warn the gains target inter-token latency under medium-to-low QPS, memory-bound workloads.<span class="fix">Fix: gate speculation by load: on for latency-sensitive, low-batch traffic; off (or reduced &gamma;) past the QPS/batch point where your own benchmark shows throughput regressing.</span></p></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Testing for bitwise-identical outputs and chasing ghosts</h3><p>&ldquo;Lossless&rdquo; means the same distribution, not the same bits on every run: floating-point and batching effects can flip near-tie tokens, and vLLM explicitly does not guarantee stable logprobs across runs.<span class="fix">Fix: test the guarantee properly &mdash; greedy-equality checks in a controlled single-request setup, and distribution-level comparisons for sampling &mdash; instead of diffing production outputs run to run.</span></p></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>A draft that is too big, or too weak</h3><p>Too big: the draft&rsquo;s own serial steps eat the saving (the &gamma;&middot;c term grows). Too weak or badly aligned: &alpha; collapses and most rounds bank a single token while still paying for &gamma; drafts.<span class="fix">Fix: keep the draft roughly 1/10&ndash;1/100 the target&rsquo;s cost, prefer drafts distilled or trained against the target (EAGLE/MTP/speculator checkpoints), and re-measure &alpha; after any target-model upgrade &mdash; alignment does not transfer automatically.</span></p></div></div>
+</div></section>
+
+<section class="block"><h2><span class="num">07</span> Go deeper</h2><p class="sub">Verified references &mdash; every link opened and checked before publishing.</p><div class="ref-list">
+<a class="ref" href="https://arxiv.org/abs/2211.17192"><span class="badge doc">Paper</span><div><h3>Leviathan, Kalman &amp; Matias &mdash; Fast Inference from Transformers via Speculative Decoding (ICML 2023)</h3><p>Why this one: the original paper &mdash; speculative sampling, the min(1, p/q) accept rule with the residual correction, the expected-tokens formula, and 2&ndash;3&times; on T5-XXL with identical outputs.</p></div></a>
+<a class="ref" href="https://docs.vllm.ai/en/v0.32.0/features/speculative_decoding/"><span class="badge doc">Docs</span><div><h3>vLLM &mdash; Speculative Decoding</h3><p>Why this one: the production menu in one page &mdash; draft model, n-gram, suffix, EAGLE and MTP methods, the speculative_config schema, a method-selection table by QPS, and an honest section on what &ldquo;lossless&rdquo; does and does not guarantee.</p></div></a>
+<a class="ref" href="https://huggingface.co/docs/transformers/v5.15.0/assisted_decoding"><span class="badge doc">Docs</span><div><h3>Hugging Face &mdash; Assisted Decoding</h3><p>Why this one: the hands-on counterpart &mdash; assistant_model in generate(), plus prompt-lookup, self-speculative, MTP and universal (cross-tokenizer) variants, each with runnable code.</p></div></a>
+<a class="ref" href="https://www.youtube.com/watch?v=5rmnE6JYyR8"><span class="badge vid">Video</span><div><h3>Speculative Decoding Explained: 2&ndash;3x Faster LLMs With Exactly the Same Output</h3><p>Why this one: a tight animated walk-through &mdash; memory-bound decoding, draft-then-verify, the rejection-sampling rule, and the &alpha;/&gamma; arithmetic, with every number sourced to the two original papers.</p></div></a>
+<a class="ref" href="https://www.youtube.com/watch?v=rgmYF4Zqz6I"><span class="badge vid">Video</span><div><h3>Speculative Decoding Explained: Guess Fast, Check Once</h3><p>Why this one: the sceptic&rsquo;s version &mdash; the same mechanism, then a real local test (Qwen2.5-14B + 0.5B drafter) showing where it wins ~2&times;, where creative text makes it slower, and why drafting 16 tokens lost on every prompt.</p></div></a>
+</div></section>
+
+<section class="block"><h2><span class="num">08</span> Sample prompts</h2><p class="sub">Copy one into your AI assistant and apply it to your own work.</p><p id="live-status" class="sr-only" role="status"></p>
+<div class="prompt-block"><div class="prompt-top"><strong>PROMPT 1 &mdash; SHOULD I ENABLE IT?</strong><button class="copy-btn" data-copy="prompt-1">Copy</button></div><pre class="prompt-text" id="prompt-1">I serve [target model] with [serving stack] at about [QPS / typical batch size], and inter-token latency is my complaint. Assess speculative decoding for this setup: is my decode plausibly memory-bound at this load, which proposer fits (separate draft model, n-gram/prompt-lookup, EAGLE, or MTP) and why, what draft model would you pair and does it share the target's tokenizer, and what benchmark — prompts, batch sizes, metrics — should I run before and after to prove the gain is real? Name the load level at which you would turn it back off.</pre></div>
+<div class="prompt-block"><div class="prompt-top"><strong>PROMPT 2 &mdash; TUNE GAMMA FROM MY LOGS</strong><button class="copy-btn" data-copy="prompt-2">Copy</button></div><pre class="prompt-text" id="prompt-2">Here are speculative-decoding stats from my service: [paste per-workload acceptance rate alpha, current gamma, draft/target cost ratio c, and tokens/sec]. For each workload, compute expected tokens per target pass with (1 - alpha^(gamma+1)) / (1 - alpha), estimate speedup as that divided by (1 + gamma*c), and recommend a new gamma (or disabling speculation) per workload. Show the arithmetic and flag any workload where a bigger gamma would make things worse, not better.</pre></div>
+<div class="prompt-block"><div class="prompt-top"><strong>PROMPT 3 &mdash; PROVE IT IS LOSSLESS HERE</strong><button class="copy-btn" data-copy="prompt-3">Copy</button></div><pre class="prompt-text" id="prompt-3">Design a verification plan that speculative decoding on my stack is actually lossless before I ship it: (1) a greedy-decoding equality test — same prompts, temperature 0, speculative on vs off — and what would count as a pass; (2) a sampling test that compares output distributions rather than exact strings; (3) which discrepancies are expected from floating-point and batching effects (including unstable logprobs) and must not fail the rollout; and (4) the production metrics — acceptance rate, tokens per target pass, p50/p95 inter-token latency, throughput at peak QPS — to watch in the first week. Be specific about sample sizes.</pre></div>
+</section>
+
+<section class="block"><h2><span class="num">09</span> Quiz</h2><p class="sub">Five questions. Click an answer &mdash; you get the explanation right away.</p><div id="quiz">
+<div class="quiz-q" data-answer="2"><p class="qq">1. Why can one target-model pass verify &gamma; drafted tokens at roughly the cost of generating one token?</p><div class="qopts"><button class="qopt" data-i="0">Because the draft tokens skip the attention layers</button><button class="qopt" data-i="1">Because verification uses a smaller quantised copy of the target</button><button class="qopt" data-i="2">Because decoding is memory-bound: the pass reads the weights once, and scoring extra positions in parallel uses compute that would otherwise sit idle</button><button class="qopt" data-i="3">Because the KV cache is not needed during verification</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="1"><p class="qq">2. A round drafts 4 tokens; the first rejection happens at position 3. What does the round emit?</p><div class="qopts"><button class="qopt" data-i="0">4 tokens: drafts 1&ndash;2, the corrected token, and draft 4</button><button class="qopt" data-i="1">3 tokens: drafts 1&ndash;2 plus one corrected token sampled at position 3; draft 4 is discarded</button><button class="qopt" data-i="2">1 token: a rejection invalidates the whole round</button><button class="qopt" data-i="3">5 tokens: all drafts plus a bonus token</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="0"><p class="qq">3. Under sampling, the acceptance rule that keeps the output distribution exactly the target&rsquo;s is&hellip;</p><div class="qopts"><button class="qopt" data-i="0">Accept draft token x with probability min(1, p(x)/q(x)); on rejection, resample from norm(max(0, p &minus; q))</button><button class="qopt" data-i="1">Accept whenever the draft and target agree on the argmax</button><button class="qopt" data-i="2">Accept with probability q(x)/p(x), capped at 1</button><button class="qopt" data-i="3">Accept all drafts and let the next round fix any errors</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="3"><p class="qq">4. If all &gamma; drafted tokens are accepted, the round emits&hellip;</p><div class="qopts"><button class="qopt" data-i="0">Exactly &gamma; tokens, then a fresh round must start</button><button class="qopt" data-i="1">&gamma; tokens plus a re-run of the draft model</button><button class="qopt" data-i="2">2&gamma; tokens, because verification also drafts</button><button class="qopt" data-i="3">&gamma; + 1 tokens: the verification pass also produced the distribution after the last draft, yielding a bonus token</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="1"><p class="qq">5. When is speculative decoding most likely to make serving worse?</p><div class="qopts"><button class="qopt" data-i="0">When the target model is very large</button><button class="qopt" data-i="1">When traffic is high-QPS with large batches, so decoding is already compute-bound and verification steals throughput &mdash; or when acceptance is very low</button><button class="qopt" data-i="2">When prompts are long</button><button class="qopt" data-i="3">When greedy decoding is used</button></div><p class="qexp" hidden></p></div>
+</div><div id="quiz-score" style="display:none"></div></section>
+
+<section class="block"><h2><span class="num">10</span> Flashcards</h2><p class="sub">Click a card (or focus it and press Enter / Space) to flip it.</p><div class="fgrid">
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Speculative decoding</div><div class="fface back">An inference algorithm: a cheap draft proposes gamma tokens, the target model verifies them in one parallel pass, and an acceptance rule keeps the output distribution exactly the target's — several tokens per expensive pass instead of one.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Draft model vs target model</div><div class="fface back">The draft (approximation model, distribution q) is small and fast and only proposes. The target (distribution p) is the model whose answers you want; it only verifies and corrects. Standard setups require both to share a tokenizer.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Gamma (&gamma;)</div><div class="fface back">The number of tokens drafted per round. A round emits between 1 and gamma + 1 tokens. Typical values are 3-5; the right value rises with the acceptance rate and falls as the draft gets relatively more expensive.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Acceptance rate (&alpha;)</div><div class="fface back">The probability that a drafted token is accepted. It is the single number that decides whether speculation pays: expected tokens per target pass = (1 - alpha^(gamma+1)) / (1 - alpha). Measure it per workload — code accepts far more than creative prose.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Rejection sampling (the accept rule)</div><div class="fface back">Accept draft token x with probability min(1, p(x)/q(x)). On rejection, sample the replacement from norm(max(0, p - q)). This pair of rules is the proof: the emitted tokens are distributed exactly as samples from p alone.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Bonus token</div><div class="fface back">When every draft is accepted, the verification pass has already computed the distribution for the position after the last draft — sampling from it yields one extra token for free, which is why a perfect round emits gamma + 1 tokens.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Why it works: memory-bound decode</div><div class="fface back">Each decode step streams all weights from memory to produce one token; arithmetic capacity sits idle. Verification converts that idle compute into parallel scoring — the weights are read once either way, so extra positions are nearly free.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Prompt-lookup / n-gram drafting</div><div class="fface back">A proposer with no model at all: copy candidate continuations from n-grams already in the prompt or recent output. Weak in general, strong on input-grounded work — summarisation, translation, code edits — where the output echoes the input.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">EAGLE / Medusa / MTP</div><div class="fface back">Trained proposers that raise alpha: extra prediction heads on the target (Medusa), a feature-level draft head (EAGLE), or multi-token-prediction layers shipped inside the target checkpoint (MTP, e.g. DeepSeek-style). Higher acceptance in exchange for training and checkpoint coupling.</div></div></div>
+</div></section>
+
+<section class="block"><h2><span class="num">11</span> Reach for this when&hellip;</h2><div class="triggers">
+<div class="trigger"><strong>Users feel the typing is slow but GPUs look under-utilised</strong> &mdash; low-batch, memory-bound decode is the textbook case: measure acceptance on your real prompts, then enable speculation with &gamma; = 3&ndash;5 and compare p95 inter-token latency.</div>
+<div class="trigger"><strong>You need more speed without changing the model or its answers</strong> &mdash; speculation is lossless by construction, unlike quantisation or a smaller model: no retraining, no quality eval reset, just a draft pairing and a verification harness.</div>
+<div class="trigger"><strong>Your workload is predictable text</strong> &mdash; code, boilerplate, structured output, summarisation: high &alpha; territory where rounds routinely bank 3+ tokens. Skip it (or shrink &gamma;) for open-ended creative generation and for saturated high-batch serving.</div>
+</div><p style="margin-top:28px"><a class="back-link" href="../index.html#daily-topics">&larr; Back to all daily topics</a></p></section>
+</div>
+<script>
+const status=document.getElementById('live-status');
+document.querySelectorAll('.copy-btn').forEach(b=>{b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.copy);try{await navigator.clipboard.writeText(t.innerText);const o=b.textContent;b.textContent='Copied';status.textContent='Prompt copied.';setTimeout(()=>b.textContent=o,1600);}catch{const r=document.createRange();r.selectNodeContents(t);const s=window.getSelection();s.removeAllRanges();s.addRange(r);status.textContent='Prompt selected.';}});});
+const explanations=[["Draft tokens go through the full target model during verification — that is the point; nothing is skipped.", "Verification runs the real target model, not a quantised copy — a copy would change the distribution.", "Correct. One pass reads the weights once (the memory-bound cost), and the extra positions are scored by compute that serial decoding leaves idle.", "The KV cache is very much used — the pass attends over the prefix plus the drafted positions."], ["Draft 4 was conditioned on rejected draft 3, so it can never be kept — the round banks 3 tokens, not 4.", "Correct. Accepted prefix (2) plus the corrected token at the rejection point (1) = 3 tokens; everything after the first rejection is discarded.", "A rejection keeps the accepted prefix — only the tail after the first rejection is thrown away.", "A bonus token exists only when ALL drafts are accepted; here position 3 was rejected."], ["Correct. Accept with min(1, p/q), and on rejection resample from the normalised positive part of p - q — together these reproduce sampling from p exactly.", "Argmax agreement is the greedy special case, not the sampling rule — it would bias sampled outputs toward the draft.", "The ratio is p over q, not q over p: tokens the target likes more than the draft are always accepted.", "Unverified drafts would change the output distribution — verification is what makes the speedup lossless."], ["The pass computes gamma + 1 distributions, so a fully accepted round yields one more than gamma.", "No extra draft run is needed — the bonus comes from the verification pass itself.", "Verification does not draft; it scores. The yield is gamma accepted drafts plus one bonus token.", "Correct. p at position gamma + 1 was computed anyway, so sampling from it banks a bonus token — the best case is gamma + 1 tokens per target pass."], ["Large targets benefit most — their weight reads dominate each step, which is exactly the cost being amortised.", "Correct. Speculation trades extra compute for latency; when compute is already the bottleneck (large batches, high QPS) it can reduce throughput, and low acceptance wastes the draft work at any load.", "Long prompts raise prefill cost, which speculation does not claim to fix — but they do not make decode speculation counterproductive by themselves.", "Greedy decoding is the simplest, best-tested case (accept = match the argmax) and is covered by the same guarantee."]];
+const questions=[...document.querySelectorAll('.quiz-q')];let score=0,answered=0;
+questions.forEach((q,qi)=>{const correct=parseInt(q.dataset.answer,10);const exp=q.querySelector('.qexp');q.querySelectorAll('.qopt').forEach(btn=>{btn.addEventListener('click',()=>{if(q.dataset.done)return;q.dataset.done="1";const chosen=parseInt(btn.dataset.i,10);const ok=chosen===correct;q.querySelectorAll('.qopt').forEach(x=>{x.disabled=true;if(parseInt(x.dataset.i,10)===correct)x.classList.add('correct');});if(!ok)btn.classList.add('wrong');else score++;answered++;exp.hidden=false;exp.innerHTML=ok?"<strong class=\"ok\">Correct.</strong> "+explanations[qi][chosen]:"<strong class=\"no\">Not quite.</strong> "+explanations[qi][chosen];if(answered===questions.length){const box=document.getElementById('quiz-score');box.style.display="block";box.innerHTML="You scored <strong>"+score+" / "+questions.length+"</strong>."+(score===questions.length?" Clean sweep — you can draft, verify, and price a round now.":score>=3?" Solid — re-read the mechanic you missed.":" Worth a re-read of sections 04 and 06 before enabling speculation in production.");}});});});
+document.querySelectorAll('.fcard').forEach(c=>{const f=()=>c.classList.toggle('flipped');c.addEventListener('click',f);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f();}});});
+</script></body></html>
