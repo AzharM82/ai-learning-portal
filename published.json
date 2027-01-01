@@ -817,5 +817,12 @@
     "date": "2026-12-31",
     "summary": "Decoding is serial and memory-bound; verification is parallel and nearly free. Draft gamma tokens with a small model, verify them in one target pass, accept with rejection sampling (min(1, p/q) plus the residual correction) so the output distribution is exactly the target's \u2014 then tune gamma from the measured acceptance rate.",
     "skill": "speculative-decoding"
+  },
+  {
+    "slug": "2027-01-01-grouped-query-attention-mla",
+    "title": "Attention variants: MHA, MQA, GQA, and MLA \u2014 fewer KV heads, smaller cache",
+    "date": "2027-01-01",
+    "summary": "Queries need diversity; keys and values do not need a private copy per query. Share KV heads across groups (GQA), share one across all (MQA), or cache a compressed latent instead (MLA) \u2014 and the KV cache shrinks 4x, 32x, or more. Llama 3's 8 KV heads, the mean-pool uptraining recipe, and DeepSeek-V2's latent in one lesson.",
+    "skill": "grouped-query-attention"
   }
 ]

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attention variants: MHA, MQA, GQA, and MLA &middot; AI Learning Portal</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root { --ink: #14212b; --muted: #53636f; --paper: #f6f8f7; --white: #ffffff; --line: #cbd5d8; --navy: #163247; --navy-2: #21465e; --teal: #0b8174; --teal-soft: #dff2ee; --orange: #d66332; --orange-soft: #f8e4d8; --gold: #d8a524; --gold-soft: #f7edc8; --blue-soft: #e3eef4; --red: #b3402e; --red-soft: #f9e3de; --green: #1e7a3c; --green-soft: #e2f2e6; --shadow: 0 18px 45px rgba(20, 33, 43, .09); --radius: 18px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: linear-gradient(rgba(20,33,43,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(20,33,43,.035) 1px, transparent 1px), var(--paper); background-size: 28px 28px; font-family: "Source Sans 3", sans-serif; font-size: 17px; line-height: 1.58; }
+    .shell { width: min(960px, calc(100% - 40px)); margin: 0 auto; }
+    .portal-nav{position:sticky;top:0;z-index:50;background:rgba(22,50,71,.97);border-bottom:1px solid rgba(255,255,255,.12)}
+    .portal-nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;flex-wrap:wrap}
+    .portal-brand{color:#fff;text-decoration:none;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px}
+    .portal-brand span{color:var(--gold);font-weight:400}
+    .portal-links{display:flex;gap:18px;flex-wrap:wrap}
+    .portal-links a{color:#dbe7ee;text-decoration:none;font-size:14.5px}
+    .portal-links a:hover{color:#fff;text-decoration:underline}
+    .hero { padding: 56px 0 36px; }
+    .chapter-mark { display:inline-flex;align-items:center;gap:10px;color:var(--navy); font:600 12px/1.2 "IBM Plex Mono",monospace;letter-spacing:.09em;text-transform:uppercase;margin-bottom:18px; }
+    .chapter-mark::before { content:"";width:42px;height:3px;background:var(--orange); }
+    h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.02; letter-spacing:-.03em; margin:0 0 14px; }
+    .lede { color: var(--muted); font-size: clamp(18px,2vw,22px); max-width: 64ch; margin:0 0 8px; }
+    .date-line { font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted); }
+    section.block { margin: 44px 0; }
+    h2 { font-size: 26px; letter-spacing:-.02em; margin:0 0 6px; display:flex;align-items:center;gap:12px; }
+    h2 .num { font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:var(--white); background:var(--navy);border-radius:999px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center; }
+    .sub { color:var(--muted); margin:0 0 18px; max-width: 68ch; }
+    .skill-card { background:var(--navy);color:#eaf2f7;border-radius:var(--radius);padding:22px 24px; font-family:"IBM Plex Mono",monospace;font-size:14.5px;overflow-x:auto;box-shadow:var(--shadow); }
+    .skill-card .k { color:var(--gold); }
+    .idea { font-size:21px;line-height:1.5;border-left:4px solid var(--teal);padding:6px 0 6px 20px;max-width:62ch; }
+    .idea strong { color:var(--navy); }
+    .mechanics { display:grid;gap:14px; }
+    .mech { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px 20px; display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start; }
+    .mech .mnum { font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--teal); background:var(--teal-soft);border-radius:10px;width:44px;height:44px;display:flex;align-items:center;justify-content:center; }
+    .mech h3 { margin:0 0 6px;font-size:18px; }
+    .mech p { margin:0;color:var(--muted);font-size:15.5px; }
+    .mech code, .inline-code { font-family:"IBM Plex Mono",monospace;font-size:.88em;background:var(--blue-soft); padding:2px 7px;border-radius:6px;color:var(--navy); }
+    pre.code { background:#0f2233;color:#e8f1f5;border-radius:14px;padding:20px 22px;overflow-x:auto; font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.6;margin:0; }
+    pre.code .c { color:#8ba3b0; } pre.code .s { color:#ffd479; } pre.code .k { color:#7fd6c2; }
+    .fail { border-left:4px solid var(--orange); }
+    .fail h3 .fix { display:block;margin-top:8px;font-size:15px;font-weight:500;color:var(--green); }
+    .ref-list { display:grid;gap:12px; }
+    .ref { display:flex;gap:14px;align-items:flex-start;background:var(--white);border:1px solid var(--line); border-radius:14px;padding:16px 18px;text-decoration:none;color:inherit; }
+    .ref:hover { border-color:var(--teal); }
+    .ref .badge { flex:none;font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.06em; padding:5px 10px;border-radius:999px;text-transform:uppercase; }
+    .badge.doc { background:var(--blue-soft);color:var(--navy); }
+    .badge.vid { background:var(--orange-soft);color:var(--orange); }
+    .ref h3 { margin:0 0 4px;font-size:17px; }
+    .ref p { margin:0;color:var(--muted);font-size:14.5px; }
+    .prompt-block { background:#0f2233;border-radius:var(--radius);overflow:hidden;margin-bottom:18px;box-shadow:var(--shadow); }
+    .prompt-top { display:flex;justify-content:space-between;align-items:center;gap:12px; padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.12); }
+    .prompt-top strong { color:#fff;font-size:13px;letter-spacing:.06em;font-family:"IBM Plex Mono",monospace; }
+    .copy-btn { border:1px solid #6c8796;background:transparent;color:#fff;border-radius:6px;padding:7px 11px; cursor:pointer;font-weight:700;font-size:14px; }
+    .copy-btn:hover { background:rgba(255,255,255,.1); }
+    .copy-btn:focus-visible { outline:2px solid var(--gold);outline-offset:2px; }
+    .prompt-text { color:#e8f1f5;font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.65; padding:18px;white-space:pre-wrap;margin:0; }
+    .sr-only { position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0); }
+    .quiz-q { background:var(--white);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px; }
+    .quiz-q .qq { font-weight:700;margin:0 0 12px;font-size:18px; }
+    .qopts { display:grid;gap:8px; }
+    .qopt { text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:10px; padding:12px 14px;cursor:pointer;font-size:15.5px;color:var(--ink); }
+    .qopt:hover:not(:disabled) { border-color:var(--navy); }
+    .qopt:disabled { cursor:default;opacity:.85; }
+    .qopt.correct { background:var(--green-soft);border-color:var(--green); }
+    .qopt.wrong { background:var(--red-soft);border-color:var(--red); }
+    .qexp { margin:12px 0 0;font-size:15px;color:var(--muted); }
+    .qexp strong.ok { color:var(--green); } .qexp strong.no { color:var(--red); }
+    #quiz-score { display:none;margin-top:8px;background:var(--navy);color:#fff;border-radius:14px; padding:20px 24px;font-size:19px; }
+    #quiz-score strong { color:var(--gold); }
+    .fgrid { display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px; }
+    .fcard { perspective:900px;cursor:pointer;min-height:170px; }
+    .fcard-inner { position:relative;width:100%;height:100%;min-height:170px;transform-style:preserve-3d;transition:transform .45s; }
+    .fcard.flipped .fcard-inner { transform:rotateY(180deg); }
+    .fface { position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden; border-radius:14px;padding:18px;display:flex;align-items:center;justify-content:center;text-align:center; border:1px solid var(--line);background:var(--white);box-shadow:var(--shadow);font-size:15.5px; }
+    .fface.front { font-weight:700;color:var(--navy); }
+    .fface.back { transform:rotateY(180deg);background:var(--teal-soft);color:var(--ink);font-size:14.5px; }
+    .fcard:focus-visible { outline:2px solid var(--teal);outline-offset:3px;border-radius:14px; }
+    .triggers { display:grid;gap:10px; }
+    .trigger { background:var(--gold-soft);border-radius:12px;padding:14px 18px;font-size:16px; }
+    .trigger strong { color:var(--navy); }
+    .back-link { display:inline-block;margin:8px 0 60px;font-weight:600;color:var(--teal);text-decoration:none;font-size:17px; }
+    .back-link:hover { text-decoration:underline; }
+    .fig { background:var(--white);border:1px solid var(--line);border-radius:var(--radius); padding:12px;box-shadow:var(--shadow);overflow-x:auto; }
+    .fig svg { display:block;width:100%;height:auto; }
+    @media (prefers-reduced-motion: reduce) { .fcard-inner{transition:none;} }
+  </style></head>
+<body>
+<nav class="portal-nav"><div class="shell portal-nav-inner"><a class="portal-brand" href="../index.html">AI Engineering <span>&middot; Learning Portal</span></a><div class="portal-links"><a href="../index.html#daily-topics">Daily topics</a><a href="../cert/index.html">Certifications</a><a href="../index.html#loop">Loop</a><a href="../index.html#graph">Graph</a><a href="../index.html#harness">Harness</a></div></div></nav>
+<div class="shell">
+<header class="hero"><div class="chapter-mark">Daily topic &middot; AI engineering</div><h1>Attention variants: MHA, MQA, GQA, and MLA — fewer KV heads, smaller cache</h1><p class="lede">Yesterday&rsquo;s lesson was speculative decoding — banking several tokens per target pass. Today is the architecture underneath it: why should every query head keep its own private keys and values? Share KV heads across groups of query heads (GQA), share one across all of them (MQA), or stop caching keys and values at all and cache a compressed latent instead (MLA) — and the KV cache from Dec 28 shrinks by 4&times;, 32&times;, or more, with far less quality loss than you would expect.</p><p class="date-line">2027-01-01 &middot; Grouped-Query Attention</p></header>
+
+<section class="block"><h2><span class="num">01</span> The skill card</h2><p class="sub">Every topic on this portal is designed like a Codex skill: a name, a trigger, and concrete steps.</p><div class="skill-card"><pre style="margin:0">---
+<span class="k">name:</span> grouped-query-attention
+<span class="k">description:</span> Reach for this when a model&rsquo;s KV cache limits
+  context length, batch size, or decode speed: keep all query
+  heads, share keys/values across groups (GQA), go to one shared
+  KV head only with eyes open (MQA), or compress K/V into a
+  cached latent (MLA) — and size the cache from num_kv_heads,
+  not num_attention_heads.
+---</pre></div></section>
+
+<section class="block"><h2><span class="num">02</span> The one-idea version</h2><p class="idea"><strong>Queries need diversity; keys and values do not need a private copy per query.</strong> In multi-head attention every query head owns a K head and a V head, so decode must stream all of them from the KV cache for every token — the cache, not the arithmetic, is the bottleneck. Grouped-query attention keeps every query head but lets a group of them share one KV head: cache bytes and bandwidth fall by the group size. MQA is the limit case (one KV head for all), and MLA takes the other route — keep the heads, but cache a small low-rank latent from which K and V are rebuilt, or absorbed into the query and output projections.</p></section>
+
+<section class="block"><h2><span class="num">03</span> The picture: same 32 questions, four very different memories</h2><p class="sub">One layer, 32 query heads, head_dim 128, bf16. Cache shown is per token, per layer.</p><div class="fig"><svg viewBox="0 0 960 340" role="img" aria-label="Diagram comparing MHA with 32 KV heads, GQA with 8 KV heads, MQA with 1 KV head, and MLA with a 576-element latent, showing KV cache per token per layer shrinking from 16 KiB to 4 KiB to 0.5 KiB to about 1.1 KiB" style="width:100%;height:auto">
+<text x="20" y="30" font-family="IBM Plex Mono" font-size="14" fill="#163247">32 QUERY HEADS IN EVERY ROW — WHAT CHANGES IS HOW MANY KV HEADS THEY SHARE</text>
+<rect x="20" y="55" width="110" height="44" fill="#163247"/><text x="38" y="82" font-size="14" fill="#ffffff">MHA</text>
+<rect x="150" y="55" width="560" height="44" fill="#e3eef4"/><text x="165" y="82" font-size="14" fill="#163247">32 KV heads — one private K/V pair per query head</text>
+<text x="730" y="82" font-size="14" fill="#b3402e">16 KiB / token</text>
+<rect x="20" y="115" width="110" height="44" fill="#0b8174"/><text x="38" y="142" font-size="14" fill="#ffffff">GQA-8</text>
+<rect x="150" y="115" width="140" height="44" fill="#dff2ee"/><text x="165" y="142" font-size="14" fill="#163247">8 KV heads</text>
+<text x="305" y="142" font-size="14" fill="#53636f">groups of 4 query heads share one KV head (Llama 3 8B)</text>
+<text x="730" y="142" font-size="14" fill="#1e7a3c">4 KiB / token</text>
+<rect x="20" y="175" width="110" height="44" fill="#d66332"/><text x="38" y="202" font-size="14" fill="#ffffff">MQA</text>
+<rect x="150" y="175" width="44" height="44" fill="#f8e4d8"/><text x="160" y="202" font-size="14" fill="#163247">1</text>
+<text x="210" y="202" font-size="14" fill="#53636f">all 32 query heads share a single KV head</text>
+<text x="730" y="202" font-size="14" fill="#d66332">0.5 KiB / token</text>
+<rect x="20" y="235" width="110" height="44" fill="#21465e"/><text x="38" y="262" font-size="14" fill="#ffffff">MLA</text>
+<rect x="150" y="235" width="90" height="44" fill="#f7edc8"/><text x="160" y="262" font-size="13" fill="#163247">latent 576</text>
+<text x="255" y="262" font-size="14" fill="#53636f">cache one latent (512) + decoupled RoPE key (64); rebuild / absorb K and V</text>
+<text x="730" y="262" font-size="14" fill="#163247">~1.1 KiB / token</text>
+<text x="20" y="315" font-size="14" fill="#163247">Cache formula (MHA/GQA/MQA): 2 x layers x KV heads x head_dim x bytes x tokens. MLA replaces KV heads with (d_c + d_R) per layer.</text>
+</svg></div></section>
+
+<section class="block"><h2><span class="num">04</span> How it works</h2><p class="sub">Six mechanics, from the bottleneck to the newest variant.</p><div class="mechanics">
+<div class="mech"><div class="mnum">1</div><div><h3>Start from the cache, not the FLOPs</h3><p>Decode is memory-bound (Dec 28, Dec 31): each new token reads the whole KV cache. Cache per token = <code>2 &times; layers &times; KV heads &times; head_dim &times; bytes</code>. Query heads never enter that formula — only KV heads do. That asymmetry is the whole opportunity: cut KV heads and you cut bytes stored <em>and</em> bytes read per step, while attention FLOPs per head stay the same.</p></div></div>
+<div class="mech"><div class="mnum">2</div><div><h3>MHA: one KV head per query head (the baseline)</h3><p>Multi-head attention projects Q, K, V with the same head count H. Every head can look at the sequence differently — maximum diversity, maximum cache. Llama 3 8B as pure MHA would cache 32 KV heads: 2 &times; 32 layers &times; 32 &times; 128 &times; 2 bytes = 512 KiB per token, or 64 GiB for one 128K-token request. That is why nobody ships large MHA decoders anymore.</p></div></div>
+<div class="mech"><div class="mnum">3</div><div><h3>MQA: one KV head for every query head</h3><p>Multi-query attention (Shazeer, 2019) keeps H query heads but projects K and V to a single head, broadcast to all of them. Cache falls by H&times; and decode speeds up dramatically — but forcing every head to read the same keys and values costs quality and can destabilise training. MQA proved the direction; it overshot the sweet spot.</p></div></div>
+<div class="mech"><div class="mnum">4</div><div><h3>GQA: groups share — the production compromise</h3><p>Grouped-query attention (Ainslie et al., 2023) splits H query heads into G groups; each group shares one KV head. G = H is MHA, G = 1 is MQA, anything between is GQA. In Hugging Face configs this is literally one number: <code>num_key_value_heads</code> — equal to <code>num_attention_heads</code> means MHA, 1 means MQA, otherwise GQA. Llama 3 standardised on 8 KV heads at every size: 8B is 32&rarr;8 (4&times; smaller cache), 70B is 64&rarr;8 (8&times;), 405B is 128&rarr;8 (16&times;).</p></div></div>
+<div class="mech"><div class="mnum">5</div><div><h3>Uptrain, don&rsquo;t retrain, an existing MHA checkpoint</h3><p>The GQA paper&rsquo;s second contribution: convert an MHA checkpoint by <strong>mean-pooling</strong> the K and V projection matrices of the heads inside each group into the group&rsquo;s single KV head, then continue pre-training for about 5% of the original compute. Uptrained GQA-8 matched MHA quality (47.1 vs 47.2 average in the paper) at near-MQA speed (0.28s vs 0.24s per sample, vs 1.51s for MHA). Randomly picking one head per group, instead of pooling, loses quality — the pooled head is the group&rsquo;s average view.</p></div></div>
+<div class="mech"><div class="mnum">6</div><div><h3>MLA: don&rsquo;t share the cache — compress it</h3><p>DeepSeek-V2&rsquo;s Multi-head Latent Attention takes a different route: down-project the hidden state to one latent <code>c_KV</code> (d_c = 512) and cache <em>only that</em>, plus a small decoupled RoPE key (64). Per-head K and V are up-projected from the latent when needed — and at decode time the up-projections can be <strong>absorbed</strong> into the query and output projections, so you attend against the latent directly. Result: cache equivalent to GQA with only 2.25 groups, 93.3% smaller than DeepSeek 67B, with quality the paper reports as stronger than MHA. The decoupled RoPE key exists because RoPE&rsquo;s position-dependent rotation cannot be folded through the compression.</p></div></div>
+<div class="mech"><div class="mnum">7</div><div><h3>Compose, and read the config before you size anything</h3><p>These variants multiply with everything earlier in this series: FlashAttention still cuts attention&rsquo;s memory traffic, PagedAttention still manages the (now smaller) cache in blocks, KV quantisation still halves or quarters bytes per entry, and speculative decoding still spends idle compute. Practical rule: before estimating memory, batch size, or context limits for any open model, open its <code>config.json</code> and read <code>num_key_value_heads</code> (and <code>kv_lora_rank</code> for MLA models) — sizing from the headline head count overstates the cache by the group factor.</p></div></div>
+</div></section>
+
+<section class="block"><h2><span class="num">05</span> Code sketch</h2><p class="sub">Size the cache from the config — the same arithmetic the diagram uses, for three real shapes.</p><pre class="code"><span class="c"># gqa_cache.py — KV cache from num_kv_heads, not num_attention_heads</span>
+<span class="k">def</span> kv_bytes(layers, kv_heads, head_dim, tokens, batch=1, bytes_per=2):
+    <span class="c"># 2 = one K and one V per KV head, per layer, per token</span>
+    <span class="k">return</span> 2 * layers * kv_heads * head_dim * tokens * batch * bytes_per
+
+<span class="k">def</span> gib(n): <span class="k">return</span> round(n / 1024**3, 2)
+
+<span class="c"># Llama 3 8B at 128K context: 32 layers, head_dim 128</span>
+print(gib(kv_bytes(32, 32, 128, 131072)))  <span class="c"># MHA counterfactual: 64.0 GiB</span>
+print(gib(kv_bytes(32,  8, 128, 131072)))  <span class="c"># GQA-8 as shipped:      16.0 GiB</span>
+print(gib(kv_bytes(32,  1, 128, 131072)))  <span class="c"># MQA:                    2.0 GiB</span>
+
+<span class="c"># Llama 3 70B: 80 layers, 64 query heads but still 8 KV heads</span>
+print(gib(kv_bytes(80,  8, 128, 131072)))  <span class="c"># 40.0 GiB — same per-token cache as 8B x layers</span>
+
+<span class="c"># MLA (DeepSeek-V2): cache (d_c + d_R) per layer instead of 2*H*d_h</span>
+<span class="k">def</span> mla_bytes(layers, tokens, d_c=512, d_r=64, bytes_per=2):
+    <span class="k">return</span> layers * (d_c + d_r) * tokens * bytes_per
+print(gib(mla_bytes(60, 131072)))          <span class="c"># ~8.44 GiB at 128K, 60 layers</span>
+
+<span class="c"># In Transformers, one config field selects the variant:</span>
+<span class="c"># num_key_value_heads == num_attention_heads -&gt; MHA</span>
+<span class="c"># num_key_value_heads == 1                   -&gt; MQA</span>
+<span class="c"># otherwise                                  -&gt; GQA</span>
+</pre></section>
+
+<section class="block"><h2><span class="num">06</span> Failure modes</h2><p class="sub">Five ways attention-variant reasoning goes wrong in practice — each with its fix.</p><div class="mechanics">
+<div class="mech fail"><div class="mnum">!</div><div><h3>Sizing memory from query heads instead of KV heads</h3><p>The most common capacity error: reading &ldquo;64 attention heads&rdquo; for Llama 3 70B and budgeting a 64-head cache, when the model caches 8. You over-provision by 8&times; — or, in reverse, you promise a context length a true-MHA model cannot fit.<span class="fix">Fix: always compute from config.json: num_key_value_heads, num_hidden_layers, head_dim (or hidden_size / num_attention_heads), and dtype bytes.</span></p></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Assuming fewer KV heads means proportionally worse quality</h3><p>The quality curve is steep then flat: GQA-8 in the original paper scored 47.1 vs MHA&rsquo;s 47.2, while MQA dropped to 46.6 and can destabilise training. Treating &ldquo;8 KV heads&rdquo; as &ldquo;one quarter of the model&rdquo; misreads where the loss actually lives — at the extreme end.<span class="fix">Fix: evaluate the specific checkpoint on your tasks; expect GQA in the 4–8 KV-head range to be near-lossless, and scrutinise only MQA-style single-head designs.</span></p></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Converting MHA to GQA by picking one head per group</h3><p>Discarding all but one K/V projection per group throws away what the other heads learned, and quality drops more than it needs to — the cheap conversion only works because pooling preserves the group average.<span class="fix">Fix: mean-pool each group&rsquo;s K and V projections into the shared head, then uptrain briefly (~5% of original pre-training compute in the paper) before judging quality.</span></p></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Expecting GQA to speed up prefill or training the same way</h3><p>GQA is not applied to encoder self-attention in the original work, for a reason: the win is decoder inference, where each step re-reads the cache. Prefill processes the prompt in parallel and is compute-bound, so the same sharing buys little there.<span class="fix">Fix: claim the win where it exists — decode latency, cache capacity, larger batches at long context — and measure TTFT separately from inter-token latency.</span></p></div></div>
+<div class="mech fail"><div class="mnum">!</div><div><h3>Treating MLA as &ldquo;just GQA with fewer heads&rdquo;</h3><p>MLA caches a latent, not shared heads: kernels must support the absorbed form, RoPE needs its decoupled path, and a serving stack that materialises full K/V per head silently gives back the saving. Framework support (vLLM, Transformers) is model-specific, not automatic.<span class="fix">Fix: verify your engine has a native MLA path for the checkpoint, confirm the cache actually allocated matches (d_c + d_R) per layer, and benchmark — don&rsquo;t infer MLA savings from a GQA formula.</span></p></div></div>
+</div></section>
+
+<section class="block"><h2><span class="num">07</span> Go deeper</h2><p class="sub">Verified references — every link opened and checked before publishing.</p><div class="ref-list">
+<a class="ref" href="https://arxiv.org/abs/2305.13245"><span class="badge doc">Paper</span><div><h3>Ainslie et al. — GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints (EMNLP 2023)</h3><p>Why this one: the original paper — GQA as the interpolation between MHA and MQA, the mean-pool + uptraining recipe at 5% of pre-training compute, and the T5-XXL table where GQA-8 matches MHA quality at near-MQA speed.</p></div></a>
+<a class="ref" href="https://arxiv.org/abs/2405.04434v1"><span class="badge doc">Paper</span><div><h3>DeepSeek-AI — DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model (2024)</h3><p>Why this one: the MLA paper — low-rank joint KV compression into a cached latent, decoupled RoPE, the Table 1 cache comparison (MLA &asymp; GQA with 2.25 groups), and the 93.3% KV-cache reduction vs DeepSeek 67B.</p></div></a>
+<a class="ref" href="https://huggingface.co/docs/transformers/v4.52.2/model_doc/llama"><span class="badge doc">Docs</span><div><h3>Hugging Face — Llama / LlamaConfig documentation</h3><p>Why this one: the operational definition in one paragraph — num_key_value_heads equal to num_attention_heads is MHA, 1 is MQA, anything else is GQA, plus the mean-pooling note for converting checkpoints.</p></div></a>
+<a class="ref" href="https://www.youtube.com/watch?v=hbYE69aQlpw"><span class="badge vid">Video</span><div><h3>Prefill vs Decode &amp; KV Cache Optimization: GQA, MQA &amp; MLA | AI 201 #04</h3><p>Why this one: the full stack in seven minutes — exact KV math on a 70B GQA-8 shape (320 KiB/token), what GQA does and does not shrink, MLA&rsquo;s 512 + 64 latent and absorption trick, then KV quantisation and eviction on top.</p></div></a>
+</div></section>
+
+<section class="block"><h2><span class="num">08</span> Sample prompts</h2><p class="sub">Copy one into your AI assistant and apply it to your own work.</p><p id="live-status" class="sr-only" role="status"></p>
+<div class="prompt-block"><div class="prompt-top"><strong>PROMPT 1 — WILL IT FIT?</strong><button class="copy-btn" data-copy="prompt-1">Copy</button></div><pre class="prompt-text" id="prompt-1">Here is the config.json of a model I want to serve: [paste config]. Compute its KV cache per token from num_hidden_layers, num_key_value_heads, head_dim and dtype — not from num_attention_heads. Then tell me: the cache for one request at [context length], the maximum batch size that fits alongside the weights in [GPU memory], which attention variant this config implements (MHA, MQA, GQA or MLA), and what context length I could offer if the cache budget is [GiB]. Show every step of the arithmetic.</pre></div>
+<div class="prompt-block"><div class="prompt-top"><strong>PROMPT 2 — COMPARE TWO CHECKPOINTS</strong><button class="copy-btn" data-copy="prompt-2">Copy</button></div><pre class="prompt-text" id="prompt-2">Compare these two model configs for long-context serving: [paste config A and config B]. For each, identify the attention variant and group size, compute KV cache per token and at 32K / 128K context, and estimate relative decode bandwidth from cache reads alone. Then say which you would pick for (a) single-user chat latency, (b) high-concurrency API serving, and (c) maximum context on one GPU — and what quality evidence you would want before trusting the smaller-cache model.</pre></div>
+<div class="prompt-block"><div class="prompt-top"><strong>PROMPT 3 — CONVERT OR CHOOSE?</strong><button class="copy-btn" data-copy="prompt-3">Copy</button></div><pre class="prompt-text" id="prompt-3">I have a fine-tuned model that uses full multi-head attention and its KV cache is limiting my serving. Lay out my options in order: (1) uptraining it to GQA — the mean-pooling conversion, how much continued training to budget, and how to eval quality before/after; (2) serving-side mitigations that need no retraining (KV quantisation, PagedAttention, prefix caching) and what each saves; (3) switching to an existing GQA or MLA checkpoint and what that migration costs. Recommend one path and name the measurement that would prove it worked.</pre></div>
+</section>
+
+<section class="block"><h2><span class="num">09</span> Quiz</h2><p class="sub">Five questions. Click an answer — you get the explanation right away.</p><div id="quiz">
+<div class="quiz-q" data-answer="2"><p class="qq">1. A model has 64 query heads and 8 KV heads. Which variant is it, and how much smaller is its KV cache than the MHA version?</p><div class="qopts"><button class="qopt" data-i="0">MQA; 64&times; smaller</button><button class="qopt" data-i="1">MLA; about 57&times; smaller</button><button class="qopt" data-i="2">GQA with groups of 8; 8&times; smaller, because cache scales with KV heads (64 / 8)</button><button class="qopt" data-i="3">MHA; the cache is unchanged because query heads are unchanged</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="1"><p class="qq">2. Why does cutting KV heads speed up decoding, not just save memory?</p><div class="qopts"><button class="qopt" data-i="0">Fewer KV heads means fewer attention FLOPs per head</button><button class="qopt" data-i="1">Decode re-reads the whole KV cache for every token and is memory-bandwidth-bound, so a cache that is 8&times; smaller is also roughly 8&times; fewer bytes to stream per step</button><button class="qopt" data-i="2">The softmax becomes cheaper because there are fewer keys</button><button class="qopt" data-i="3">It does not — GQA only saves storage, never time</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="0"><p class="qq">3. The GQA paper&rsquo;s recipe for converting an existing MHA checkpoint is&hellip;</p><div class="qopts"><button class="qopt" data-i="0">Mean-pool each group&rsquo;s K and V projections into one shared KV head, then uptrain on about 5% of the original pre-training compute</button><button class="qopt" data-i="1">Delete all but one head per group and serve immediately</button><button class="qopt" data-i="2">Retrain from scratch with the GQA architecture</button><button class="qopt" data-i="3">Quantise the KV cache to 4-bit and call it GQA</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="3"><p class="qq">4. What does MLA cache, instead of per-head keys and values?</p><div class="qopts"><button class="qopt" data-i="0">A single shared K/V head, like MQA</button><button class="qopt" data-i="1">The attention scores from previous steps</button><button class="qopt" data-i="2">Nothing — MLA recomputes K and V from the hidden states every step</button><button class="qopt" data-i="3">One low-rank latent vector per token (plus a small decoupled RoPE key); per-head K/V are up-projected from it, or the up-projection is absorbed into the query/output projections</button></div><p class="qexp" hidden></p></div>
+<div class="quiz-q" data-answer="1"><p class="qq">5. In a Transformers config, num_key_value_heads = 1 means&hellip;</p><div class="qopts"><button class="qopt" data-i="0">GQA with one group per query head — i.e. plain MHA</button><button class="qopt" data-i="1">MQA: every query head shares a single KV head — the smallest GQA-family cache, and the variant with the largest quality risk</button><button class="qopt" data-i="2">The model has only one attention head in total</button><button class="qopt" data-i="3">The KV cache is disabled</button></div><p class="qexp" hidden></p></div>
+</div><div id="quiz-score" style="display:none"></div></section>
+
+<section class="block"><h2><span class="num">10</span> Flashcards</h2><p class="sub">Click a card (or focus it and press Enter / Space) to flip it.</p><div class="fgrid">
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Multi-head attention (MHA)</div><div class="fface back">Every query head has its own K head and V head: KV heads = query heads. Maximum per-head diversity, maximum KV cache — the baseline every variant is measured against.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Multi-query attention (MQA)</div><div class="fface back">All query heads share ONE K head and ONE V head (Shazeer, 2019). Cache shrinks by the head count, decode speeds up sharply — but quality can drop and training can destabilise. GQA-1 is MQA.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Grouped-query attention (GQA)</div><div class="fface back">Query heads are split into G groups, each sharing one KV head (Ainslie et al., 2023). G = KV heads; G = H is MHA, G = 1 is MQA. The production compromise: Llama 3 uses 8 KV heads at 8B, 70B and 405B.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Group size</div><div class="fface back">Query heads per KV head = num_attention_heads / num_key_value_heads. Llama 3 8B: 32 / 8 = 4. The cache reduction factor versus MHA is exactly the group size.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">KV cache formula (GQA family)</div><div class="fface back">Bytes = 2 (K and V) x layers x KV heads x head_dim x bytes per element x tokens x batch. Query heads do not appear — which is why two models with the same query-head count can have caches 8x apart.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Uptraining</div><div class="fface back">Converting an MHA checkpoint to GQA/MQA without retraining: mean-pool each group&rsquo;s K/V projections into the shared head, then continue pre-training briefly — about 5% of original compute in the GQA paper, recovering near-MHA quality.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Multi-head Latent Attention (MLA)</div><div class="fface back">DeepSeek-V2&rsquo;s variant: cache one low-rank latent per token (d_c = 512) plus a decoupled RoPE key (64), not per-head K/V. Cache &asymp; GQA with 2.25 groups; 93.3% smaller than DeepSeek 67B, with quality reported above MHA.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Absorption (MLA)</div><div class="fface back">At decode time, MLA&rsquo;s K up-projection can be folded into the query projection and the V up-projection into the output projection, so attention runs directly against the cached latent — no need to materialise full per-head K/V.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">Decoupled RoPE (MLA)</div><div class="fface back">RoPE rotates K by a position-dependent matrix, which cannot pass through MLA&rsquo;s shared compression. MLA therefore carries position in a separate small key (64 dims in DeepSeek-V2) that is cached alongside the latent and shared across heads.</div></div></div>
+<div class="fcard" tabindex="0" role="button" aria-label="flashcard"><div class="fcard-inner"><div class="fface front">num_key_value_heads</div><div class="fface back">The config field that selects the variant in Transformers/vLLM: equal to num_attention_heads = MHA, 1 = MQA, in between = GQA. Read it before sizing memory, context, or batch for any open model.</div></div></div>
+</div></section>
+
+<section class="block"><h2><span class="num">11</span> Reach for this when&hellip;</h2><div class="triggers">
+<div class="trigger"><strong>A model&rsquo;s context or batch size is capped by KV cache, not weights</strong> — check its attention variant first: a GQA checkpoint, or uptraining yours to GQA, buys 4–8&times; cache headroom before you reach for a bigger GPU.</div>
+<div class="trigger"><strong>You are sizing serving for any open model</strong> — pull num_key_value_heads (or kv_lora_rank for MLA) from config.json and run the cache formula; never budget from the headline attention-head count.</div>
+<div class="trigger"><strong>Decode latency matters more than prefill</strong> — KV sharing cuts bytes read per generated token, which is the memory-bound bottleneck; if your pain is time-to-first-token instead, look at prefill optimisations, not GQA.</div>
+</div><p style="margin-top:28px"><a class="back-link" href="../index.html#daily-topics">&larr; Back to all daily topics</a></p></section>
+</div>
+<script>
+const status=document.getElementById('live-status');
+document.querySelectorAll('.copy-btn').forEach(b=>{b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.copy);try{await navigator.clipboard.writeText(t.innerText);const o=b.textContent;b.textContent='Copied';status.textContent='Prompt copied.';setTimeout(()=>b.textContent=o,1600);}catch{const r=document.createRange();r.selectNodeContents(t);const s=window.getSelection();s.removeAllRanges();s.addRange(r);status.textContent='Prompt selected.';}});});
+const explanations=[["MQA is the single-KV-head limit case (G = 1); 8 KV heads is GQA, not MQA.", "MLA&rsquo;s cache is a latent, not a head count — and 64/8 is the GQA arithmetic here.", "Correct. KV heads = 8 means GQA; cache scales with KV heads, so it is 64/8 = 8x smaller than MHA with the same layers and head_dim.", "Query heads are unchanged, but the cache stores K/V per KV head — that count fell from 64 to 8."], ["Attention FLOPs per query head are unchanged — GQA shares the K/V each head reads, it does not remove heads.", "Correct. Storage and bandwidth are the same bytes: a smaller cache is less to store and less to stream from HBM on every decode step.", "Each query head still scores against its group&rsquo;s keys — the number of score computations per head is set by sequence length, not KV-head count.", "It does both — the bandwidth saving is precisely why MQA/GQA were invented for decoder inference."], ["Correct. Mean-pool the group&rsquo;s K/V projections, then uptrain briefly — the paper used about 5% of original pre-training compute and recovered near-MHA quality.", "Picking one head discards the others&rsquo; learned projections; pooling is what makes the cheap conversion work.", "From-scratch retraining works but wastes the checkpoint — uptraining exists specifically to avoid it.", "KV quantisation is a serving-side byte saving; it does not change the architecture into GQA."], ["That describes MQA. MLA keeps per-head K/V logically — it just never caches them in that form.", "Attention scores are recomputed each step; caching them is not MLA&rsquo;s mechanism.", "MLA caches the latent precisely so K/V do not have to be recomputed from scratch — the latent is the compressed record of the token.", "Correct. Cache the latent c_KV (512) plus the decoupled RoPE key (64); up-project to per-head K/V, or absorb the up-projections and attend against the latent directly."], ["One group per query head would mean KV heads = query heads — that is MHA, the opposite end.", "Correct. num_key_value_heads = 1 is MQA: one shared KV head, the minimum cache in the GQA family, and the setting the GQA paper found lossier and less stable than grouped sharing.", "The model still has all its query heads — only the K/V projections collapse to one head.", "The cache is very much on — it is just one KV head deep per layer."]];
+const questions=[...document.querySelectorAll('.quiz-q')];let score=0,answered=0;
+questions.forEach((q,qi)=>{const correct=parseInt(q.dataset.answer,10);const exp=q.querySelector('.qexp');q.querySelectorAll('.qopt').forEach(btn=>{btn.addEventListener('click',()=>{if(q.dataset.done)return;q.dataset.done="1";const chosen=parseInt(btn.dataset.i,10);const ok=chosen===correct;q.querySelectorAll('.qopt').forEach(x=>{x.disabled=true;if(parseInt(x.dataset.i,10)===correct)x.classList.add('correct');});if(!ok)btn.classList.add('wrong');else score++;answered++;exp.hidden=false;exp.innerHTML=ok?"<strong class=\"ok\">Correct.</strong> "+explanations[qi][chosen]:"<strong class=\"no\">Not quite.</strong> "+explanations[qi][chosen];if(answered===questions.length){const box=document.getElementById('quiz-score');box.style.display="block";box.innerHTML="You scored <strong>"+score+" / "+questions.length+"</strong>."+(score===questions.length?" Clean sweep — you can read a config and price its cache now.":score>=3?" Solid — re-read the mechanic you missed.":" Worth a re-read of sections 04 and 06 before sizing a deployment.");}});});});
+document.querySelectorAll('.fcard').forEach(c=>{const f=()=>c.classList.toggle('flipped');c.addEventListener('click',f);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f();}});});
+</script></body></html>
