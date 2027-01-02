@@ -824,5 +824,12 @@
     "date": "2027-01-01",
     "summary": "Queries need diversity; keys and values do not need a private copy per query. Share KV heads across groups (GQA), share one across all (MQA), or cache a compressed latent instead (MLA) \u2014 and the KV cache shrinks 4x, 32x, or more. Llama 3's 8 KV heads, the mean-pool uptraining recipe, and DeepSeek-V2's latent in one lesson.",
     "skill": "grouped-query-attention"
+  },
+  {
+    "slug": "2027-01-02-rmsnorm-residual-stream",
+    "title": "RMSNorm and the residual stream: pre-norm, LayerNorm, and the clean identity path",
+    "date": "2027-01-02",
+    "summary": "A Transformer is a highway, not a chain of replacements: attention and MLPs read a normalized copy of the residual stream and add back. Pre-norm keeps that stream on a clean identity path (no warmup needed), RMSNorm makes the read cheap \u2014 scale by root mean square only, no mean, no bias \u2014 plus the final norm, float32 statistic, and wrong-axis traps.",
+    "skill": "rmsnorm-residual-stream"
   }
 ]
